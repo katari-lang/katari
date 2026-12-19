@@ -8,6 +8,8 @@ allowBuilds:
   esbuild: true
   keytar: true
   lefthook: true
+  # A dependency of the Quint CLI. Its install script only prints a version notice, so it stays off.
+  protobufjs: false
 
 # Security floors: the advisory-patched releases sit outside the ranges our dependents declare,
 # so pin the floor here. Same-major patch bumps where a patched release exists in that major;

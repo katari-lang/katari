@@ -10,7 +10,7 @@
     "test": "pnpm run test:haskell && pnpm run test:typescript",
     "test:haskell": "stack test",
     "test:typescript": "pnpm -r run test",
-  "test:e2e": "pnpm --filter @katari-lang/e2e run e2e",
+    "test:e2e": "pnpm --filter @katari-lang/e2e run e2e",
     "format": "pnpm run format:haskell && pnpm run format:typescript",
     "format:haskell": "find haskell -path '*/.stack-work' -prune -o -name '*.hs' -type f -exec stack exec --package ormolu -- ormolu --mode inplace {} +",
     "format:typescript": "biome format --write",
@@ -22,10 +22,16 @@
     "lint:typescript": "biome check",
     "lint-fix": "pnpm run lint-fix:haskell && pnpm run lint-fix:typescript",
     "lint-fix:haskell": "find haskell -path '*/.stack-work' -prune -o -name '*.hs' -type f -exec stack exec --package hlint -- hlint --refactor --refactor-options=\"--inplace\" {} \\;",
-    "lint-fix:typescript": "biome check --fix"
+    "lint-fix:typescript": "biome check --fix",
+    "spec:test": "node scripts/check-spec.mjs test",
+    "spec:simulate": "node scripts/check-spec.mjs simulate",
+    "spec:quint": "quint"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
+    "@informalsystems/quint": "0.35.0",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
     "lefthook": "^2.1.9"
   }
 }
