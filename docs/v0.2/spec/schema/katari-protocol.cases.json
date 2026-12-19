@@ -329,5 +329,40 @@
       }
     },
     "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/derive",
+      "params": {
+        "items": [
+          {
+            "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+            "holder": "did:web:c.example",
+            "label": "a1/7"
+          }
+        ]
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/derive",
+      "params": {
+        "items": [
+          {
+            "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+            "holder": "did:web:c.example"
+          }
+        ]
+      }
+    },
+    "valid": false
   }
 ]

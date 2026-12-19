@@ -12,6 +12,8 @@
 | ライフサイクル（§4） | `quint/component.qnt`、検査は `quint/protocolModel.qnt` |
 | 既定値（付録 A） | `quint/defaults.qnt` |
 
+検査は、リポジトリの根で `pnpm run spec:test`（型検査、単体の検査、筋書き、型定義の例）と `pnpm run spec:simulate`（乱れた網でのシミュレーション。一覧は `quint/simulations.json`）で実行する。代表的な流れは `quint/scenarios.qnt` に、筋書きとして書いてある。
+
 設計の過程と判断の理由は `../records/2026-10-23-katari-protocol-design-record.md`（設計記録）を参照する。設計記録と食い違う場合は本書を正とする。
 
 ---
@@ -334,7 +336,7 @@ Content-Type: application/json
 
 - 一回の送信への応答は、送ってからタイムアウト（付録 A）までの間に届いたものだけを受け取る。
 - 送信者は、再送の期限（付録 A）に達するまで再送する。期限を過ぎたら、冪等でないメソッドは再送をやめなければならない。冪等なメソッドは、上の層が求めれば、期限を過ぎても送り続けてよい。
-- どのメソッドが冪等で、どれを送り続けるかは、メソッドを定める層が書く。本仕様では、`activation/*` と、寿命の規則による `grant/revoke` を、完了するまで送り続ける（再送しても変わらない拒否でもやめず、運用者に知らせる）。`grant/derive` と `grant/redeem` は冪等でない。
+- どのメソッドが冪等で、どれを送り続けるかは、メソッドを定める層が書く。本仕様では、`activation/*`、`grant/derive`、寿命の規則による `grant/revoke` を、完了するまで送り続ける（再送しても変わらない拒否でもやめず、運用者に知らせる）。`grant/*` と `activation/*` は、どれも冪等である。
 
 **根拠**：送り続けるのは、`panic` の報告や寿命の後始末が途中で消えると、相手が永遠に待つためである。送り続けるメッセージは意味上の冪等キー（`aid`、`(aid, rev)`）を持つので、保持期間を超えて二度処理されても害がない。
 
@@ -372,11 +374,10 @@ Content-Type: application/json
 | -32603 | `internal` | 内部エラー（同じ `rpc.id` で再送してよい） |
 | 1001 | `in-progress` | 同じ `rpc.id` が処理中 |
 | 1002 | `id-reused` | 同じ `rpc.id` で内容の異なるリクエストが処理済み |
-| 1101 | `unknown-grant` | grant が存在しない、または URI と対象が一致しない |
+| 1101 | `unknown-grant` | grant が存在しない、または URI と対象が一致しない。招待トークンが使えないときにも返す |
 | 1102 | `unauthorized` | holder が送信者でない |
 | 1103 | `revoked` | grant またはその祖先が失効している |
 | 1201 | `unknown-activation` | 該当する activation がない（送信者が所有者・子でない場合を含む） |
-| 1202 | `faulted` | `faulted` の activation に `dispose` 以外を送った |
 | 1203 | `panic` | `panic` の既定の種類 |
 | 2000 | （拡張が定める） | 拡張のエラー。再送しない |
 | 2001 | （拡張が定める） | 拡張のエラーのうち一時的なもの。再送してよい |
@@ -429,8 +430,8 @@ Ref   := { "grant": <grant の URI> }
 issuer だけが状態を持つ。holder は、本層の表を持たない（Ref は自己完結した値である）。
 
 ```
-grants : grant の ID → { holder: DID, target: リソースの URI, derived_from?: grant の ID, revoked: bool }
-tokens : 招待トークン → { target, redeemed: bool, expires_at }
+grants : grant の ID → { holder: DID, target: リソースの URI, derived_from?: grant の ID, label?, revoked: bool }
+tokens : 招待トークン → { target, expires_at, redeemed?: { by: DID, grant の ID } }
 ```
 
 - リソースの表は持たない。種別は URI からわかる（§3.1）。リソースの中身と種別に固有の情報（component の定義、sink のイベントの型など）は、上の層が持つ。
@@ -442,9 +443,9 @@ holder から issuer に送る。`grant` は grant の URI である。
 
 | メソッド | params | result | 条件 |
 |---|---|---|---|
-| `grant/derive` | `{ items: [ { grant, holder } ] }` | `{ refs: [ { "$ref": Ref } ] }`（同じ順） | holder・祖先が有効 |
+| `grant/derive` | `{ items: [ { grant, holder, label } ] }` | `{ refs: [ { "$ref": Ref } ] }`（同じ順） | holder・祖先が有効 |
 | `grant/revoke` | `{ grant }` | `null` | 送信者が issuer 自身か、`derived_from` をたどった真の祖先の holder（holder は自分の grant を失効させられない） |
-| `grant/redeem` | `{ token }` | `{ "$ref": Ref }` | トークンが有効で未使用 |
+| `grant/redeem` | `{ token }` | `{ "$ref": Ref }` | トークンが有効で、未使用か、同じ送信者が引き換えたもの |
 
 **検証**：grant を受け取るメソッド（`grant/derive` と種別のメソッド）では、送信者を `s`、grant の URI を `g` として次を確かめる。
 
@@ -454,6 +455,9 @@ holder から issuer に送る。`grant` は grant の URI である。
 **その他の規則**
 
 - `grant/derive` は、一部の項目が失敗したら全体を失敗とし、grant を一つも作らない。sub-grant の `target` は元と同じ、`derived_from` は元の grant とする。
+- `grant/derive` は冪等である。頼む側は項目ごとに `label` を付け、issuer は、同じ（元の grant、holder、`label`）の項目には、前に作った grant を返す。頼む側は `label` を使い回さない。
+- `grant/redeem` は冪等である。同じ送信者が同じトークンをもう一度出したら、前に作った grant を返す。トークンが存在しない・期限切れ・ほかの相手が引き換え済みのときは、区別せずに 1101 を返す。
+- `grant/revoke` は冪等である。すでに失効している grant にも成功を返す。
 - grant を失効させると、`derived_from` をたどるすべての sub-grant も失効する。
 - 受信者は、メッセージを受け取ってから一定時間（付録 A）以内に応答すべきである。
 
@@ -527,25 +531,31 @@ holder から issuer に送る。`grant` は grant の URI である。
 ### 4.2 状態
 
 ```
-hosted  : (parent_did, aid) → { component, targs, applied_rev, applied_args, instance, status }
+hosted  : (parent_did, aid) → { component, targs, applied_rev, latest_rev, latest_args, held_args,
+                                 status: working | disposing, dispose_committed, released }
             子として動かしている activation。parent_did は init の送信者
+            held_args : 反映済みの revision と、その後に受け取ったすべての revision の引数
+            released  : 親が dispose を送ってきた（または、親がもうこの activation を知らない）
 
-started : aid → { child, component, targs, sent_rev, acked_rev, status, spawned_by }
+started : aid → { child, component, targs, spawned_by, initialized, wanted, unsent,
+                  sent_rev, acked_rev, dispose_requested, dispose_sent, panicked }
             親として起動した activation。child は component の issuer
             spawned_by : この activation を起動した hosted の activation の集まり
+            wanted     : 上の層が今、子に持たせたい引数
+            unsent     : wanted を、まだ子に送っていない
 
-arg_grants  : (aid, grant_id) → { revs }
-            started の activation の引数として、自分が発行した grant
-arg_derived : (aid, issuer, grant_id) → { source, revs }
-            started の activation の引数のために、他の issuer に derive させた sub-grant
-            source : 派生元の grant（spawned_by の activation が引数として受け取ったもの）
+arguments : (aid, label) → { source, grant?, last_rev }
+            started の activation に渡す引数。同じ出どころの引数を渡す間は、同じものを使い続ける
+            source   : 自分のリソースか、派生元の grant（spawned_by の activation が引数として受け取ったもの）
+            grant    : 子を holder として用意した grant。derive の応答を待つ間は空
+            last_rev : この引数を含めて送った revision のうち最も新しいもの
 ```
 
 - `spawned(X) = { Y ∈ started | X ∈ spawned_by(Y) }`（逆引きで得る）。
 - `spawned_by` の辺が、エンドポイントの中の**局所 activation DAG** をなす。共有はエンドポイントの中でだけ行う。エンドポイントをまたいで一つの処理を共有したい場合は、所有者ごとに別の activation を作り、提供する側が中で共有する。
 - 自分自身が提供する component を起動した activation は、`started` と `hosted` の両方に現れる。
-- grant の作成と `arg_grants`・`arg_derived` への記録は、同じトランザクションで確定させなければならない。
-- 親は、`started` の行を削除するとき（`disposed` を受け取ったとき、強制終了したとき、init が JSON-RPC のエラーで拒否されたとき）、その activation の `arg_grants` の grant を失効させ、`arg_derived` の sub-grant の `grant/revoke` を送る。
+- grant の作成と `arguments` への記録は、同じトランザクションで確定させなければならない。
+- 親は、`started` の行を削除するとき（`disposed` を受け取ったとき、強制終了したとき、init が JSON-RPC のエラーで拒否されたとき、init を送る前に dispose を求められたとき）、その activation の引数を閉じる。自分が発行した grant は失効させ、derive させた sub-grant には `grant/revoke` を送る。その activation に宛てて送り続けていたものは、送るのをやめる。
 
 ### 4.3 メソッド
 
@@ -591,18 +601,21 @@ arg_derived : (aid, issuer, grant_id) → { source, revs }
 ### 4.4 状態遷移
 
 ```
-working ──panic──▶ faulted ──dispose──▶ disposing ──disposed──▶ 終了
-   └─────────────────── dispose ───────────────┘
+working ──dispose を受ける／panic／親に 1201 を返される──▶ disposing ──▶ 終了
 ```
 
 | 状態 | 意味 | 受け付けるもの |
 |---|---|---|
 | `working` | 実行中 | revise、dispose |
-| `faulted` | `panic` を報告し、親の dispose を待っている | dispose（revise には 1202） |
-| `disposing` | dispose を処理している（L4） | dispose（重複は何もせず受理する）。revise は受理して無視する |
+| `disposing` | 後片付けをしている（L4） | dispose（重複は何もせず受理する）。revise は受理して無視する |
 | 終了 | `disposed` を報告した。行を削除する | — |
 
-親の側の終了の理由：`completed`（`working` から dispose）、`failed`（`faulted` から dispose、応答のないまま強制終了、または init の拒否）、`cancelled`（強制終了による打ち切り）。
+- `disposing` から終了に進むのは、子孫と送信が終わり、かつ親が dispose を送ってきた後である（L4）。`panic` を起こした activation も、後片付けは自分で始めるが、終了の報告は親の dispose を待つ。
+- 親は、子の `panic` を受け取ったら、上の層に知らせ、その子に dispose を送る。
+
+親の側の終了の理由：`completed`（`panic` なしに `disposed` を受け取った）、`failed`（`panic` の後に `disposed` を受け取った、init が拒否された、引数を用意できなかった）、`cancelled`（強制終了による打ち切り）。
+
+**根拠**：以前は、`panic` を報告した activation が何もせずに親の dispose を待つ状態（`faulted`）を持っていた。その間、子は何も送れず、親にできることも dispose だけなので、状態として分ける意味がなかった。一方で、子が親の dispose を待たずに終わると、親が init を送り続けている間に子が終わりうる。そうなると、後から届いた init が、終わった activation を作り直す。終了の報告だけは親の dispose を待つことで、これを防ぐ（親は、init に受理の応答を受け取るまで dispose を送らない）。
 
 ### 4.5 寿命の規則
 
@@ -610,7 +623,7 @@ revision n の引数の参照の集合を `A_n`、hosted の activation を `X` 
 
 **L1（grant の単位）**：親は、引数に含める参照ごとに、`(holder, target, aid)` を単位として grant を一つ作る。同じ activation の revision をまたいで同じ参照を渡すときは、同じ grant を再利用する。
 
-**L2（渡せるもの）**：started の activation `e` の引数に含めてよいのは、`spawned_by(e)` の activation が引数として受け取った参照（derive した sub-grant として。`arg_derived` に `source` とともに記録する）と、自分のリソースだけである。`spawned_by(e)` が空のとき（運用者が木の根を起動するとき）は、エンドポイントが持つ root grant を渡してよい。
+**L2（渡せるもの）**：started の activation `e` の引数に含めてよいのは、`spawned_by(e)` の activation が引数として受け取った参照（derive した sub-grant として。`arguments` に `source` とともに記録する）と、自分のリソースだけである。`spawned_by(e)` が空のとき（運用者が木の根を起動するとき）は、エンドポイントが持つ root grant を渡してよい。
 
 **L3（revision の反映）**：`X` が反映済みの revision を m、反映しようとする最新の revision を n とする。`X` は、m とその後に受け取ったすべての revision の引数を、n の反映を報告するまで使ってよい。閉じられる参照 `C` は、それらから `A_n` を除いたものである（m と n の間の revision を飛ばさなければ、`C = A_m \ A_n`）。
 
@@ -620,15 +633,15 @@ revision n の引数の参照の集合を `A_n`、hosted の activation を `X` 
 4. 本層は、**条件 I3** を確かめる：`spawned(X)` のどの activation も、`C` から derive した参照（`source ∈ C`）を、適用済みの引数にも、`revised` を受け取っていない revision の引数にも含んでいない。また、`C` に含まれる component を起動した activation が、`spawned(X)` に残っていない。
    - 満たさなければ、上の層のバグとして `X` を `panic` させる（`data` に、外される参照と、それを含む、またはそれから起動した子孫の activation と revision を入れる）。
    - 満たせば、`X` の代わりに送った種別のメソッドのうち `C` の参照を使うものの送信が終わる（応答が返るか、再送をやめる）のを待ってから、`revised(n)` を報告する。
-5. 親は `revised(n)` を受け取ったら、n より前の revision にしか現れない引数について、`arg_grants` の grant を失効させ、`arg_derived` の sub-grant の `grant/revoke` を送る。
+5. 親は `revised(n)` を受け取ったら、今は渡したくなく、n より前の revision にしか送っていない引数を閉じる。自分が発行した grant は失効させ、derive させた sub-grant には `grant/revoke` を送る。一度も送っていない引数は、渡したくなくなった時点で閉じる。
 
 **L4（dispose）**
 
-1. 本層は、上の層のフック `onDispose(aid)` を呼ぶ（`faulted` でも呼ぶ）。
+1. 本層は、上の層のフック `onDispose(aid)` を呼ぶ。`panic` を起こした activation では呼ばず、3 までを済んだものとして扱う。
 2. 上の層は、解放処理を好きな順に行う。この間は、引数の Ref と子孫を使ってよい。
 3. 上の層は `commitDispose(aid)` を呼ぶ。
 4. 本層は、まだ終わっていない `spawned(X)` に dispose を送り、すべての `disposed` を待つ。`spawned_by` のいずれかが dispose された activation は、dispose する。
-5. 本層は、`X` の代わりに送った種別のメソッドの送信が終わる（応答が返るか、再送をやめる）のを待ってから、`disposed` を報告する。
+5. 本層は、親が dispose を送ってきていることと、`X` の代わりに送った種別のメソッドの送信が終わっている（応答が返ったか、再送をやめた）ことを待ってから、`disposed` を報告する。
 6. 親は `disposed` を受け取ったら、行を削除する（grant の失効は §4.2）。
 
 **L5（並行性）**：エンドポイントは、`revised`・`disposed` を待つ間も、他の activation のメッセージを処理し続けなければならない。
@@ -639,16 +652,16 @@ revision n の引数の参照の集合を `A_n`、hosted の activation を `X` 
 
 - activation の中で回復できない失敗が起きたら（言語の中で処理されなかった失敗、資源の上限、条件 I3 の違反など）、その activation は `panic` を起こす。
 - `panic` を起こした activation は、次を行わなければならない。
-  1. 自分の計算を止める。
+  1. 自分の計算を止める。上の層の解放処理は待たない。
   2. `spawned(X)` にすべて dispose を送る（キャンセルを下へ伝える）。
   3. `panic` を親に報告する（子孫の `disposed` を待たなくてよい）。
-  4. `faulted` で親の dispose を待つ。自分では終了しない。引数の Ref は、dispose まで保持する（使わない）。
-- `faulted` の activation が issuer であるリソースへの操作は、受理して捨ててよい。
-- `faulted` の activation から新しいメッセージ（種別のメソッド、`activation/init` など）を送ってはならない。`faulted` になる前に送ると決めたものは配送する。
-- **本層の中で起きる失敗**：activation の代わりに送った、結果を待たないメッセージが失敗したら（再送の上限、再送しても変わらない拒否、失効、型の不一致）、本層はその activation を `faulted` にし、`panic` を報告する。`faulted` への遷移と、報告を送ると決めることは、同じ Unit of Work で確定させる。そのうえで、上の層にフック `onFault(aid, error)` で知らせる。結果を待つメッセージの失敗は、呼び出し元にエラーとして返す。
-- 親は `panic` を受け取ったら上の層に知らせる。処理するなら子を dispose する。処理しないなら、自分も `panic` を起こす。
+  4. `disposing` として、子孫と送信が終わるのを待ち、親の dispose を受け取ったら、`disposed` を報告して終わる（L4 の 4〜5）。引数の Ref は、それまで保持する（使わない）。
+- `panic` を起こした activation が issuer であるリソースへの操作は、受理して捨ててよい。
+- `panic` を起こした activation から新しいメッセージ（種別のメソッド、`activation/init` など）を送ってはならない。それより前に送ると決めたものは配送する。
+- **本層の中で起きる失敗**：activation の代わりに送った、結果を待たないメッセージが失敗したら（再送の期限、再送しても変わらない拒否、失効、型の不一致）、本層はその activation に `panic` を起こさせる。状態の変更と、報告を送ると決めることは、同じ Unit of Work で確定させる。そのうえで、上の層にフック `onFault(aid, error)` で知らせる。結果を待つメッセージの失敗は、呼び出し元にエラーとして返す。
+- 親は `panic` を受け取ったら、上の層に知らせ、その子に dispose を送る。上の層は、処理しないなら自分も `panic` を起こす。
 
-**根拠**：失敗は木を上に、キャンセルは木を下に伝わる（structured concurrency と同じ形）。子孫を止めるのは、失敗した activation の下で外部への作用が続かないようにするためである。終わらせるのは所有者だけ、という原則は保たれる（子孫の所有者は、失敗した activation 自身である）。
+**根拠**：失敗は木を上に、キャンセルは木を下に伝わる（structured concurrency と同じ形）。子孫を止めるのは、失敗した activation の下で外部への作用が続かないようにするためである。終わらせるのは所有者だけ、という原則は保たれる（`panic` を起こした activation は後片付けを自分で始めるが、終了は親の dispose を待つ）。
 
 ### 4.7 revise の反映の方針（指針）
 
@@ -677,7 +690,7 @@ Ref は上に流れないので、子が作ったリソースの Ref を親に�
 - `revised`・`disposed` が一定時間（付録 A）届かないとき、本層は上の層にフック `onStuck(aid)` で知らせる。**自動で強制終了してはならない。**
 - 強制終了は、上の層か運用者が明示的に行う。親は行を削除する（grant の失効は §4.2）。その後に届いた `activation/report` には 1201 を返す。
 - 強制終了の後は、失効したリソースへの操作が起こりうる。受け取った側は、1103 を正常な経路として処理しなければならない。
-- 子が自分で activation を終わらせてよいのは、親から JSON-RPC の 1201 が返ったときだけである。そのとき子は、L4 の 1〜4 を行う。
+- 子が、親の dispose を受け取らずに activation を終わらせてよいのは、親から JSON-RPC の 1201 が返ったときだけである。そのとき子は、L4 を行う（`disposed` の報告にも 1201 が返るが、無視する）。
 - 親が応答しないことを理由に、子が終了してはならない。親に届かない activation（孤児）は自動では片付けない。実装は、親に届かなくなってからの時間を運用者に示し、運用者が局所的に強制終了する手段を提供すべきである。
 
 ### 4.10 上の層への API
@@ -687,7 +700,7 @@ Ref は上に流れないので、子が作ったリソースの Ref を親に�
 | 名前 | 呼ぶ側 | 内容 |
 |---|---|---|
 | `start(spawned_by, component, targs, args)` | 上の層 | 子の activation を起動し、`aid` を返す |
-| `revise(aid, targs?, args)` | 上の層 | 子に新しい revision を送る |
+| `revise(aid, targs?, args)` | 上の層 | 子の引数を差し替える。子が拒否したら（-32602 など）、本層はその子を dispose し、上の層に失敗を知らせる |
 | `dispose(aid)` | 上の層 | 子を dispose する |
 | `terminate(aid)` | 上の層 | 子を強制終了する（§4.9） |
 | `onChild(aid, event)` | 本層 | 子のことを知らせる。`event` は `revised(rev)`・`panic(error)`・`ended(reason)` のいずれか（`reason` は §4.4 の終了の理由） |
@@ -696,10 +709,18 @@ Ref は上に流れないので、子が作ったリソースの Ref を親に�
 `start` と `revise` では、本層が次を行う。
 
 1. 引数の中の Ref（`start` では `component` も）が、`spawned_by` の activation が引数として受け取った Ref か、自分のリソースの Ref であることを確かめる（L2）。満たさなければ、何も送らずにエラーを返す。
-2. 引数の中の Ref ごとに、子を holder とする grant を用意する（R2、L1）。自分のリソースなら `issue` して `arg_grants` に記録する。他人のリソースなら `grant/derive` を送り、応答を `arg_derived` に `source` とともに記録する。前の revision で同じ参照に用意した grant は、そのまま使う。
-3. 引数の中の Ref を用意した grant に置き換え、`activation/init` または `activation/revise` を送る（§4.3 の順序）。
+2. 引数の中の Ref ごとに、子を holder とする grant を用意し、`arguments` に記録する（R2、L1）。自分のリソースなら、その場で `issue` する。他人のリソースなら、`label` を付けて `grant/derive` を送り、応答を待つ。同じ activation にすでに同じ出どころの引数があれば、それを使う。
+3. 渡したい引数の grant がそろったら、引数の中の Ref を用意した grant に置き換え、`activation/init` または `activation/revise` を送る（§4.3 の順序）。
 
-derive の応答を待つ間の状態と、derive が失敗したときの扱いは、まだ決めていない（付録 B）。
+**derive の応答を待つ間**
+
+- 新しい状態は設けない。`arguments` の `grant` が空であることが、応答を待っていることを表す。
+- 待っている間も、上の層は `revise`・`dispose` を呼べる。子に送るのは、送る時点で最新の引数だけである。応答がそろう前に引数が差し替えられたら、途中の引数は子に送られない。
+- init を送る前に `dispose` が呼ばれたら、子には何も送らずに行を削除する。
+- 応答が届いたとき、その引数を待つ activation がもうなければ（差し替えや停止で不要になった）、得た grant にすぐ `grant/revoke` を送る。
+- derive が拒否されたら（元の grant が失効している、など）、その引数を待つ子を dispose し、起動した側（`spawned_by`）の activation に `panic` を起こさせる。失効した grant を使おうとしたのと同じ扱いである。`spawned_by` が空なら、上の層に失敗を知らせる。
+
+**根拠**：derive を冪等にした（§3.4）ので、頼む側は応答を受け取るまで送り続けられる。失敗は明示的な拒否だけになり、応答を失って sub-grant が宙に浮くこともない。拒否が起きるのは元の grant が使えないときだけで、強制終了や root grant の失効を使わない限り起きない（寿命の安全性）。
 
 **子の側**
 
@@ -720,7 +741,7 @@ derive の応答を待つ間の状態と、derive が失敗したときの扱い
 - **権限の安全性**：権限のない操作は通らない。issuer が使用時に自分の grant 表で判断するので、他のエンドポイントの状態に依存しない。activation の制御も、受信者が自分の表で判断する。
 - **寿命の安全性**：強制終了を用いない限り、解放済みのリソースへの操作は起きない。R1 により、root grant 以外のすべての grant はある activation の引数として渡されたものであり、L3・L4 によって、そのスコープが閉じる前に使い終えられる。
 - **完了通知の停止性**：局所 DAG の辺は「先に存在した activation から、その実行中に作られた activation へ」向き、大域的にも非循環である。L5 と合わせ、`revised`・`disposed` を待つ連鎖は有限で終わる（全エンドポイントがいずれ応答することが前提）。
-- **リークの範囲**：derive したエンドポイントが戻らない場合、sub-grant は残りうる。sub-grant は `derived_from` によって派生元の寿命に縛られるので、権限の安全性は損なわれない。
+- **リークの範囲**：送るものがなくなったとき、引数のために作った grant は、親が覚えているか、失効している（`quint/protocolModel.qnt` の `quietMeansNoLeak`。強制終了を使った後でも成り立つ）。derive を頼んだエンドポイントが戻らない場合、sub-grant は残りうるが、`derived_from` によって派生元の寿命に縛られるので、権限の安全性は損なわれない。
 
 ---
 
@@ -781,7 +802,7 @@ Katari 以外のプロトコルとは、プロキシで接続する。外部の�
 | 項目 | 既定値 | 制約 |
 |---|---|---|
 | トークンの有効期間 | 60 秒（上限 5 分、時計のずれ 30 秒） | |
-| HTTP リクエストの大きさの上限 | 4 MiB | |
+| HTTP の本文の大きさの上限（リクエストと応答） | 4 MiB | |
 | 一回の送信のタイムアウト | 60 秒 | 応答時間の上限より長い |
 | 応答時間の上限（受け取る側） | 30 秒 | メッセージを受理するまでの時間 |
 | バックオフ | 初回 1 秒、2 倍ずつ、full jitter | |
@@ -795,7 +816,7 @@ Katari 以外のプロトコルとは、プロキシで接続する。外部の�
 
 詳細と検討の経緯は設計記録の §9 にある。
 
-- **次に決めるもの**：derive の応答を待つ間の activation の状態と、derive が失敗したときの扱い（§4.10）。
+- **次に決めるもの**：`spawned_by` を集合のままにするか（共有された子は、起動した側のどれか一つが終わると dispose される）。`faulted` をやめたこと、derive を冪等にしたことなど、付録 C の「Quint での検査で見つかったもの」に挙げた暫定の決定の確認。
 - **慎重に決めるもの**：空の引数（`$pending`）。暗黙の capability（`context`）。内部の呼び出しも activation として扱う（§7）ので、言語が必要とするものはプロトコルに入れることになる。
 - **保留**：init の応答で結果を直接返す最適化。自分が host する子に受け取った Ref を渡すときの derive の省略（実装で derive の回数と時間を測ってから判断する）。
 - **外部とつなぐ段階**：鍵を更新でき漏洩から回復できる DID の方式を足すこと（did:webvh、KERI 系）、`policy` の書き方（型を許すかなど）。
@@ -867,4 +888,9 @@ Katari 以外のプロトコルとは、プロキシで接続する。外部の�
 - **閉じられる参照 `C` を、反映済みの revision 以降に受け取った引数すべてから定める**（§4.5 の L3）。`C = A_n \ A_{n+1}` は revision を一つずつ反映する前提の式で、途中の revision を飛ばすと、飛ばした revision で受け取って使っていた参照が `C` から漏れる。
 - **root grant を、木の根を起動するときに渡せるとした**（§4.5 の L2）。もとの L2 では、root grant を持つ運用者が最初の activation を起動する道がなかった。
 - **init の再送の判定を、component の grant の検証より先に行う**（§4.3）。
-- Quint の仕様は、`grant/derive` の往復、`grant/redeem`、子による revise の拒否、自分の component の grant を介さない起動を、まだ扱っていない（付録 B）。
+- **`grant/derive` を冪等にした**（§3.4）。頼む側が項目に `label` を付け、issuer は同じ `label` に同じ grant を返す。冪等でないと、応答を失ったときに、誰も覚えていない sub-grant が残る（`protocolSettlingWithoutLabels` が反例を出す）。`grant/redeem` も、同じ理由で冪等にした。
+- **derive の応答を待つ間の扱いを決めた**（§4.10）。新しい状態は設けず、引数ごとに grant の有無で表す。
+- **`faulted` をやめた**（§4.4、§4.6）。`panic` を起こした activation は、後片付けを自分で始める。1202 もなくなった。
+- **終了の報告は親の dispose を待つ**（§4.4）。`faulted` をやめるときに、子が親の dispose を待たずに終わる形を先に試したが、親が init を送り続けている間に子が終わり、後から届いた init が activation を作り直した。
+- **子が revise を拒否したら、親はその子を dispose する**（§4.10）。
+- Quint の仕様は、型引数と値の構造、derive の項目をまとめて送ること、自分の component の grant を介さない起動を扱っていない。

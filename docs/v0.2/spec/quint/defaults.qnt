@@ -7,8 +7,8 @@ module defaults {
   pure val TOKEN_LIFETIME_MAXIMUM = 300
   /// 受信者が許す時計のずれ。
   pure val CLOCK_SKEW = 30
-  /// HTTP リクエストの大きさの上限（バイト）。
-  pure val REQUEST_SIZE_LIMIT = 4194304
+  /// HTTP の本文の大きさの上限（バイト）。リクエストにも応答にも当てはめる。
+  pure val BODY_SIZE_LIMIT = 4194304
   /// 一回の送信で、応答を待つ時間。
   pure val SEND_TIMEOUT = 60
   /// 受信者が、メッセージを受け取ってから応答するまでの時間の上限。
@@ -54,7 +54,7 @@ module defaults {
 
   /// base64 にした blob/fetch の一回分が、HTTP の本文の大きさの上限の半分に収まる。
   run blobRangeFitsTest =
-    assert((BLOB_RANGE + 2) / 3 * 4 <= REQUEST_SIZE_LIMIT / 2)
+    assert((BLOB_RANGE + 2) / 3 * 4 <= BODY_SIZE_LIMIT / 2)
 
   run backoffTest =
     assert(and {

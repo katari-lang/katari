@@ -64,7 +64,7 @@ module standardKinds {
 
   pure val exampleSinkResource: Resource = { issuer: "alice", kind: "sink", name: "events" }
   pure val exampleBlobResource: Resource = { issuer: "alice", kind: "blob", name: "report" }
-  pure val sinkIssued = issue({ self: "alice", grants: Map(), next: 1 }, exampleSinkResource, "bob")
+  pure val sinkIssued = issue(emptyIssuer("alice"), exampleSinkResource, "bob")
   pure val bothIssued = issue(sinkIssued.issuer, exampleBlobResource, "bob")
   pure val exampleIssuer = bothIssued.issuer
   pure val sinkUri = sinkIssued.uri

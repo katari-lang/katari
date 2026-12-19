@@ -28,10 +28,22 @@ module resource {
     derivedFrom: Option[int],
     // derivedFrom をたどって届く grant のすべて。
     ancestors: Set[int],
+    // derive を頼んだ側が付けた名前。同じ名前の derive は、同じ grant を返す。
+    label: Option[int],
     revoked: bool,
   }
 
-  type Issuer = { self: Did, grants: int -> Grant, next: int }
+  /// 招待トークン。最初の grant（root grant）を得る手段の一つである。
+  type Invitation = {
+    target: Resource,
+    expiresAt: int,
+    // 引き換えた相手と、そのとき作った grant。
+    redeemed: Option[{ by: Did, grant: int }],
+  }
+
+  type Issuer = { self: Did, grants: int -> Grant, invitations: str -> Invitation, next: int }
+
+  pure def emptyIssuer(self: Did): Issuer = { self: self, grants: Map(), invitations: Map(), next: 1 }
 
   /// grant と、その祖先のすべてが失効していない。
   pure def isLive(issuer: Issuer, grant: int): bool =
@@ -68,7 +80,9 @@ module resource {
   pure def issue(issuer: Issuer, target: Resource, holder: Did): { issuer: Issuer, uri: GrantUri } = {
     issuer: {
       ...issuer,
-      grants: issuer.grants.put(issuer.next, { holder: holder, target: target, derivedFrom: None, ancestors: Set(), revoked: false }),
+      grants: issuer.grants.put(issuer.next, {
+        holder: holder, target: target, derivedFrom: None, ancestors: Set(), label: None, revoked: false,
+      }),
       next: issuer.next + 1,
     },
     uri: { resource: target, grant: issuer.next },
@@ -77,7 +91,11 @@ module resource {
   type Derivation = Derived(List[GrantUri]) | DeriveDenied(int)
 
   /// grant/derive。一つでも通らなければ、grant を一つも作らない。
-  pure def derive(issuer: Issuer, sender: Did, items: List[{ grant: GrantUri, holder: Did }]): { issuer: Issuer, derivation: Derivation } = {
+  ///
+  /// derive は冪等である。頼む側は項目ごとに label を付け、issuer は、同じ (元の grant, holder, label) の
+  /// 項目には、前に作った grant を返す。頼む側は、label を使い回さない。
+  /// これにより、頼む側は応答を受け取るまで送り続けてよく、応答を失っても grant が宙に浮かない。
+  pure def derive(issuer: Issuer, sender: Did, items: List[{ grant: GrantUri, holder: Did, label: int }], remembersLabels: bool): { issuer: Issuer, derivation: Derivation } = {
     pure val attempt = items.foldl({ issuer: issuer, uris: [], failure: None }, (state, wanted) =>
       match state.failure {
         | Some(_) => state
@@ -86,7 +104,18 @@ module resource {
               | Denied(code) => { ...state, failure: Some(code) }
               | Passed(target) => {
                   pure val source = state.issuer.grants.get(wanted.grant.grant)
-                  {
+                  pure val made = state.issuer.grants.keys().filter(each => {
+                    pure val candidate = state.issuer.grants.get(each)
+                    and {
+                      remembersLabels,
+                      candidate.derivedFrom == Some(wanted.grant.grant),
+                      candidate.holder == wanted.holder,
+                      candidate.label == Some(wanted.label),
+                    }
+                  })
+                  if (made != Set())
+                    { ...state, uris: state.uris.concat(made.fold([], (uris, each) => uris.append({ resource: target, grant: each }))) }
+                  else {
                     issuer: {
                       ...state.issuer,
                       grants: state.issuer.grants.put(state.issuer.next, {
@@ -94,6 +123,7 @@ module resource {
                         target: target,
                         derivedFrom: Some(wanted.grant.grant),
                         ancestors: source.ancestors.union(Set(wanted.grant.grant)),
+                        label: Some(wanted.label),
                         revoked: false,
                       }),
                       next: state.issuer.next + 1,
@@ -116,7 +146,7 @@ module resource {
       { ...issuer, grants: issuer.grants.set(grant, { ...issuer.grants.get(grant), revoked: true }) }
     else issuer
 
-  /// grant/revoke。送信者は、真の祖先の holder でなければならない。
+  /// grant/revoke。送信者は、真の祖先の holder でなければならない。すでに失効していても成功とする（冪等）。
   pure def revoke(issuer: Issuer, uri: GrantUri, sender: Did): { issuer: Issuer, failure: Option[int] } =
     if (uri.resource.issuer != issuer.self or not(issuer.grants.has(uri.grant)))
       { issuer: issuer, failure: Some(UNKNOWN_GRANT) }
@@ -126,10 +156,42 @@ module resource {
       { issuer: revokeLocally(issuer, uri.grant), failure: None }
     else { issuer: issuer, failure: Some(UNAUTHORIZED) }
 
+  type Redemption = Redeemed(GrantUri) | RedeemDenied(int)
+
+  /// grant/redeem。招待トークンを、送信者を holder とする grant に引き換える。
+  ///
+  /// redeem は冪等である。同じ送信者が同じトークンをもう一度出したら、前に作った grant を返す。
+  /// トークンが存在しない・期限切れ・ほかの相手が引き換え済みのときは、区別せずに 1101 を返す。
+  pure def redeem(issuer: Issuer, sender: Did, token: str, now: int): { issuer: Issuer, redemption: Redemption } =
+    match issuer.invitations.lookup(token) {
+      | None => { issuer: issuer, redemption: RedeemDenied(UNKNOWN_GRANT) }
+      | Some(invitation) =>
+          match invitation.redeemed {
+            | Some(record) =>
+                if (record.by == sender) { issuer: issuer, redemption: Redeemed({ resource: invitation.target, grant: record.grant }) }
+                else { issuer: issuer, redemption: RedeemDenied(UNKNOWN_GRANT) }
+            | None =>
+                if (now > invitation.expiresAt) { issuer: issuer, redemption: RedeemDenied(UNKNOWN_GRANT) }
+                else {
+                  pure val issued = issue(issuer, invitation.target, sender)
+                  {
+                    issuer: {
+                      ...issued.issuer,
+                      invitations: issued.issuer.invitations.set(token, {
+                        ...invitation,
+                        redeemed: Some({ by: sender, grant: issued.uri.grant }),
+                      }),
+                    },
+                    redemption: Redeemed(issued.uri),
+                  }
+                }
+          }
+    }
+
   // ---- 検査 ----
 
   pure val exampleSink: Resource = { issuer: "alice", kind: "sink", name: "events" }
-  pure val exampleRoot = issue({ self: "alice", grants: Map(), next: 1 }, exampleSink, "bob")
+  pure val exampleRoot = issue(emptyIssuer("alice"), exampleSink, "bob")
 
   run holderMayUseTest =
     assert(check(exampleRoot.issuer, exampleRoot.uri, "bob") == Passed(exampleSink))
@@ -138,9 +200,9 @@ module resource {
     assert(check(exampleRoot.issuer, exampleRoot.uri, "carol") == Denied(UNAUTHORIZED))
 
   run revocationReachesDescendantsTest = {
-    pure val first = derive(exampleRoot.issuer, "bob", [{ grant: exampleRoot.uri, holder: "carol" }])
+    pure val first = derive(exampleRoot.issuer, "bob", [{ grant: exampleRoot.uri, holder: "carol", label: 1 }], true)
     pure val carolUri = { resource: exampleSink, grant: 2 }
-    pure val second = derive(first.issuer, "carol", [{ grant: carolUri, holder: "dave" }])
+    pure val second = derive(first.issuer, "carol", [{ grant: carolUri, holder: "dave", label: 1 }], true)
     pure val daveUri = { resource: exampleSink, grant: 3 }
     pure val revoked = revoke(second.issuer, carolUri, "bob")
     assert(and {
@@ -156,7 +218,7 @@ module resource {
 
   /// holder は自分の grant を失効させられず、子孫の holder は祖先を失効させられない。
   run onlyAncestorsRevokeTest = {
-    pure val first = derive(exampleRoot.issuer, "bob", [{ grant: exampleRoot.uri, holder: "carol" }])
+    pure val first = derive(exampleRoot.issuer, "bob", [{ grant: exampleRoot.uri, holder: "carol", label: 1 }], true)
     pure val carolUri = { resource: exampleSink, grant: 2 }
     assert(and {
       revoke(first.issuer, carolUri, "carol").failure == Some(UNAUTHORIZED),
@@ -167,9 +229,40 @@ module resource {
 
   run deriveIsAllOrNothingTest = {
     pure val attempt = derive(exampleRoot.issuer, "bob", [
-      { grant: exampleRoot.uri, holder: "carol" },
-      { grant: { resource: exampleSink, grant: 9 }, holder: "carol" },
-    ])
+      { grant: exampleRoot.uri, holder: "carol", label: 1 },
+      { grant: { resource: exampleSink, grant: 9 }, holder: "carol", label: 2 },
+    ], true)
     assert(attempt.derivation == DeriveDenied(UNKNOWN_GRANT) and attempt.issuer == exampleRoot.issuer)
+  }
+
+  /// 同じ label の derive は同じ grant を返し、label が違えば別の grant を作る。
+  run deriveIsIdempotentTest = {
+    pure val request = [{ grant: exampleRoot.uri, holder: "carol", label: 1 }]
+    pure val first = derive(exampleRoot.issuer, "bob", request, true)
+    pure val again = derive(first.issuer, "bob", request, true)
+    pure val other = derive(first.issuer, "bob", [{ grant: exampleRoot.uri, holder: "carol", label: 2 }], true)
+    assert(and {
+      again.derivation == first.derivation,
+      again.issuer == first.issuer,
+      other.derivation == Derived([{ resource: exampleSink, grant: 3 }]),
+    })
+  }
+
+  pure val exampleInviting: Issuer = {
+    ...emptyIssuer("alice"),
+    invitations: Map("secret" -> { target: exampleSink, expiresAt: 10, redeemed: None }),
+  }
+
+  run redeemTest = {
+    pure val first = redeem(exampleInviting, "bob", "secret", 5)
+    pure val grant = { resource: exampleSink, grant: 1 }
+    assert(and {
+      first.redemption == Redeemed(grant),
+      check(first.issuer, grant, "bob") == Passed(exampleSink),
+      redeem(first.issuer, "bob", "secret", 99).redemption == Redeemed(grant),
+      redeem(first.issuer, "carol", "secret", 5).redemption == RedeemDenied(UNKNOWN_GRANT),
+      redeem(exampleInviting, "bob", "secret", 11).redemption == RedeemDenied(UNKNOWN_GRANT),
+      redeem(exampleInviting, "bob", "guess", 5).redemption == RedeemDenied(UNKNOWN_GRANT),
+    })
   }
 }

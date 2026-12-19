@@ -21,6 +21,9 @@ const quintBinary = join(root, "node_modules/.bin/quint");
 // rule is needed: they drop one rule and the simulator must find the counterexample.
 const simulations = JSON.parse(readFileSync(join(quintDirectory, "simulations.json"), "utf8"));
 
+// The simulator takes every core by default. A lower count keeps the machine usable while it runs.
+const threads = process.env.SPEC_THREADS ?? "6";
+
 const quint = (argumentList) =>
   spawnSync(quintBinary, argumentList, { cwd: quintDirectory, encoding: "utf8" });
 
@@ -79,9 +82,12 @@ const runSimulations = (only) => {
       String(simulation.steps),
       "--max-samples",
       String(simulation.samples),
+      "--n-threads",
+      threads,
       "--verbosity",
       "1",
     ];
+    if (simulation.init !== undefined) argumentList.push("--init", simulation.init);
     if (simulation.step !== undefined) argumentList.push("--step", simulation.step);
     const result = quint(argumentList);
     const output = result.stdout + result.stderr;

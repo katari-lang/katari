@@ -803,7 +803,7 @@
           }
         },
         {
-          "description": "grant が存在しない、または URI と対象が一致しない",
+          "description": "grant が存在しない、または URI と対象が一致しない。招待トークンが使えないときにも返す",
           "properties": {
             "code": {
               "const": 1101
@@ -863,22 +863,7 @@
           }
         },
         {
-          "description": "faulted の activation に dispose 以外を送った",
-          "properties": {
-            "code": {
-              "const": 1202
-            },
-            "data": {
-              "properties": {
-                "type": {
-                  "const": "tag:katari-lang.dev,2026:error:faulted"
-                }
-              }
-            }
-          }
-        },
-        {
-          "description": "panic の既定の種類",
+          "description": "activation の panic の報告に用いる、既定の種類",
           "properties": {
             "code": {
               "const": 1203
@@ -907,11 +892,16 @@
               },
               "holder": {
                 "$ref": "#/$defs/did"
+              },
+              "label": {
+                "type": "string",
+                "description": "頼む側が付ける名前。issuer は、同じ (grant, holder, label) の項目には前に作った grant を返す。頼む側は使い回さない。"
               }
             },
             "required": [
               "grant",
-              "holder"
+              "holder",
+              "label"
             ],
             "additionalProperties": false
           }
@@ -921,7 +911,7 @@
         "items"
       ],
       "additionalProperties": false,
-      "description": "grant/derive。holder から issuer に送る。一つでも通らなければ、grant を一つも作らない。"
+      "description": "grant/derive。holder から issuer に送る。一つでも通らなければ、grant を一つも作らない。冪等であり、応答を受け取るまで送り続けてよい。"
     },
     "deriveResult": {
       "type": "object",
@@ -964,7 +954,7 @@
         "token"
       ],
       "additionalProperties": false,
-      "description": "grant/redeem。result は ref。"
+      "description": "grant/redeem。result は ref。冪等であり、同じ送信者が同じトークンをもう一度出したら、前に作った grant を返す。トークンが存在しない・期限切れ・ほかの相手が引き換え済みのときは、区別せずに 1101 を返す。"
     },
     "activationId": {
       "type": "string",

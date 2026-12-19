@@ -28,25 +28,72 @@
     "main": "protocolSound",
     "invariant": "safety",
     "holds": true,
-    "steps": 100,
-    "samples": 100000
+    "steps": 200,
+    "samples": 30000
   },
   {
     "file": "protocolModel.qnt",
     "main": "protocolSound",
     "invariant": "safety",
     "holds": true,
-    "steps": 100,
+    "steps": 200,
+    "samples": 30000,
+    "step": "calmStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000,
+    "step": "reviseOnlyStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolForced",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSettling",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "calmSettlingStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSettling",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "settlingStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolWithoutWaiting",
+    "invariant": "pendingUsesAreLive",
+    "holds": false,
+    "steps": 200,
     "samples": 100000,
     "step": "reviseOnlyStep"
   },
   {
     "file": "protocolModel.qnt",
-    "main": "protocolWithoutWaiting",
-    "invariant": "safety",
+    "main": "protocolSettlingWithoutLabels",
+    "invariant": "quietMeansNoLeak",
     "holds": false,
-    "steps": 100,
-    "samples": 300000,
-    "step": "reviseOnlyStep"
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "settlingStep"
   }
 ]
