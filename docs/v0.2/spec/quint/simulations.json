@@ -1,0 +1,52 @@
+[
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 40,
+    "samples": 300000
+  },
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcShortRetention",
+    "invariant": "processedAtMostOnce",
+    "holds": false,
+    "steps": 40,
+    "samples": 4000000
+  },
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcWithoutRefresh",
+    "invariant": "notProcessedAfterDelivery",
+    "holds": false,
+    "steps": 40,
+    "samples": 4000000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 100,
+    "samples": 100000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 100,
+    "samples": 100000,
+    "step": "reviseOnlyStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolWithoutWaiting",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 100,
+    "samples": 300000,
+    "step": "reviseOnlyStep"
+  }
+]

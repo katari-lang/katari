@@ -3,7 +3,7 @@
 ## 前提
 
 - v0.2 は v0.1 から構造を大きく変えるため、Compiler も Runtime も含めてゼロから作り直す。
-- Katari Protocol（仕様は `spec/katari-protocol.md`、設計の過程は `records/2026-10-23-katari-protocol-design-record.md`）を中心に据え、Runtime を含むすべてのエンドポイントは、プロトコルのライブラリを使って実装する。
+- Katari Protocol（仕様は `spec/quint/` と `spec/schema/`、解説は `spec/katari-protocol-slop.md`、設計の過程は `records/2026-10-23-katari-protocol-design-record.md`）を中心に据え、Runtime を含むすべてのエンドポイントは、プロトコルのライブラリを使って実装する。
 - 実装の言語は **TypeScript に統一**する（Protocol ライブラリ、IR、Compiler、Runtime）。Haskell は、型付け規則・IR の検証規則・ライフサイクルの層の**参照実装（実行可能な仕様）**に用い、TS の実装との差分テストで正しさを確かめる。
 - 主要な用途の一つは、**AI が実行中に Katari のコードを書き、それをその場でコンパイルして安全に動かすこと**である。そのため、コンパイルは実行中に何度も呼ばれる処理として扱う。
 - もう一つの用途は、**Runtime 同士で component を渡し合うこと**である。これは MCP では表せない（権限を第三者に渡すこと、サーバーをまたいだ構造化された寿命）ので、Katari Protocol の capability 層とライフサイクル層が担う。

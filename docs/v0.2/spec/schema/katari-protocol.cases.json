@@ -1,0 +1,333 @@
+[
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1"
+    },
+    "valid": true
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1",
+      "jwk": {}
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "EdDSA",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1"
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "#key-1"
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+      "iat": 1,
+      "exp": 61,
+      "kv": 1
+    },
+    "valid": true
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:web:b.example",
+      "iat": 1,
+      "exp": 61
+    },
+    "valid": false
+  },
+  {
+    "definition": "problem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:stale"
+    },
+    "valid": true
+  },
+  {
+    "definition": "problem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:revoked"
+    },
+    "valid": false
+  },
+  {
+    "definition": "value",
+    "instance": {
+      "sink": {
+        "$ref": {
+          "grant": "katari:did:web:example.com/sink/8f2c/grant/41"
+        }
+      },
+      "n": [
+        1,
+        {
+          "$lit": {
+            "$x": 1
+          }
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "sink": {
+        "$ref": {
+          "grant": "katari:did:web:example.com/sink/8f2c/grant/41"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$x": 1
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "a": [
+        1,
+        "x",
+        null,
+        {
+          "b": true
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "definition": "resourceUri",
+    "instance": "katari://did:web:example.com/sink/8f2c",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/8f2c",
+    "valid": false
+  },
+  {
+    "definition": "kind",
+    "instance": "component",
+    "valid": true
+  },
+  {
+    "definition": "kind",
+    "instance": "com.example.queue",
+    "valid": true
+  },
+  {
+    "definition": "kind",
+    "instance": "Sink",
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "activation/dispose",
+      "params": {
+        "aid": "a1"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "activation/dispose",
+      "params": {}
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "method": "activation/dispose",
+      "params": {
+        "aid": "a1"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "activation/init",
+      "params": {
+        "component": "katari:did:web:b.example/component/main/grant/1",
+        "aid": "a1",
+        "targs": [],
+        "args": {
+          "out": {
+            "$ref": {
+              "grant": "katari:did:web:example.com/sink/8f2c/grant/41"
+            }
+          }
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+        "event": {
+          "text": "hi"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+        "event": {
+          "out": {
+            "$ref": {
+              "grant": "katari:did:web:example.com/sink/8f2c/grant/41"
+            }
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "blob/fetch",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+        "offset": 0
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "blob/fetch",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/8f2c/grant/41",
+        "offset": -1
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "fetchResult",
+    "instance": {
+      "data": "aGVsbG8=",
+      "size": 5
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "aid": "a1",
+      "event": {
+        "kind": "revised",
+        "rev": 2
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "aid": "a1",
+      "event": {
+        "kind": "revised"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "result": null
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "error": {
+        "code": 1103,
+        "message": "Grant has been revoked",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "result": null,
+      "error": {
+        "code": 1,
+        "message": "x",
+        "data": {
+          "type": "t"
+        }
+      }
+    },
+    "valid": false
+  }
+]

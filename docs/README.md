@@ -9,8 +9,10 @@ Katari の設計文書。現行の文書と、設計の経緯を残した記録�
 ### v0.2（設計中）
 
 - [roadmap.md](v0.2/roadmap.md) — v0.2 の進め方と、フェーズごとの成果物
-- [spec/katari-protocol.md](v0.2/spec/katari-protocol.md) — Katari Protocol の仕様（下書き）
-- [spec/standard-kinds.md](v0.2/spec/standard-kinds.md) — 標準の種別（sink、blob）の仕様（下書き）
+- [spec/quint/](v0.2/spec/quint/) — Katari Protocol の振る舞いの仕様（Quint）。これが正である
+- [spec/schema/katari-protocol.schema.json](v0.2/spec/schema/katari-protocol.schema.json) — Katari Protocol のデータの形（JSON Schema）。これが正である
+- [spec/katari-protocol-slop.md](v0.2/spec/katari-protocol-slop.md) — Katari Protocol の解説と根拠（下書き）
+- [spec/standard-kinds-slop.md](v0.2/spec/standard-kinds-slop.md) — 標準の種別（sink、blob）の解説と根拠（下書き）。正は `spec/quint/standardKinds.qnt` と上の型定義である
 
 仕様は `v0.2/spec/` にトピックごとに 1 ファイルで置き、決まったものから増やす。表層構文は再検討中で、まだ `spec/` にない。
 

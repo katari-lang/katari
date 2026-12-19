@@ -1,6 +1,6 @@
 # Katari Protocol 設計記録
 
-> この文書は、Katari Protocol の設計の過程（検討した選択肢、判断の理由、比較した既存のプロトコル）を残すための記録である。規範となる仕様は `../spec/katari-protocol.md` にまとめる。両者が食い違う場合は、仕様を正とする。
+> この文書は、Katari Protocol の設計の過程（検討した選択肢、判断の理由、比較した既存のプロトコル）を残すための記録である。規範となる仕様は `../spec/quint/` と `../spec/schema/` にあり、解説は `../spec/katari-protocol-slop.md` にまとめる。両者が食い違う場合は、仕様を正とする。
 
 
 ## 0. 概要
