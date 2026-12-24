@@ -23,15 +23,19 @@ async function checkLayout(page, width) {
     const wordmark = range.getBoundingClientRect();
     const mark = document.querySelector(".mark").getBoundingClientRect();
     const brand = document.querySelector(".brand").getBoundingClientRect();
-    // The ends of the logo and the wordmark can bleed, but the last letter must stay legible.
+    const tagline = document.querySelector(".tagline").getBoundingClientRect();
+    if (mark.left < brand.left || mark.top < brand.top || Math.abs(mark.bottom - tagline.bottom) > 1) {
+      issues.push("Logo cropped or misaligned with the tagline");
+    }
+    // The range includes the last letter’s empty side bearing.
     const style = getComputedStyle(name);
     const context = document.createElement("canvas").getContext("2d");
     context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(" ");
     context.letterSpacing = style.letterSpacing;
     const lastLetter = context.measureText(name.textContent.at(-1));
     const right = wordmark.right - lastLetter.width + lastLetter.actualBoundingBoxRight;
-    if (wordmark.left < mark.right || right - brand.right > 0.1 * lastLetter.actualBoundingBoxRight) {
-      issues.push("Wordmark overlaps the logo or loses too much of its last letter");
+    if (wordmark.left < mark.right || right > root.clientWidth) {
+      issues.push("Wordmark overlaps the logo or crosses the viewport");
     }
     const actions = document.querySelector(".actions").getBoundingClientRect();
     const cards = document.querySelector(".cards").getBoundingClientRect();

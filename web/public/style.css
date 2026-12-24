@@ -1,34 +1,42 @@
 @font-face {
-  font-family: "Lexend Tera";
-  src: url("./assets/lexend-tera.woff2") format("woff2");
+  font-family: "Lexend Zetta";
+  src: url("./assets/lexend-zetta.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
-  font-family: Archivo;
-  src: url("./assets/archivo.woff2") format("woff2");
+  font-family: "Lexend Peta";
+  src: url("./assets/lexend-peta.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Mega";
+  src: url("./assets/lexend-mega.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 :root {
   color-scheme: light;
+  --charcoal: #34343c;
   --paper: #ede9e7;
-  --ink: #222232;
+  --ink: var(--charcoal);
   --accent: #00b88e;
   --edge: clamp(1.125rem, 3.25vw, 6rem);
   --breadth: 112rem;
   background: var(--paper);
   color: var(--ink);
-  font-family: Archivo, sans-serif;
+  font-family: "Lexend Mega", sans-serif;
   scroll-behavior: smooth;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #222232;
+    --paper: var(--charcoal);
     --ink: #fff;
     --accent: #00ffc5;
   }
@@ -55,50 +63,54 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cover {
   --edge: clamp(0.625rem, 1.45vw, 2.5rem);
   --breadth: 160rem;
-  font-family: "Lexend Tera", sans-serif;
+  --inset: max(2px, 0.2vw);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: min(100svh, 79vw, 86rem);
-  padding-bottom: var(--edge);
+  padding-block: var(--inset) var(--edge);
   gap: clamp(3.5rem, 7svh, 8rem);
 }
 
 header {
-  margin-inline: calc(-1 * var(--edge));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: calc(var(--inset) - var(--edge));
   container-type: inline-size;
 }
 
 .brand {
+  grid-area: 1 / 1;
   overflow: clip;
+  overflow-clip-margin: var(--inset);
   display: grid;
   grid-template-columns: 18.65% minmax(0, 1fr);
   align-items: center;
 }
 
-.mark {
-  width: 100%;
-  transform-origin: bottom right;
-  transform: scale(1.06);
-}
+.mark { width: 100%; }
+.wordmark, .card strong, .chapter h2 { font-family: "Lexend Zetta", sans-serif; }
+
 .wordmark {
-  font-size: 16.46cqw;
+  font-size: 15.29cqw;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.099em;
-  transform: translateY(-0.22em) scaleY(1.11);
+  transform: translateY(-0.237em) scaleY(1.12);
 }
 
 .wordmark::first-letter { letter-spacing: -0.045em; }
 
 .tagline {
-  margin-left: 21cqw;
+  grid-area: 1 / 1;
+  align-self: end;
+  margin-left: 21.1cqw;
+  font-family: "Lexend Peta", sans-serif;
   font-size: clamp(1.275rem, 2.05vw, 3.25rem);
   font-weight: 350;
   line-height: 1.1;
-  letter-spacing: -0.095em;
+  letter-spacing: -0.075em;
   word-spacing: 0.07em;
-  margin-top: -3.45cqw;
   text-indent: -0.12em;
 }
 
@@ -106,8 +118,8 @@ header {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin-inline: var(--edge);
-  margin-top: max(1.5rem, 3.25cqw);
+  margin-inline: calc(var(--edge) - var(--inset));
+  margin-top: max(1.5rem, 2.25cqw);
 }
 
 .button, .card {
@@ -116,24 +128,23 @@ header {
 }
 
 .button {
-  font-family: Archivo, sans-serif;
   display: inline-flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1.75em;
+  gap: 1.45em;
   padding: 0.7em 1.15em;
   min-height: 2.75rem;
-  font-size: clamp(0.9375rem, 1.1vw, 1.25rem);
+  font-size: clamp(0.825rem, 1vw, 1.125rem);
   font-weight: 540;
   line-height: 1.1;
-  letter-spacing: 0.035em;
+  letter-spacing: -0.08em;
 }
 
 .button svg { width: 1.15em; height: 1.15em; }
 .primary {
   border: 0;
   background: var(--accent);
-  color: #222232;
+  color: var(--charcoal);
 }
 
 .cards {
@@ -153,12 +164,12 @@ header {
 }
 
 .card strong {
-  font-size: 12.35cqw;
+  font-size: 11.35cqw;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.11em;
   text-transform: uppercase;
-  margin: -0.21em 0 0 -0.19em;
+  margin: -0.21em 0 0 -0.21em;
   transform-origin: top;
   transform: scaleY(1.17);
 }
@@ -167,7 +178,7 @@ header {
   font-size: clamp(0.85rem, 4.5cqw, 1.25rem);
   line-height: 1.55;
   font-weight: 380;
-  letter-spacing: -0.11em;
+  letter-spacing: -0.075em;
   margin: 7cqw 6cqw auto;
   max-width: 24ch;
   text-wrap: balance;
@@ -206,15 +217,15 @@ section:focus { outline: none; }
 .chapter h2 {
   font-weight: 825;
   line-height: 1;
-  letter-spacing: -0.036em;
-  margin-left: -0.055em;
-  font-size: min(10vw, 12rem);
+  letter-spacing: -0.115em;
+  margin-left: -0.15em;
+  font-size: min(6.6vw, 8rem);
 }
 .chapter p {
-  font-size: clamp(1.1rem, 1.65vw, 1.875rem);
+  font-size: clamp(0.9375rem, 1.35vw, 1.55rem);
   font-weight: 365;
   line-height: 1.52;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.08em;
   max-width: 42ch;
   margin-block: 1.3em 1.65em;
   text-wrap: pretty;
@@ -226,8 +237,8 @@ footer {
   justify-content: space-between;
   flex-wrap: wrap;
   padding-block: 1.5rem;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  font-size: 0.875rem;
+  letter-spacing: -0.08em;
   font-weight: 500;
 }
 footer a { display: flex; gap: 0.55em; align-items: center; min-height: 3rem; }
@@ -245,9 +256,9 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
     min-height: min(100svh, 75rem);
     gap: clamp(2rem, 15svh - 3.5rem, 6rem);
   }
-  .tagline { font-size: min(4.65cqw, 1.9rem); margin-top: max(-3.45cqw, 0.9rem - 5cqw); }
+  .tagline { font-size: min(4.65cqw, 1.9rem); }
   .actions { gap: 0.625rem; }
-  .button { gap: 1.25em; padding-inline: 0.95em; font-size: clamp(0.8125rem, 3.85vw, 0.95rem); }
+  .button { gap: 1em; padding-inline: 0.95em; font-size: clamp(0.75rem, 3.5vw, 0.9rem); }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -264,8 +275,8 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
     padding-block: 4rem;
   }
   .chapter .graphic { width: 27%; }
-  .chapter h2 { font-size: 18vw; }
-  .chapter p { font-size: 1.075rem; }
+  .chapter h2 { font-size: 12.5vw; }
+  .chapter p { font-size: 0.9375rem; }
 }
 
 @media (max-width: 19.5rem) {
