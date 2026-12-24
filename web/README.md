@@ -8,7 +8,7 @@ KATARI には [Lexend Zetta](https://fonts.google.com/specimen/Lexend+Zetta)、�
 
 `pnpm run web:review` を実行すると、Playwright で画面幅を変えて見出しの収まりと章への移動、端末のライト・ダーク設定への追従を検査する。ブラウザは Playwright の Chromium を優先し、未導入の場合はインストール済みの Chrome を使う。どちらもなければ `pnpm exec playwright install chromium` で用意する。
 
-[review/](review/) にスマホ・タブレット・PC のライトとダークの画像を生成する。PR の場合は Website review の成果物 `katari-website-review` からも確認できる。本番へのデプロイは行わない。
+[review/](review/) にスマホ・タブレット・PC のライトとダークの画像を生成する。サイトに関係する PR と `v0.2` への push では Website review が実行される。画像は `katari-website-review`、検査済みの静的ファイルは `katari-website-preview` から取得できる。CI では外部への公開を行わない。
 
 人の目で次の点を確認する。
 
@@ -19,3 +19,12 @@ KATARI には [Lexend Zetta](https://fonts.google.com/specimen/Lexend+Zetta)、�
 5. 指やキーボードでカードを選び、目的の章とその末尾の Get Started を見つけられるか。
 
 章の本文は仮原稿。Get Started と Docs は v0.1 の公開ドキュメントにつないでいる。
+
+## v0.2 の公開プレビュー
+
+[Cloudflare Pages のプレビュー](https://katari-v02-preview.pages.dev/) は URL を知っていれば誰でも閲覧できる。既存の公式サイトとは別のプロジェクトで、カスタムドメインは設定しない。
+
+1. ルートで `pnpm run web:review` を実行し、上の項目と `web/public/` に含まれるファイルを確認する。
+2. Wrangler に未ログインなら `pnpm dlx wrangler@4.152.0 login --device --scopes account:read user:read pages:write` で Katari のアカウントにログインする。
+3. `pnpm run web:publish` で再検査し、成功した場合だけ現在の `web/public/` を `katari-v02-preview` の `preview` ブランチへ送る。Git の push は行わない。
+4. 上の URL を実機で開き、章への移動と配色を確認する。

@@ -8,7 +8,8 @@
     "spec:verify": "node spec/verify.mjs",
     "spec:quint": "quint",
     "web:dev": "python3 -m http.server 4321 --bind 127.0.0.1 --directory web/public",
-    "web:review": "node web/review.mjs"
+    "web:review": "node web/review.mjs",
+    "web:publish": "pnpm run web:review && pnpm dlx wrangler@4.152.0 pages deploy web/public --project-name=katari-v02-preview --branch=preview"
   },
   "devDependencies": {
     "@informalsystems/quint": "0.35.0",
