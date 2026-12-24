@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 const home = new URL("./public/index.html", import.meta.url);
 const output = new URL("./review/", import.meta.url);
 const screens = [
+  { name: "small-phone", width: 320, height: 568 },
   { name: "phone", width: 390, height: 844 },
   { name: "tablet", width: 768, height: 1024 },
   { name: "desktop", width: 1440, height: 900 },
@@ -24,11 +25,9 @@ async function checkLayout(page, width) {
     const mark = document.querySelector(".mark").getBoundingClientRect();
     const tagline = document.querySelector(".tagline").getBoundingClientRect();
     const phone = matchMedia("(max-width: 35rem)").matches;
+    const vertical = phone && matchMedia("(orientation: portrait)").matches;
     if (phone ? mark.top < parseFloat(getComputedStyle(root).fontSize) : mark.top !== 0) {
       issues.push("Unexpected top spacing above the logo");
-    }
-    if (mark.left !== 0 || Math.abs(mark.bottom - tagline.bottom) > 1) {
-      issues.push("Logo must touch the left edge and align with the tagline");
     }
     // The range includes the last letter’s empty side bearing.
     const style = getComputedStyle(name);
@@ -36,27 +35,39 @@ async function checkLayout(page, width) {
     context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(" ");
     context.letterSpacing = style.letterSpacing;
     const lastLetter = context.measureText(name.textContent.at(-1));
-    const right = wordmark.right - lastLetter.width + lastLetter.actualBoundingBoxRight;
-    if (wordmark.left < mark.right || Math.abs(right - root.clientWidth) > 2) {
-      issues.push("Wordmark overlaps the logo or misses the right edge");
-    }
+    const bearing = lastLetter.width - lastLetter.actualBoundingBoxRight;
     const actions = document.querySelector(".actions").getBoundingClientRect();
     const cards = document.querySelector(".cards").getBoundingClientRect();
-    if (actions.top < mark.bottom || Math.abs(actions.left - cards.left) > 1) {
-      issues.push("Buttons must sit below the logo and align with the first card");
+    if (Math.abs(actions.left - cards.left) > 1 || actions.bottom > cards.top) {
+      issues.push("Buttons must align with and sit above the cards");
     }
-    const links = document.querySelectorAll(".card");
-    if (phone) {
-      const [first, second, third, fourth] = Array.from(links, card => card.getBoundingClientRect());
-      if (first.top !== second.top || third.top !== fourth.top || third.top <= first.top) {
-        issues.push("Phone cards must form two rows of two");
+    if (vertical) {
+      const masthead = document.querySelector(".masthead").getBoundingClientRect();
+      if (Math.abs(mark.right - root.clientWidth) > 1 || Math.abs(mark.left - tagline.left) > 1 ||
+          mark.bottom > wordmark.top || tagline.right > name.getBoundingClientRect().left ||
+          Math.abs(wordmark.bottom - bearing - masthead.bottom) > 2) {
+        issues.push("Vertical wordmark must run from below the logo to the bottom, with the tagline on its left");
       }
-      if (Math.abs(innerHeight - cards.bottom - cards.left) > 1) {
-        issues.push("Phone cards must have matching bottom and side margins");
+      if (Math.abs(cards.right - root.clientWidth / 2) > 1 || Math.abs(actions.right - cards.right) > 1 ||
+          Math.abs(actions.top - mark.top) > 1 || cards.right > mark.left) {
+        issues.push("Phone buttons and cards must occupy the left half");
+      }
+    } else {
+      if (mark.left !== 0 || Math.abs(mark.bottom - tagline.bottom) > 1 || actions.top < mark.bottom) {
+        issues.push("Logo must touch the left edge and align with the tagline above the buttons");
+      }
+      if (wordmark.left < mark.right || Math.abs(wordmark.right - bearing - root.clientWidth) > 2) {
+        issues.push("Wordmark overlaps the logo or misses the right edge");
       }
     }
-    for (const card of links) {
+    if (phone && Math.abs(innerHeight - cards.bottom - cards.left) > 1) {
+      issues.push("Phone cards must have matching bottom and left margins");
+    }
+    for (const card of document.querySelectorAll(".card")) {
       const frame = card.getBoundingClientRect();
+      if (vertical && Math.abs(frame.width - cards.width) > 1) {
+        issues.push("Phone cards must form one column");
+      }
       const title = card.querySelector("strong");
       range.selectNodeContents(title);
       const text = range.getBoundingClientRect();
@@ -124,7 +135,7 @@ async function review(browser, { name, width, height }, colorScheme) {
   await page.emulateMedia({ colorScheme: otherScheme });
   assert.equal(await currentScheme(), otherScheme);
   if (name === "phone" && colorScheme === "light") {
-    for (const height of [600, 724]) {
+    for (const [width, height] of [[375, 667], [390, 600], [390, 720], [390, 721], [430, 932], [844, 390]]) {
       await page.setViewportSize({ width, height });
       await checkLayout(page, width);
     }
