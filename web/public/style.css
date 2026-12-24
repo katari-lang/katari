@@ -55,18 +55,17 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .cover {
   --edge: clamp(0.625rem, 1.45vw, 2.5rem);
   --breadth: 160rem;
-  --bleed: max(2px, 0.24vw);
   font-family: "Lexend Tera", sans-serif;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   min-height: min(100svh, 79vw, 86rem);
-  padding-block: var(--bleed) var(--edge);
+  padding-bottom: var(--edge);
   gap: clamp(3.5rem, 7svh, 8rem);
 }
 
 header {
-  margin-inline: calc(var(--bleed) - var(--edge));
+  margin-inline: calc(-1 * var(--edge));
   container-type: inline-size;
 }
 
@@ -77,20 +76,23 @@ header {
   align-items: center;
 }
 
-.mark { width: 100%; }
+.mark {
+  width: 100%;
+  transform-origin: bottom right;
+  transform: scale(1.06);
+}
 .wordmark {
-  font-size: 16.39cqw;
+  font-size: 16.46cqw;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.099em;
-  transform: translateY(-0.2em) scaleY(1.11);
+  transform: translateY(-0.22em) scaleY(1.11);
 }
 
 .wordmark::first-letter { letter-spacing: -0.045em; }
 
-.tagline, .actions { margin-left: 21cqw; }
-
 .tagline {
+  margin-left: 21cqw;
   font-size: clamp(1.275rem, 2.05vw, 3.25rem);
   font-weight: 350;
   line-height: 1.1;
@@ -104,7 +106,8 @@ header {
   display: flex;
   flex-wrap: wrap;
   gap: 0.7rem;
-  margin-top: clamp(1.5rem, 3.5svh, 2.5rem);
+  margin-inline: var(--edge);
+  margin-top: max(1.5rem, 3.25cqw);
 }
 
 .button, .card {
@@ -266,7 +269,6 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
 }
 
 @media (max-width: 19.5rem) {
-  .actions { margin-left: var(--edge); }
   .cards { grid-template-columns: 1fr; }
 }
 
