@@ -1,0 +1,3 @@
+allowBuilds:
+  # Quint の依存。Protocol の検査にはインストール後の処理は不要。
+  protobufjs: false

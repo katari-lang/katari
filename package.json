@@ -1,0 +1,16 @@
+{
+  "name": "katari",
+  "private": true,
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "spec:test": "node spec/check.mjs test",
+    "spec:simulate": "node spec/check.mjs simulate",
+    "spec:verify": "node spec/verify.mjs",
+    "spec:quint": "quint"
+  },
+  "devDependencies": {
+    "@informalsystems/quint": "0.35.0",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1"
+  }
+}
