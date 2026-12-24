@@ -6,11 +6,14 @@
     "spec:test": "node spec/check.mjs test",
     "spec:simulate": "node spec/check.mjs simulate",
     "spec:verify": "node spec/verify.mjs",
-    "spec:quint": "quint"
+    "spec:quint": "quint",
+    "web:dev": "python3 -m http.server 4321 --bind 127.0.0.1 --directory web/public",
+    "web:review": "node web/review.mjs"
   },
   "devDependencies": {
     "@informalsystems/quint": "0.35.0",
     "ajv": "8.20.0",
-    "ajv-formats": "3.0.1"
+    "ajv-formats": "3.0.1",
+    "playwright": "1.66.1"
   }
 }
