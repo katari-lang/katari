@@ -1,3 +1,4 @@
+import { chapters } from "./chapters";
 import { InboxGraph } from "./inbox-graph";
 import { Story } from "./story";
 import "./story.css";
@@ -5,37 +6,6 @@ import "./story.css";
 const documentation = "https://katari-lang.dev/docs/v0.1";
 const gettingStarted = `${documentation}/getting-started`;
 const repository = "https://github.com/katari-lang/katari";
-
-const chapters = [
-  {
-    id: "declarative",
-    title: "Declarative",
-    summary: "Describe how AI agents work together.",
-    description:
-      "In Katari, you describe what should exist. Give each message in the inbox its own AI agent. With three messages, Katari starts three agents and lets them work in parallel.",
-  },
-  {
-    id: "reactive",
-    title: "Reactive",
-    summary: "Respond to changes as they happen.",
-    description:
-      "Archive a message and its agent can stop. When a new message arrives, the inbox starts an agent for it. The others keep working.",
-  },
-  {
-    id: "persistent",
-    title: "Persistent",
-    summary: "Keep tasks alive for days or longer.",
-    description:
-      "One agent replies on Monday morning. Another waits until Friday for your approval. The inbox stays active long after both conversations end.",
-  },
-  {
-    id: "distributed",
-    title: "Distributed",
-    summary: "Connect agents across machines.",
-    description:
-      "Keep the inbox on your laptop and run the agents on a server. With the Katari Protocol, you can give each remote agent access to just the message it needs.",
-  },
-];
 
 function GetStarted() {
   return (
@@ -160,7 +130,7 @@ export default function Home() {
         <Story>
           <InboxGraph />
           <div className="chapters">
-            {chapters.map(({ id, title, description }) => (
+            {chapters.map(({ id, title, description, topic }) => (
               <section
                 key={id}
                 className="chapter"
@@ -170,6 +140,18 @@ export default function Home() {
               >
                 <h2 id={`${id}-title`}>{title}</h2>
                 <p>{description}</p>
+                <a
+                  className="topic"
+                  href={`/docs/concepts#${id}`}
+                  target="_blank"
+                  rel="noopener"
+                  aria-label={`${topic} (opens in a new tab)`}
+                >
+                  <span>{topic}</span>
+                  <svg aria-hidden="true">
+                    <use href="#arrow" />
+                  </svg>
+                </a>
                 <GetStarted />
               </section>
             ))}

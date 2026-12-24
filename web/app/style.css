@@ -249,7 +249,7 @@ footer {
   gap: 2rem;
 }
 .signature .mark {
-  width: clamp(4rem, 7vw, 8rem);
+  width: clamp(3.75rem, 6.5vw, 7.5rem);
   margin-bottom: 1.25rem;
 }
 footer h2,

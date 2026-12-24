@@ -5,6 +5,13 @@ const agents = [
   { name: "D", shape: "diamond", row: 200 },
 ];
 
+const endpoints = [
+  { x: 116, y: 200, width: 180 },
+  { x: 420, y: 96, width: 228 },
+  { x: 420, y: 200, width: 228 },
+  { x: 420, y: 304, width: 228 },
+];
+
 export function InboxGraph() {
   return (
     <div className="stage">
@@ -35,13 +42,15 @@ export function InboxGraph() {
         />
 
         <g className="endpoints">
-          <path className="boundary" d="M26 54H234V362H26ZM296 54H534V362H296Z" />
-          <text x="26" y="39">
-            Laptop
-          </text>
-          <text x="296" y="39">
-            Server
-          </text>
+          {endpoints.map(({ x, y, width }, index) => (
+            <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+              <rect className="boundary" x={-width / 2} y="-46" width={width} height="88" />
+              <rect x="-66" y="-61" width="132" height="28" fill="var(--paper)" />
+              <text textAnchor="middle" y="-39">
+                Endpoint {index + 1}
+              </text>
+            </g>
+          ))}
         </g>
         <text className="declaration" x="214" y="39">
           One agent per message
@@ -51,16 +60,16 @@ export function InboxGraph() {
             Messages
           </text>
           <path className="rules" d="M26 56H140V344H26Z" />
-          <path className="lines" d="M140 200H184m-10 -9 10 9-10 9" />
+          <path className="lines" d="M140 200H200m-10 -9 10 9-10 9" />
         </g>
 
         <g className="tree">
-          <path className="lines" pathLength="1" d="M182 200C270 200 230 96 316 96" />
-          <path className="lines" pathLength="1" d="M182 200H316" />
-          <path className="lines" pathLength="1" d="M182 200C270 200 230 304 316 304" />
+          <path className="lines" pathLength="1" d="M116 200C244 200 192 96 316 96" />
+          <path className="lines" pathLength="1" d="M116 200H316" />
+          <path className="lines" pathLength="1" d="M116 200C244 200 192 304 316 304" />
         </g>
         <g className="timeline">
-          <path className="lines" d="M36 83V328H52M36 120H52M36 224H52" />
+          <path className="lines" d="M36 70V328H52M36 120H52M36 224H52" />
           {["Mon", "Tue", "Wed", "Thu", "Fri"].map((day, index) => (
             <g key={day} transform={`translate(${198 + index * 74} 0)`}>
               <path className="rules" d="M0 52V370" />
@@ -70,7 +79,7 @@ export function InboxGraph() {
             </g>
           ))}
           <g className="durations">
-            <path className="lines" d="M198 70H537m-10 -9 10 9-10 9" />
+            <path className="lines" d="M36 70H537m-10 -9 10 9-10 9" />
             <rect x="198" y="110" width="14" height="20" />
             <rect x="198" y="214" width="28" height="20" />
             <rect x="226" y="214" width="268" height="20" fill="url(#waiting)" />
@@ -82,12 +91,7 @@ export function InboxGraph() {
           </text>
         </g>
 
-        <g className="inbox">
-          <rect x="-66" y="-32" width="132" height="64" />
-          <text textAnchor="middle" y="8">
-            Inbox
-          </text>
-        </g>
+        <rect className="parent-node" x="-15" y="-15" width="30" height="30" />
         {agents.map(({ name, shape, row }) => (
           <g key={name} transform={`translate(0 ${row})`}>
             <g className={`agent agent-${name}`}>

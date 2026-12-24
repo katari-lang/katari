@@ -200,6 +200,9 @@ for (const screen of screens) {
             "href",
             destination,
           );
+          const topic = chapter.locator(".topic");
+          await expect(topic).toHaveAttribute("href", `/docs/concepts${hash}`);
+          await expect(topic.locator("span")).toHaveCSS("text-decoration-line", "underline");
           const story = page.locator(".story");
           await expect(story).toHaveAttribute("data-scene", hash.slice(1));
           const diagram = page.locator(".stage");
@@ -299,4 +302,29 @@ test("scrolling moves the text freely and updates the same pinned graph in both 
   await goTo("persistent");
   await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
   expect(await graph.boundingBox()).toEqual(start);
+});
+
+test("chapter links open the matching concept without moving the original diagram", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const link of await page.locator(".chapter .topic").all()) {
+    const topic = await link.innerText();
+    const destination = await link.getAttribute("href");
+    if (!destination) throw new Error("Missing concept link");
+    const { hash } = new URL(destination, page.url());
+    await page.locator(`.card[href="${hash}"]`).click();
+    const before = await page.evaluate(() => scrollY);
+    const popup = page.waitForEvent("popup");
+    await link.click();
+    const guide = await popup;
+    await expect(guide).toHaveURL(destination);
+    await expect(guide.getByRole("heading", { name: topic, exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    const diagram = guide.locator(hash).getByRole("link", { name: "View the diagram" });
+    await expect(diagram).toHaveAttribute("href", `/${hash}`);
+    await guide.close();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
 });

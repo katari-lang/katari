@@ -23,13 +23,37 @@
   font-size: 11.35cqw;
   margin-left: -0.15em;
 }
-.chapter p {
+.chapter p,
+.chapter .topic {
   font:
     370 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 "Lexend",
     sans-serif;
   letter-spacing: -0.02em;
+}
+.chapter .topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  margin-block: 0.3em 1.35em;
+  min-height: 2.5rem;
+}
+.topic span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.topic:hover span {
+  text-decoration-thickness: 2px;
+}
+.topic svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  transform: rotate(-45deg);
+}
+.chapter p {
   max-width: 43ch;
-  margin-block: 1.3em 1.75em;
+  margin-top: 1.15em;
   text-wrap: pretty;
 }
 .stage {
@@ -67,7 +91,8 @@
     max-width: 36rem;
     margin-inline: auto;
   }
-  .chapter p {
+  .chapter p,
+  .chapter .topic {
     font-size: clamp(1rem, 3.8vw, 1.275rem);
   }
   .chapter a {
@@ -75,7 +100,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .inbox,
+  .parent-node,
   .worker,
   .tree,
   .timeline,
@@ -103,13 +128,11 @@
   stroke-dasharray: 6 6;
   stroke-width: 1.5;
 }
-.inbox {
+.parent-node {
   transform: translate(116px, 200px);
-  font-size: 24px;
-  font-weight: 650;
-}
-.inbox text {
   fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 7;
 }
 .worker {
   transform: translate(360px, 0);
@@ -131,20 +154,20 @@
 [data-scene]:where(:not([data-scene="declarative"])) .agent-D {
   opacity: 1;
 }
-:is([data-scene="declarative"], [data-scene="reactive"]) .inbox {
-  transform: translate(240px, 200px) scale(0.72);
+:is([data-scene="declarative"], [data-scene="reactive"]) .parent-node {
+  transform: translate(232px, 200px);
 }
 .tree {
   transform-origin: 316px 200px;
 }
 :is([data-scene="declarative"], [data-scene="reactive"]) .tree {
-  transform: scaleX(0.22);
+  transform: scaleX(0.42);
 }
 .tree path {
   vector-effect: non-scaling-stroke;
 }
-[data-scene="persistent"] .inbox {
-  transform: translate(78px, 64px) scale(0.75);
+[data-scene="persistent"] .parent-node {
+  transform: translate(36px, 70px) scale(0.7);
 }
 [data-scene="persistent"] .worker {
   transform: translate(76px, 24px) scale(0.8);
@@ -188,7 +211,7 @@
   .story:not([data-scene="persistent"]) .timeline {
     transition: opacity 0.14s;
   }
-  .story:not([data-scene="persistent"]) :is(.inbox, .worker, .tree) {
+  .story:not([data-scene="persistent"]) :is(.parent-node, .worker, .tree) {
     transition-delay: 0.14s;
   }
   [data-scene="persistent"] .timeline,
