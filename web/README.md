@@ -30,27 +30,33 @@
 
 ## 公開
 
-[Website review](../.github/workflows/web.yml) でサイト関連の変更を検査します。公開先は [wrangler.jsonc](wrangler.jsonc) の `katari-v02-preview` だけです。
+[Website review](../.github/workflows/web.yml) は検査と画像の保存を担当します。[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) は GitHub からソースを取得して別途ビルドします。公開は Actions の完了を待たないため、レビュー時は両方の結果と対象コミットを確認してください。
 
-| 契機 | レビュー方法 |
+### 固定プレビューの接続
+
+Cloudflare の既存 Worker [`katari-v02-preview`](wrangler.jsonc) で Settings → Build から GitHub の `katari-lang/katari` を接続します。GitHub App のアクセスはこのリポジトリに限定します。ここでの Production branch はこの Worker の [固定 URL](https://katari-v02-preview.yamanasy-kap.workers.dev/) を更新するブランチです。公式ドメインへのルートは追加しません。
+
+| 設定項目 | 値 |
 | --- | --- |
-| `v0.2` への push | 画面検査後に同じビルドを [固定 URL](https://katari-v02-preview.yamanasy-kap.workers.dev/) に公開。Draft PR からもこの URL を参照 |
-| PR・手動の検査 | Actions の実行概要からスクリーンショットをダウンロード。公開処理は実行しない |
+| Production branch | `v0.2` |
+| Root directory | `web` |
+| Build command | `pnpm install --frozen-lockfile && pnpm run build:worker` |
+| Deploy command | `pnpm exec opennextjs-cloudflare deploy` |
+| Build variables | `SKIP_DEPENDENCY_INSTALL=1`、`NODE_VERSION=22.23.4`（[.node-version](../.node-version) と合わせる） |
+| API token | Cloudflare 側で生成・管理。GitHub へのコピーは不要 |
+| Preview builds | 初回接続時はオフ |
 
-外部コントリビューターの fork PR は、ワークフローや依存関係などの変更を確認してから実行を承認します。PR の成果物を公開ジョブに渡さないでください。
+依存関係はビルドコマンドで一度だけインストールします。[ビルド環境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/) はルートの [package.json](../package.json) の `packageManager` から pnpm の版を選びます。
 
-### CI の認証
+### PR のレビュー
 
-GitHub の Environment `katari-preview` のデプロイ元をブランチ `v0.2` に限定し、次の 2 件を Environment secrets として登録します。
-
-- `CLOUDFLARE_ACCOUNT_ID` は Worker があるアカウントの ID です。
-- `CLOUDFLARE_API_TOKEN` はそのアカウントの Workers Scripts の編集権限を持つ専用トークンです。トークンは同じアカウント内の他の Worker も編集できるため、登録先と権限の範囲に注意してください。
-
-公開ジョブは同じ実行の `tested-worker` を展開し、公開ステップだけに認証情報を渡します。公開を再試行するときは、最新の対象 push の実行を選びます。中間成果物の保存期間（1 日）を過ぎたら全ジョブを再実行します。
+- `v0.2` から `main` への Draft PR では固定 URL を使います。個別の PR では Actions の実行概要からスクリーンショットを取得できます。
+- 外部 fork の Actions はワークフローや依存関係の変更を確認してから承認します。この承認は Cloudflare のビルドを制御しません。
+- [Preview builds](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/) は有効にすると Production branch 以外への push も対象になります。外部 fork と旧版のブランチを対象外にできることを確認してから有効化します。Preview command は `npx wrangler preview` です。[GitHub 連携](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) は PR にブランチ単位の URL を投稿します。
 
 ### 手元からの公開
 
-CI が使えないときは、レビュー済みの `v0.2` で次のコマンドを実行します。認証済みならログインは省略できます。
+Workers Builds が使えないときは、レビュー済みの `v0.2` で次のコマンドを実行します。認証済みならログインは省略できます。
 
 ```sh
 pnpm --filter @katari/web exec wrangler login --device --scopes account:read user:read workers_scripts:write
