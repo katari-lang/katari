@@ -25,15 +25,19 @@ export function Story({ children }: { children: ReactNode }) {
       const active =
         chapters.find((chapter) => chapter.getBoundingClientRect().bottom > middle) ?? last;
       if (element.dataset.scene === active.id) return;
+      const previous = chapters.findIndex((chapter) => chapter.id === element.dataset.scene);
+      element.toggleAttribute("data-backward", previous > chapters.indexOf(active));
       element.dataset.scene = active.id;
     };
 
     followReadingPosition();
     window.addEventListener("scroll", followReadingPosition, { passive: true });
     window.addEventListener("resize", followReadingPosition);
+    window.addEventListener("pageshow", followReadingPosition);
     return () => {
       window.removeEventListener("scroll", followReadingPosition);
       window.removeEventListener("resize", followReadingPosition);
+      window.removeEventListener("pageshow", followReadingPosition);
     };
   }, []);
 

@@ -5,8 +5,7 @@ import "./concepts.css";
 
 export const metadata: Metadata = {
   title: "Concepts | Katari v0.2",
-  description:
-    "Follow three messages through the Katari model, from creating agent instances to granting access across endpoints.",
+  description: "Explore how Katari coordinates agents over time and across machines.",
 };
 
 export default function Concepts() {

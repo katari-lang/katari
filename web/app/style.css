@@ -38,7 +38,7 @@
   --charcoal: #34343c;
   --paper: #ede9e7;
   --ink: var(--charcoal);
-  --accent: #007c60;
+  --accent: #008564;
   --edge: clamp(1.125rem, 3.25vw, 6rem);
   --breadth: 112rem;
   background: var(--paper);
@@ -289,7 +289,7 @@ footer a:focus-visible {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .primary:hover {
-    background: #008567;
+    background: #008669;
   }
   .card:hover .down {
     transform: translateY(0.18em) rotate(90deg);

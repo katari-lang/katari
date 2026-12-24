@@ -9,7 +9,7 @@
 - [app/chapters.ts](app/chapters.ts) がカード、各章、[Concepts](app/docs/concepts/page.tsx) の共通データです。各章の ID を図と解説の相互リンクに使います。
 - [app/layout.tsx](app/layout.tsx) がページ全体のメタデータを、[app/style.css](app/style.css) がレスポンシブな配置、配色、フォントを定めます。
 - KATARI は Lexend Zetta、カードと章の見出しは Tera、標語は Peta、カードの本文とボタンは Mega です。章の本文、図、フッターは標準幅の Lexend です。[public/assets/](public/assets/) に可変フォントとライセンスを同梱しています。
-- [app/inbox-graph.tsx](app/inbox-graph.tsx) が全章で使うメールと担当 Agent の図です。中空の四角は親を表します。[app/story.tsx](app/story.tsx) が読み取り領域の中央にある章を判定し、[app/story.css](app/story.css) が図の配置とアニメーションを担当します。
+- [app/inbox-graph.tsx](app/inbox-graph.tsx) が全章で使う図です。中空の四角は親を表します。メールの例は Concepts にあります。[app/story.tsx](app/story.tsx) が読み取り領域の中央にある章を判定し、[app/story.css](app/story.css) が図の配置とアニメーションを担当します。
 
 章の本文と Concepts は v0.2 の設計案です。各章の下線付きリンクは対応する解説を新しいタブで開きます。Get Started と表紙の Docs は v0.1 の公開ドキュメントにつながっています。
 
@@ -25,8 +25,8 @@
 4. カード左上の見出しが読めて、本文や矢印に重ならないか。章に移動した先では見出しの全体が見えるか。
 5. ライト・ダークとも Get Started だけが青緑で目立つか。タップとキーボードで章へ移動し、末尾のボタンや Back to top に到達できるか。
 6. 1 枚目のカードから進み、PC では右、スマホでは上に図が留まるか。任意の位置にスクロールでき、逆に戻っても本文と図が一致するか。最終章を過ぎると図がフッターに押し出されるか。
-7. Reactive では三角のメールと担当 B が消え、ひし形のメールと担当 D が現れるか。Persistent では D の承認待ちの長さが、Distributed では端末の境界が読み取れるか。OS の「視差効果を減らす」設定でも各章の結果が伝わるか。
-8. Distributed で親と 3 つの Agent が別のエンドポイントにいるとわかるか。下線付きリンクが Get Started の上にあり、解説を開いても元のタブのスクロール位置が保たれるか。
+7. Reactive では左の入力から右の枝へ変化が伝わるか。上から入ると三角からひし形、下からはひし形から三角に替わり、変化前の形が薄く残るか。ブラウザーの戻る・進むで章と図が合うか。Persistent の斜線で待ち時間が伝わるか。OS の「視差効果を減らす」設定でも各章の結果が伝わるか。
+8. Distributed で中央の親と 3 つの Agent の間を曲線の点線が仕切っているか。下線付きリンクが Get Started の上にあり、解説を開いても元のタブのスクロール位置が保たれるか。
 
 ## 公開
 

@@ -269,6 +269,40 @@ test("hiding browser controls keeps the phone layout in place", async ({ browser
   await page.close();
 });
 
+async function expectChange(page: Page, previous: string, current: string) {
+  for (const group of [".inputs", ".worker"]) {
+    const arrow = page.locator(`${group} .change`);
+    await expect(arrow).toHaveCSS("opacity", "1");
+    const oldShape = page.locator(`${group} .${previous}`);
+    const newShape = page.locator(`${group} .${current}`);
+    await expect(newShape).toHaveCSS("opacity", "1");
+    const opacity = await oldShape.evaluate((element) => Number(getComputedStyle(element).opacity));
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+    const before = await oldShape.boundingBox();
+    const after = await newShape.boundingBox();
+    if (!before || !after) throw new Error("Missing change in diagram");
+    expect(before.x + before.width).toBeLessThan(after.x);
+  }
+}
+
+test("history restores the diagram and the direction of change", async ({ page }) => {
+  await page.goto("/");
+  const story = page.locator(".story");
+  await page.locator('.card[href="#reactive"]').click();
+  await expect(story).toHaveAttribute("data-scene", "reactive");
+  await expectChange(page, "triangle", "diamond");
+  await page.evaluate(() => {
+    location.hash = "persistent";
+  });
+  await expect(story).toHaveAttribute("data-scene", "persistent");
+  await page.goBack();
+  await expect(story).toHaveAttribute("data-scene", "reactive");
+  await expectChange(page, "diamond", "triangle");
+  await page.goForward();
+  await expect(story).toHaveAttribute("data-scene", "persistent");
+});
+
 test("scrolling moves the text freely and updates the same pinned graph in both directions", async ({
   page,
 }) => {
@@ -293,14 +327,17 @@ test("scrolling moves the text freely and updates the same pinned graph in both 
     .toBeCloseTo(before - 117, 0);
   expect(await graph.boundingBox()).toEqual(start);
   await goTo("reactive");
-  await expect(page.locator(".agent-B")).toHaveCSS("opacity", "0");
-  await expect(page.locator(".agent-D .worker")).toHaveCSS("opacity", "1");
+  await expectChange(page, "triangle", "diamond");
   await goTo("persistent");
   await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
   await goTo("distributed");
-  await expect(page.locator(".endpoints")).toHaveCSS("opacity", "1");
+  await expect(graph.locator(".network")).toHaveCSS("opacity", "1");
+  await expect(graph.locator(".network line")).toHaveCount(3);
+  await expect(graph.locator("text")).toHaveCount(0);
   await goTo("persistent");
   await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
+  await goTo("reactive");
+  await expectChange(page, "diamond", "triangle");
   expect(await graph.boundingBox()).toEqual(start);
 });
 
