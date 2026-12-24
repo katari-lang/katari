@@ -2,7 +2,7 @@
 
 ルートで `pnpm install --frozen-lockfile` と `pnpm run web:dev` を実行し、[ローカルのトップページ](http://127.0.0.1:4321/) を開く。開発サーバーは Python 3 を使う。`public/index.html` をブラウザで直接開いてもよい。
 
-ロゴ横の KATARI は [Lexend Tera](https://fonts.google.com/specimen/Lexend+Tera)、その他の文字は [Archivo](https://fonts.google.com/specimen/Archivo) を使う。[Fontsource](https://fontsource.org/) 配布の Latin 可変フォントとそれぞれのライセンスを [public/assets/](public/assets/) に同梱している。
+ロゴ横の KATARI と標語、カードには [Lexend Tera](https://fonts.google.com/specimen/Lexend+Tera)、その他の文字は [Archivo](https://fonts.google.com/specimen/Archivo) を使う。[Fontsource](https://fontsource.org/) 配布の Latin 可変フォントとそれぞれのライセンスを [public/assets/](public/assets/) に同梱している。
 
 ## レビュー
 
@@ -12,9 +12,9 @@
 
 人の目で次の点を確認する。
 
-1. ロゴと KATARI の比率、標語、ボタンの順に視線が移るか。
+1. ロゴの頂点と KATARI の上端が揃い、末尾の I まで収まっているか。K の下の標語とボタンに自然に視線が移るか。
 2. カードの左上で章名がわずかに切れても読めるか。左下の薄い図形と本文の間に余白があるか。
-3. ライト・ダークの両方で Get Started の枠と矢印だけが青緑で目立つか。カードとボタンはポインターを重ねると薄く色づくか。
+3. ライト・ダークの両方で Get Started だけが青緑の塗りで目立つか。カードとボタンはポインターを重ねると薄く色づくか。
 4. 指やキーボードでカードを選び、目的の章とその末尾の Get Started を見つけられるか。
 
 章の本文は仮原稿。Get Started と Docs は v0.1 の公開ドキュメントにつないでいる。

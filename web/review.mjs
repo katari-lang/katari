@@ -18,10 +18,18 @@ async function checkLayout(page, width) {
     const root = document.documentElement;
     if (root.scrollWidth > root.clientWidth) issues.push("Horizontal scrolling");
     const range = document.createRange();
-    range.selectNodeContents(document.querySelector(".wordmark"));
+    const name = document.querySelector(".wordmark");
+    range.selectNodeContents(name);
     const wordmark = range.getBoundingClientRect();
     const mark = document.querySelector(".mark").getBoundingClientRect();
-    if (wordmark.left < mark.right || wordmark.right > root.clientWidth) {
+    // The range includes the last letter’s side bearing, which can extend past the right edge.
+    const style = getComputedStyle(name);
+    const context = document.createElement("canvas").getContext("2d");
+    context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(" ");
+    context.letterSpacing = style.letterSpacing;
+    const lastLetter = context.measureText(name.textContent.at(-1));
+    const right = wordmark.right - lastLetter.width + lastLetter.actualBoundingBoxRight;
+    if (wordmark.left < mark.right || right > root.clientWidth) {
       issues.push("Wordmark overlaps the logo or crosses the viewport");
     }
     for (const card of document.querySelectorAll(".card")) {
@@ -53,7 +61,7 @@ async function checkChapters(page) {
   const destination = await page.locator("header .primary").getAttribute("href");
   assert.equal(await cards.count(), 4);
   for (const card of await cards.all()) {
-    const label = await card.locator("strong").innerText();
+    const label = await card.locator("strong").textContent();
     await card.focus();
     await page.keyboard.press("Enter");
     const chapter = page.getByRole("region", { name: label });
