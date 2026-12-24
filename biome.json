@@ -1,0 +1,30 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
+  "files": {
+    "includes": [
+      "biome.json",
+      "package.json",
+      "tsconfig.json",
+      "spec/**/*.mts",
+      "web/**/*.ts",
+      "web/**/*.tsx",
+      "web/app/**/*.css",
+      "web/package.json",
+      "web/tsconfig.json",
+      "web/wrangler.jsonc",
+      "!web/next-env.d.ts",
+      "!!web/.next",
+      "!!web/.open-next",
+      "!!web/.wrangler"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "linter": {
+    "rules": {
+      "recommended": true
+    }
+  }
+}

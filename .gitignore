@@ -1,2 +1,9 @@
 node_modules/
 /web/review/
+/web/.next/
+/web/.open-next/
+/web/.wrangler/
+/web/next-env.d.ts
+/web/test-results/
+/web/.dev.vars*
+/web/.env*

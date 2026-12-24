@@ -1,27 +1,27 @@
 @font-face {
   font-family: "Lexend Tera";
-  src: url("./assets/lexend-tera.woff2") format("woff2");
+  src: url("/assets/lexend-tera.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Lexend Zetta";
-  src: url("./assets/lexend-zetta.woff2") format("woff2");
+  src: url("/assets/lexend-zetta.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Lexend Peta";
-  src: url("./assets/lexend-peta.woff2") format("woff2");
+  src: url("/assets/lexend-peta.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Lexend Mega";
-  src: url("./assets/lexend-mega.woff2") format("woff2");
+  src: url("/assets/lexend-mega.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -37,6 +37,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: "Lexend Mega", sans-serif;
+  --transition-duration: 180ms;
   scroll-behavior: smooth;
 }
 
@@ -49,12 +50,31 @@
   }
 }
 
-* { box-sizing: border-box; }
-body, h1, h2, p { margin: 0; }
-a { color: inherit; text-decoration: none; }
-svg { fill: currentColor; display: block; }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
-::selection { color: var(--paper); background: var(--ink); }
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+svg {
+  fill: currentColor;
+  display: block;
+}
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
 
 .symbols {
   position: absolute;
@@ -93,7 +113,9 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   align-items: start;
 }
 
-.mark { width: 100%; }
+.mark {
+  width: 100%;
+}
 
 .wordmark {
   font-family: "Lexend Zetta", sans-serif;
@@ -104,7 +126,9 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   letter-spacing: -0.099em;
 }
 
-.wordmark::first-letter { letter-spacing: -0.045em; }
+.wordmark::first-letter {
+  letter-spacing: -0.045em;
+}
 
 .tagline {
   grid-area: 1 / 1;
@@ -127,9 +151,10 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   margin-top: max(1.5rem, 2.25cqw);
 }
 
-.button, .card {
+.button,
+.card {
   border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
-  transition: background-color 180ms;
+  transition: background-color var(--transition-duration);
 }
 
 .button {
@@ -145,7 +170,10 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   letter-spacing: -0.08em;
 }
 
-.button svg { width: 1.15em; height: 1.15em; }
+.button svg {
+  width: 1.15em;
+  height: 1.15em;
+}
 .primary {
   border: 0;
   background: var(--accent);
@@ -169,7 +197,8 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   overflow: clip;
 }
 
-.card strong, .chapter h2 {
+.card strong,
+.chapter h2 {
   font-family: "Lexend Tera", sans-serif;
   font-weight: 900;
   line-height: 1;
@@ -198,10 +227,12 @@ a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
   aspect-ratio: 1;
   opacity: 0.48;
   transform: rotate(90deg);
-  transition: transform 180ms;
+  transition: transform var(--transition-duration);
 }
 
-section:focus { outline: none; }
+section:focus {
+  outline: none;
+}
 .chapter {
   min-height: 78svh;
   display: grid;
@@ -210,9 +241,18 @@ section:focus { outline: none; }
   align-items: center;
   padding-block: clamp(5rem, 10vw, 10rem);
 }
-.chapter .graphic { width: 90%; aspect-ratio: 112/80; opacity: 0.12; }
-.chapter > div { container-type: inline-size; }
-.chapter h2 { font-size: 13.8cqw; margin-left: -0.15em; }
+.chapter .graphic {
+  width: 90%;
+  aspect-ratio: 112 / 80;
+  opacity: 0.12;
+}
+.chapter > div {
+  container-type: inline-size;
+}
+.chapter h2 {
+  font-size: 13.8cqw;
+  margin-left: -0.15em;
+}
 .chapter p {
   font-size: clamp(0.9375rem, 1.35vw, 1.55rem);
   font-weight: 365;
@@ -233,14 +273,32 @@ footer {
   letter-spacing: -0.08em;
   font-weight: 500;
 }
-footer a { display: flex; gap: 0.55em; align-items: center; min-height: 3rem; }
-footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
+footer a {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  min-height: 3rem;
+}
+footer svg {
+  height: 1.15em;
+  width: 1.15em;
+  transform: rotate(-90deg);
+}
 
 @media (hover: hover) {
-  .button:hover, .card:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-  .primary:hover { background: color-mix(in srgb, var(--accent) 78%, var(--paper)); }
-  .card:hover .down { transform: translateY(0.18em) rotate(90deg); }
-  footer a:hover { text-decoration: underline; }
+  .button:hover,
+  .card:hover {
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+  }
+  .primary:hover {
+    background: color-mix(in srgb, var(--accent) 78%, var(--paper));
+  }
+  .card:hover .down {
+    transform: translateY(0.18em) rotate(90deg);
+  }
+  footer a:hover {
+    text-decoration: underline;
+  }
 }
 
 @media (max-width: 59rem) {
@@ -248,12 +306,26 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
     min-height: min(100svh, 75rem);
     gap: clamp(1.5rem, 15svh - 4rem, 4rem);
   }
-  .tagline { font-size: min(4.65cqw, 1.9rem); }
-  .actions { gap: 0.625rem; }
-  .button { gap: 1em; padding-inline: 0.95em; font-size: clamp(0.75rem, 3.5vw, 0.9rem); }
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { min-height: 23cqw; }
-  .card span { font-size: clamp(0.8rem, 4.5cqw, 1.125rem); }
+  .tagline {
+    font-size: min(4.65cqw, 1.9rem);
+  }
+  .actions {
+    gap: 0.625rem;
+  }
+  .button {
+    gap: 1em;
+    padding-inline: 0.95em;
+    font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .card {
+    min-height: 23cqw;
+  }
+  .card span {
+    font-size: clamp(0.8rem, 4.5cqw, 1.125rem);
+  }
 }
 
 @media (max-width: 40rem) {
@@ -263,28 +335,42 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
     gap: 2.25rem;
     padding-block: 4rem;
   }
-  .chapter .graphic { width: 27%; }
-  .chapter p { font-size: 0.9375rem; }
+  .chapter .graphic {
+    width: 27%;
+  }
+  .chapter p {
+    font-size: 0.9375rem;
+  }
 }
 
 @media (max-width: 35rem) {
   .cover {
     --top: max(1rem, env(safe-area-inset-top, 0px));
-    min-height: 100dvh;
+    min-height: 100svh;
     padding-top: var(--top);
     gap: 1rem;
   }
-  .cards { grid-auto-rows: 1fr; }
-  .down { position: static; align-self: flex-end; }
+  .cards {
+    grid-auto-rows: 1fr;
+  }
+  .down {
+    position: static;
+    align-self: flex-end;
+  }
 
   @media (orientation: landscape) {
-    .card { min-height: min(40cqw, 20svh); }
+    .card {
+      min-height: min(40cqw, 20svh);
+    }
     .card span {
       font-size: clamp(0.75rem, 7cqw, 0.875rem);
       line-height: 1.4;
       margin: 6cqw 6cqw auto;
     }
-    .down { width: 1.25rem; margin: 0.5rem 5cqw 5cqw; }
+    .down {
+      width: 1.25rem;
+      margin: 0.5rem 5cqw 5cqw;
+    }
   }
 
   @media (orientation: portrait) {
@@ -310,26 +396,40 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
       transform-origin: top left;
       transform: rotate(90deg);
     }
-    .mark { transform: rotate(-90deg); }
-    .tagline { font-size: clamp(1rem, 2.6cqw, 1.5rem); }
-    .actions, .cards {
+    .mark {
+      transform: rotate(-90deg);
+    }
+    .tagline {
+      font-size: clamp(1rem, 2.6cqw, 1.5rem);
+    }
+    .actions,
+    .cards {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: clamp(6px, 1svh, 10px);
       margin: 0;
     }
-    .actions .button { gap: 0.35rem; }
-    .card { min-height: min(38cqw, 16svh); }
+    .actions .button {
+      gap: 0.35rem;
+    }
+    .card {
+      min-height: min(38cqw, 16svh);
+    }
     .card span {
       font-size: clamp(0.75rem, 6.65cqw, 0.875rem);
       line-height: 1.35;
       margin: 5cqw 5cqw auto;
     }
-    .down { width: 1.15rem; margin: 4px 5cqw 5cqw; }
+    .down {
+      width: 1.15rem;
+      margin: 4px 5cqw 5cqw;
+    }
   }
 
   @media (orientation: portrait) and (max-height: 45rem) {
-    .card { --arrow-size: 1rem; }
+    .card {
+      --arrow-size: 1rem;
+    }
     .card span {
       font-size: 0.75rem;
       line-height: 1.3;
@@ -347,6 +447,8 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { scroll-behavior: auto; }
-  * { transition: none !important; }
+  :root {
+    --transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
 }

@@ -5,6 +5,8 @@ on:
     branches: [v0.2]
     paths: &website
       - "web/**"
+      - ".node-version"
+      - "biome.json"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -19,23 +21,19 @@ permissions:
 jobs:
   screenshots:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run lint web
+      - run: pnpm --filter @katari/web exec playwright install --with-deps chromium
       - run: pnpm run web:review
       - uses: actions/upload-artifact@v4
         with:
           name: katari-website-review
           path: web/review/*.png
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: katari-website-preview
-          path: web/public/
           if-no-files-found: error
