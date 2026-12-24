@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Page, test } from "@playwright/test";
 
 const screens = [
@@ -14,6 +15,14 @@ const additionalScreens: [number, number][] = [
   [390, 721],
   [430, 932],
   [844, 390],
+  [390, 390],
+  [961, 1250],
+  [694, 1250],
+  [944, 850],
+  [961, 850],
+  [768, 1024],
+  [1440, 900],
+  [1080, 1920],
   ...[
     280, 320, 360, 375, 412, 430, 560, 561, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560,
   ].map((width): [number, number] => [width, 800]),
@@ -31,13 +40,14 @@ function inspectCover() {
   const mark = element(".mark").getBoundingClientRect();
   const tagline = element(".tagline").getBoundingClientRect();
   const phone = matchMedia("(max-width: 35rem)").matches;
-  const vertical = phone && matchMedia("(orientation: portrait)").matches;
-  if (phone ? mark.top < parseFloat(getComputedStyle(root).fontSize) : mark.top !== 0) {
-    issues.push("Unexpected top spacing above the logo");
-  }
+  const vertical = matchMedia("(orientation: portrait)").matches;
   const actions = element(".actions").getBoundingClientRect();
   const navigation = element(".cards");
   const cards = navigation.getBoundingClientRect();
+  const top = phone ? parseFloat(getComputedStyle(root).fontSize) : cards.left;
+  if (Math.abs(mark.top - top) > 1 || cards.left <= 0) {
+    issues.push("Logo and cards must keep their outer margins");
+  }
   if (Math.abs(actions.left - cards.left) > 1 || actions.bottom > cards.top) {
     issues.push("Buttons must align with and sit above the cards");
   }
@@ -57,8 +67,14 @@ function inspectCover() {
   const bearing = lastLetter.width - lastLetter.actualBoundingBoxRight;
   if (vertical) {
     const masthead = element(".masthead").getBoundingClientRect();
+    const inset = phone ? 0 : cards.left;
+    const groupGap = cards.top - actions.bottom;
+    const cardGap = parseFloat(getComputedStyle(navigation).rowGap);
+    if (groupGap <= cardGap || groupGap > actions.height / 2) {
+      issues.push("Keep the buttons just above the cards with extra space between groups");
+    }
     if (
-      Math.abs(mark.right - root.clientWidth) > 1 ||
+      Math.abs(root.clientWidth - mark.right - inset) > 1 ||
       Math.abs(mark.left - tagline.left) > 1 ||
       mark.bottom > wordmark.top ||
       tagline.right > name.getBoundingClientRect().left ||
@@ -71,25 +87,25 @@ function inspectCover() {
     if (
       Math.abs(cards.right - root.clientWidth / 2) > 1 ||
       Math.abs(actions.right - cards.right) > 1 ||
-      Math.abs(actions.top - mark.top) > 1 ||
       cards.right > mark.left
     ) {
-      issues.push("Phone buttons and cards must occupy the left half");
+      issues.push("Portrait buttons and cards must occupy the left half");
     }
   } else {
     if (
-      mark.left !== 0 ||
+      Math.abs(mark.left - cards.left) > 1 ||
       Math.abs(mark.bottom - tagline.bottom) > 1 ||
       actions.top < mark.bottom
     ) {
-      issues.push("Logo must touch the left edge and align with the tagline above the buttons");
+      issues.push("Logo must align with the left margin and the tagline above the buttons");
     }
-    if (wordmark.left < mark.right || Math.abs(wordmark.right - bearing - root.clientWidth) > 2) {
-      issues.push("Wordmark overlaps the logo or misses the right edge");
+    if (wordmark.left < mark.right || Math.abs(wordmark.right - bearing - cards.right) > 2) {
+      issues.push("Wordmark overlaps the logo or misses the right margin");
     }
   }
-  if (phone && Math.abs(innerHeight - cards.bottom - cards.left) > 1) {
-    issues.push("Phone cards must have matching bottom and left margins");
+  const cover = element(".cover").getBoundingClientRect();
+  if (cover.height < innerHeight - 1 || Math.abs(cover.bottom - cards.bottom - cards.left) > 1) {
+    issues.push("Cards must reach the bottom margin of the cover");
   }
   if (
     vertical &&
@@ -97,7 +113,7 @@ function inspectCover() {
       (card) => Math.abs(card.getBoundingClientRect().width - cards.width) > 1,
     )
   ) {
-    issues.push("Phone cards must form one column");
+    issues.push("Portrait cards must form one column");
   }
   return issues;
 }
@@ -125,6 +141,9 @@ function inspectCards(cards: Element[]) {
       range.getClientRects().length !== 1
     ) {
       issues.push(`${title.textContent} title must crop at the top left and fit on one line`);
+    }
+    if (getComputedStyle(icon).position !== "absolute") {
+      issues.push(`${title.textContent} arrow must stay outside the text flow`);
     }
     const overlapsArrow = description.right > arrow.left && description.bottom > arrow.top;
     if (
@@ -201,7 +220,7 @@ for (const screen of screens) {
             destination,
           );
           const topic = chapter.locator(".topic");
-          await expect(topic).toHaveAttribute("href", `/docs/concepts${hash}`);
+          await expect(topic).toHaveAttribute("href", /^\/docs\/protocol\//);
           await expect(topic.locator("span")).toHaveCSS("text-decoration-line", "underline");
           const story = page.locator(".story");
           await expect(story).toHaveAttribute("data-scene", hash.slice(1));
@@ -227,14 +246,38 @@ for (const screen of screens) {
         await page
           .getByRole("contentinfo")
           .screenshot({ path: `review/${screen.name}-footer-${colorScheme}.png` });
+        const toggle = page.getByRole("switch", { name: "Dark mode" });
+        await expect(toggle).toHaveAttribute("aria-checked", String(colorScheme === "dark"));
         const otherScheme = colorScheme === "light" ? "dark" : "light";
         await page.emulateMedia({ colorScheme: otherScheme });
         await expect(root).toHaveCSS("color-scheme", otherScheme);
+        await expect(toggle).toHaveAttribute("aria-checked", String(otherScheme === "dark"));
+        await (touch ? toggle.tap() : toggle.press("Space"));
+        await expect(root).toHaveCSS("color-scheme", colorScheme);
+        await expect(toggle).toHaveAttribute("aria-checked", String(colorScheme === "dark"));
         expect(errors).toEqual([]);
       });
     }
   });
 }
+
+test("the footer theme choice persists across pages and reloads", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const root = page.locator("html");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(root).toHaveCSS("background-color", "rgb(52, 52, 60)");
+  await page.goto("/docs/protocol");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.goto("/");
+  await expect(toggle).toBeChecked();
+  await toggle.press("Enter");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await expect(toggle).not.toBeChecked();
+});
 
 test("responsive boundaries", async ({ page }) => {
   await page.goto("/");
@@ -341,15 +384,15 @@ test("scrolling moves the text freely and updates the same pinned graph in both 
   expect(await graph.boundingBox()).toEqual(start);
 });
 
-test("chapter links open the matching concept without moving the original diagram", async ({
+test("chapter links open the matching protocol chapter without moving the original diagram", async ({
   page,
 }) => {
   await page.goto("/");
   for (const link of await page.locator(".chapter .topic").all()) {
     const topic = await link.innerText();
     const destination = await link.getAttribute("href");
-    if (!destination) throw new Error("Missing concept link");
-    const { hash } = new URL(destination, page.url());
+    if (!destination) throw new Error("Missing chapter link");
+    const hash = `#${await link.locator("..").getAttribute("id")}`;
     await page.locator(`.card[href="${hash}"]`).click();
     const before = await page.evaluate(() => scrollY);
     const popup = page.waitForEvent("popup");
@@ -359,9 +402,242 @@ test("chapter links open the matching concept without moving the original diagra
     await expect(guide.getByRole("heading", { name: topic, exact: true })).toBeInViewport({
       ratio: 1,
     });
-    const diagram = guide.locator(hash).getByRole("link", { name: "View the diagram" });
-    await expect(diagram).toHaveAttribute("href", `/${hash}`);
     await guide.close();
     expect(await page.evaluate(() => scrollY)).toBe(before);
   }
+});
+
+test("the protocol guide switches languages and links to the specification", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Protocol" }).click();
+  const titles = [];
+  for (const [language, label] of [
+    ["en", "English"],
+    ["ja", "日本語"],
+  ] as const) {
+    await page.getByRole("link", { name: label }).click();
+    await expect(page.getByRole("main")).toHaveAttribute("lang", language);
+    await expect(page.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+    const version = page.getByRole("combobox", {
+      name: language === "ja" ? "プロトコルのバージョン" : "Protocol version",
+    });
+    await expect(version).toHaveValue("1");
+    await expect(version.getByRole("option", { selected: true })).toHaveText("kv 1");
+    const article = page.getByRole("article");
+    await expect(article.getByRole("heading", { level: 1 })).toHaveText("Katari Protocol");
+    await expect(article.locator("code")).toContainText([
+      "instance/init",
+      "instance/revise",
+      "instance/report",
+      "sink/emit",
+      "instance/dispose",
+    ]);
+    await expect(article.getByRole("link", { name: "JSON Schema" })).toHaveAttribute(
+      "href",
+      /\/spec\/schema\/katari-protocol\.schema\.json$/,
+    );
+    const positions = [];
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const sidebar = await page.locator(".guide-index").boundingBox();
+      const selector = await version.boundingBox();
+      const languages = await page.locator(".languages").boundingBox();
+      if (!sidebar || !selector || !languages)
+        throw new Error("Missing sidebar, version or language");
+      expect(selector.x).toBeCloseTo(sidebar.x, 1);
+      expect(selector.width).toBeCloseTo(sidebar.width, 1);
+      expect(selector.y + selector.height).toBeLessThanOrEqual(languages.y);
+      positions.push(
+        await article.locator("h1").evaluate((title) => {
+          const text = document.createRange();
+          text.selectNodeContents(title);
+          return text.getBoundingClientRect().toJSON();
+        }),
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.screenshot({ path: `review/protocol-${language}-${width}.png`, fullPage: true });
+      await version.click();
+      const option = version.getByRole("option", { selected: true });
+      await expect(option).toBeVisible();
+      const bounds = await option.boundingBox();
+      if (!bounds) throw new Error("Missing protocol version menu");
+      expect(bounds.x - selector.x).toBeCloseTo(1, 1);
+      expect(bounds.width).toBeCloseTo(selector.width - 2, 1);
+      await page.screenshot({ path: `review/versions-${language}-${width}.png` });
+      await page.keyboard.press("Escape");
+      await expect(version).toBeFocused();
+    }
+    titles.push(positions);
+  }
+  expect(titles[1]).toEqual(titles[0]);
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/docs/protocol");
+});
+
+test("Documents navigation, localized search and theme", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".tagline")).toHaveCSS("font-family", /Lexend Peta/);
+  await page.locator(".actions").getByRole("link", { name: "Documents" }).click();
+  await expect(page).toHaveURL("/docs");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Packages" })).toHaveAttribute(
+    "href",
+    "https://katari-lang.dev/packages",
+  );
+  const trigger = header.getByRole("button", { name: "Search docs" });
+  await trigger.click();
+  await expect(page.getByRole("searchbox", { name: "Search docs" })).toBeFocused();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(trigger).toBeFocused();
+  await header.getByRole("link", { name: "Protocol" }).click();
+  await expect(page).toHaveURL("/docs/protocol");
+  await expect(page.locator("h1")).toHaveText("Katari Protocol");
+  await page.getByRole("navigation", { name: "Chapters" }).getByText("Revisions").click();
+  await expect(page).toHaveURL("/docs/protocol/revisions");
+  await page.getByRole("link", { name: "日本語" }).click();
+  await expect(page).toHaveURL("/docs/protocol/ja/revisions");
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("not-a-real-method");
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText(
+    "該当するページがありません",
+  );
+  await search.fill("grant/derive");
+  await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(1);
+  await page.screenshot({ path: "review/search-ja.png" });
+  await search.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/docs/protocol/ja/grants");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await header.getByRole("link", { name: "Protocol" }).click();
+  await expect(page).toHaveURL("/docs/protocol/ja");
+  await page.setViewportSize({ width: 320, height: 640 });
+  const logo = await header.locator(".mark").boundingBox();
+  expect(logo).toMatchObject({ y: 6, width: 32, height: 32 });
+  await header.getByRole("switch").click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  const footerTheme = footer.getByRole("switch");
+  await expect(footerTheme).toBeChecked();
+  await expect(footer.getByRole("link", { name: "Protocol" })).toHaveAttribute(
+    "href",
+    "/docs/protocol/ja",
+  );
+  await footer.screenshot({ path: "review/phone-protocol-footer.png" });
+  await footerTheme.click();
+  await expect(header.getByRole("switch")).not.toBeChecked();
+  await footerTheme.click();
+  await footer.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByText("目次", { exact: true }).click();
+  const chapters = page.getByRole("navigation", { name: "章一覧" });
+  await expect(chapters.getByRole("link")).toHaveCount(6);
+  await page.screenshot({ path: "review/phone-chapters-ja.png" });
+  await chapters.getByText("Sink とイベント").click();
+  await expect(page).toHaveURL("/docs/protocol/ja/events");
+  await header.getByRole("button", { name: "ドキュメントを検索" }).click();
+  await search.fill("下書き");
+  await expect(page.getByRole("dialog").getByText("下書き", { exact: true }).first()).toBeVisible();
+  await search.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await header.getByRole("link", { name: "Katari" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("the documentation header aligns with the content across responsive layouts", async ({
+  page,
+}) => {
+  await page.goto("/docs/protocol/ja");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [
+    280, 320, 390, 544, 545, 720, 768, 800, 801, 1024, 1120, 1121, 1440, 1536, 1920, 2560,
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const logo = await page.locator(".guide-logo .mark").boundingBox();
+    const index = await page.locator(".guide-index").boundingBox();
+    const toggle = await page.getByRole("banner").getByRole("switch").boundingBox();
+    const right =
+      (await page.locator(".outline").boundingBox()) ??
+      (await page.getByRole("main").boundingBox());
+    if (!logo || !index || !toggle || !right) throw new Error("Missing documentation navigation");
+    expect(logo.x).toBeCloseTo(index.x, 1);
+    expect(toggle.x + toggle.width).toBeCloseTo(right.x + right.width, 1);
+  }
+  await page.screenshot({ path: "review/wide-protocol-ja.png" });
+  await page.evaluate(() => window.scrollTo({ top: 160, behavior: "instant" }));
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: "review/scrolled-protocol-ja.png" });
+});
+
+test("copy the Markdown page or just the code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/docs/protocol/revisions");
+  const header = page.getByRole("banner");
+  await expect(header.locator("nav a")).toHaveText(["Documents", "Protocol", "Packages"]);
+  await expect(header.locator("kbd")).toHaveText(/^(Ctrl \+ K|⌘ K)$/);
+  const copyPage = page.getByRole("button", { name: "Copy page as Markdown" });
+  await copyPage.click();
+  await expect(copyPage.getByRole("status")).toHaveText("Copied");
+  const markdown = await readFile("../spec/protocol-revisions.md", "utf8");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
+  const block = page.locator(".code-block");
+  const copyCode = block.getByRole("button", { name: "Copy code" });
+  await expect(copyCode).toHaveCSS("opacity", "0");
+  await block.hover();
+  await expect(copyCode).toHaveCSS("opacity", "1");
+  await block.screenshot({ path: "review/copy-code.png" });
+  await page.mouse.move(0, 0);
+  await copyCode.focus();
+  await expect(copyCode).toHaveCSS("opacity", "1");
+  await copyCode.press("Enter");
+  await expect(copyCode.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(markdown.split("```json\n")[1]?.split("\n```")[0]);
+});
+
+test("touch devices expose code copy and report denied access", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto("/docs/protocol/ja/revisions");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async () => {
+            throw new DOMException("Denied", "NotAllowedError");
+          },
+        },
+      });
+    });
+    const block = page.locator(".code-block");
+    const copy = block.getByRole("button", { name: "コードをコピー" });
+    await expect(copy).toHaveCSS("opacity", "1");
+    expect(await block.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    await copy.tap();
+    await expect(copy.getByRole("status")).toHaveText("コピーできませんでした");
+    await block.screenshot({ path: "review/phone-copy-error.png" });
+  } finally {
+    await page.close();
+  }
+});
+
+test("short documents keep the footer at the bottom and the heading near the header", async ({
+  page,
+}) => {
+  await page.goto("/docs");
+  await page.evaluate(() => document.fonts.ready);
+  await page.setViewportSize({ width: 1440, height: 1600 });
+  const footer = await page.getByRole("contentinfo").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
+  const main = await page.getByRole("main").boundingBox();
+  if (!footer || !header || !main) throw new Error("Missing document layout");
+  expect(footer.y + footer.height).toBeCloseTo(1600, 1);
+  expect(main.y - header.height).toBeLessThanOrEqual(32);
+  await page.setViewportSize({ width: 280, height: 720 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
 });

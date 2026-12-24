@@ -34,8 +34,13 @@ export function InboxGraph() {
           <rect id="square" x="-27" y="-27" width="54" height="54" />
           <path id="diamond" d="M0 -35L35 0L0 35L-35 0Z" />
         </defs>
-        <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".62">
-          <path id="trim-mark" d="M2 25H25V2 M2 33H25 M33 2V25" />
+        <g fill="none" stroke="currentColor" strokeOpacity=".62">
+          <path
+            id="trim-mark"
+            vectorEffect="non-scaling-stroke"
+            shapeRendering="crispEdges"
+            d="M2 25H25V2 M2 33H25 M33 2V25"
+          />
           <use href="#trim-mark" transform="translate(560 0) scale(-1 1)" />
           <use href="#trim-mark" transform="translate(0 400) scale(1 -1)" />
           <use href="#trim-mark" transform="translate(560 400) scale(-1 -1)" />

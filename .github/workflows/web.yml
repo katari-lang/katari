@@ -5,6 +5,8 @@ on:
     branches: [v0.2]
     paths: &website
       - "web/**"
+      - "spec/protocol*.md"
+      - "spec/schema/katari-protocol.schema.json"
       - ".node-version"
       - "biome.json"
       - "package.json"

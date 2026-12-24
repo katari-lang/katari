@@ -25,10 +25,8 @@
 }
 .chapter p,
 .chapter .topic {
-  font:
-    370 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 "Lexend",
-    sans-serif;
-  letter-spacing: -0.02em;
+  font: 400 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 var(--body-font);
+  letter-spacing: -0.01em;
 }
 .chapter .topic {
   display: inline-flex;
@@ -108,7 +106,8 @@
   .change {
     transition:
       transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1),
-      opacity 0.25s;
+      opacity 0.25s,
+      visibility 0.25s;
   }
 }
 .graph .lines,
@@ -119,13 +118,15 @@
 }
 .graph .rules {
   stroke-width: 1;
-  opacity: 0.45;
+  stroke-opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
 }
 .boundaries {
   stroke-width: 2;
   stroke-dasharray: 1 7;
   stroke-linecap: round;
-  opacity: 0.72;
+  stroke-opacity: 0.72;
 }
 .parent-node {
   transform: translate(268px, 200px);
@@ -138,17 +139,20 @@
 .diamond,
 .change {
   opacity: 0;
+  visibility: hidden;
 }
 .story:not([data-scene="distributed"]) .worker {
   transform: translate(454px, 0);
 }
 :is([data-scene="persistent"], [data-scene="distributed"]) :is(.inputs, .tree, .triangle) {
   opacity: 0;
+  visibility: hidden;
 }
 :is([data-scene="persistent"], [data-scene="distributed"]) .diamond,
 [data-scene="persistent"] .timeline,
 [data-scene="distributed"] .network {
   opacity: 1;
+  visibility: visible;
 }
 
 [data-scene="reactive"] .tree path:nth-child(2) {
@@ -157,16 +161,19 @@
 }
 [data-scene="reactive"] .change {
   opacity: 1;
+  visibility: visible;
 }
 [data-scene="reactive"]:not([data-backward]) .triangle,
 [data-scene="reactive"][data-backward] .diamond {
   transform: translateX(-58px);
   opacity: 0.32;
+  visibility: visible;
 }
 [data-scene="reactive"]:not([data-backward]) .diamond,
 [data-scene="reactive"][data-backward] .triangle {
   transform: translateX(58px);
   opacity: 1;
+  visibility: visible;
 }
 
 [data-scene="persistent"] .parent-node {
@@ -182,10 +189,10 @@
   [data-scene="declarative"]:not([data-backward]) .tree path,
   [data-scene="distributed"] .network line {
     stroke-dasharray: 1;
-    animation: branch 0.65s 0.25s both;
+    animation: branch 0.65s 0.25s backwards;
   }
   [data-scene="declarative"]:not([data-backward]) .worker {
-    animation: arrive 0.5s 0.75s both;
+    animation: arrive 0.5s 0.75s backwards;
   }
   [data-scene="reactive"] .inputs :is(.triangle, .diamond, .change) {
     transition-delay: 0.65s;
@@ -198,7 +205,7 @@
     transition-duration: 0.6s;
   }
   [data-scene="persistent"] .durations {
-    animation: draw 1.5s 0.55s both;
+    animation: draw 1.5s 0.55s backwards;
     transform-box: fill-box;
   }
   [data-scene="persistent"] .timeline,
@@ -209,7 +216,7 @@
     animation-delay: 0.6s;
   }
   [data-scene="distributed"] .boundaries {
-    animation: fade 0.7s 0.85s both;
+    animation: fade 0.7s 0.85s backwards;
   }
   @keyframes branch {
     from {
@@ -218,7 +225,7 @@
   }
   @keyframes fade {
     from {
-      opacity: 0;
+      stroke-opacity: 0;
     }
   }
   @keyframes draw {
