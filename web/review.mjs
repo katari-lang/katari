@@ -17,18 +17,30 @@ async function checkLayout(page, width) {
     const issues = [];
     const root = document.documentElement;
     if (root.scrollWidth > root.clientWidth) issues.push("Horizontal scrolling");
-    const cards = Array.from(document.querySelectorAll(".card"));
-    for (const card of cards) {
+    const range = document.createRange();
+    range.selectNodeContents(document.querySelector(".wordmark"));
+    const wordmark = range.getBoundingClientRect();
+    const mark = document.querySelector(".mark").getBoundingClientRect();
+    if (wordmark.left < mark.right || wordmark.right > root.clientWidth) {
+      issues.push("Wordmark overlaps the logo or crosses the viewport");
+    }
+    for (const card of document.querySelectorAll(".card")) {
       const frame = card.getBoundingClientRect();
       const title = card.querySelector("strong");
-      const range = document.createRange();
       range.selectNodeContents(title);
       const text = range.getBoundingClientRect();
-      if (text.left < frame.left || text.right > frame.right || range.getClientRects().length !== 1) {
-        issues.push(title.textContent + " crosses a card's side or wraps");
+      const description = card.querySelector("span").getBoundingClientRect();
+      const graphic = card.querySelector(".graphic").getBoundingClientRect();
+      if (text.right > frame.right || range.getClientRects().length !== 1) {
+        issues.push(title.textContent + " clipped on the right or wrapped");
       }
-      if (card.querySelector("span").getBoundingClientRect().bottom > card.querySelector(".graphic").getBoundingClientRect().top) {
-        issues.push(title.textContent + " overlaps its illustration");
+      if (!["hidden", "clip"].includes(getComputedStyle(card).overflow) || text.left >= frame.left ||
+          graphic.left >= frame.left || graphic.bottom <= frame.bottom) {
+        issues.push(title.textContent + " missing the cropped title or illustration");
+      }
+      if (description.top < title.getBoundingClientRect().bottom || description.bottom > graphic.top ||
+          description.left < frame.left || description.right > frame.right) {
+        issues.push(title.textContent + " description overlaps or is clipped");
       }
     }
     return issues;
@@ -65,18 +77,17 @@ async function review(browser, { name, width, height }, colorScheme) {
   page.setDefaultTimeout(4000);
   await page.goto(home.href);
   await page.evaluate(() => document.fonts.ready);
-  assert(await page.evaluate(() => document.fonts.check("820 60px Lexend")));
-  const toggle = page.getByRole("button", { name: "Dark mode" });
-  const isDark = colorScheme === "dark";
-  assert.equal(await toggle.getAttribute("aria-pressed"), String(isDark));
+  assert(await page.evaluate(() => [...document.fonts].every(font => font.status === "loaded")));
+  const currentScheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  assert.equal(await currentScheme(), colorScheme);
   await checkLayout(page, width);
   const path = fileURLToPath(new URL(name + "-" + colorScheme + ".png", output));
   await page.screenshot({ path });
   await checkChapters(page);
-  await toggle.click();
-  await page.reload();
-  assert.equal(await toggle.getAttribute("aria-pressed"), String(!isDark));
-  if (name === "phone" && !isDark) {
+  const otherScheme = colorScheme === "light" ? "dark" : "light";
+  await page.emulateMedia({ colorScheme: otherScheme });
+  assert.equal(await currentScheme(), otherScheme);
+  if (name === "phone" && colorScheme === "light") {
     for (const boundary of [280, 312, 313, 320, 360, 375, 412, 430, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560]) {
       await page.setViewportSize({ width: boundary, height: 800 });
       await checkLayout(page, boundary);
