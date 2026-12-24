@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "Lexend";
+  src: url("/assets/lexend.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Lexend Tera";
   src: url("/assets/lexend-tera.woff2") format("woff2");
   font-weight: 100 900;
@@ -206,7 +213,7 @@ a:focus-visible {
 }
 
 .card strong {
-  font-size: 14.65cqw;
+  font-size: 11.7cqw;
   margin: -0.153em 0 0 -0.18em;
 }
 
@@ -230,58 +237,50 @@ a:focus-visible {
   transition: transform var(--transition-duration);
 }
 
-section:focus {
-  outline: none;
-}
-.chapter {
-  min-height: 78svh;
-  display: grid;
-  grid-template-columns: 36% 1fr;
-  gap: 9%;
-  align-items: center;
-  padding-block: clamp(5rem, 10vw, 10rem);
-}
-.chapter .graphic {
-  width: 90%;
-  aspect-ratio: 112 / 80;
-  opacity: 0.12;
-}
-.chapter > div {
-  container-type: inline-size;
-}
-.chapter h2 {
-  font-size: 13.8cqw;
-  margin-left: -0.15em;
-}
-.chapter p {
-  font-size: clamp(0.9375rem, 1.35vw, 1.55rem);
-  font-weight: 365;
-  line-height: 1.52;
-  letter-spacing: -0.08em;
-  max-width: 42ch;
-  margin-block: 1.3em 1.65em;
-  text-wrap: pretty;
-}
-
 footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  padding-block: 1.5rem;
-  font-size: 0.875rem;
-  letter-spacing: -0.08em;
-  font-weight: 500;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: "Lexend", sans-serif;
+  font-size: clamp(0.875rem, 1.15vw, 1.125rem);
+  padding-block: clamp(2.5rem, 6vw, 7rem) 1.5rem;
+}
+.footer-links {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 2rem;
+}
+.signature .mark {
+  width: clamp(4rem, 7vw, 8rem);
+  margin-bottom: 1.25rem;
+}
+footer h2,
+.signature p {
+  font:
+    750 1em "Lexend Tera",
+    sans-serif;
+  letter-spacing: -0.09em;
+  margin: 0 0 0.85em;
 }
 footer a {
   display: flex;
-  gap: 0.55em;
   align-items: center;
-  min-height: 3rem;
+  gap: 0.5em;
+  min-height: 2.5rem;
+  width: fit-content;
 }
-footer svg {
-  height: 1.15em;
-  width: 1.15em;
+footer a:focus-visible {
+  outline-color: currentColor;
+}
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: clamp(2.5rem, 6vw, 7rem);
+  font-size: 0.9em;
+}
+.colophon svg {
+  width: 1.1em;
+  height: 1.1em;
   transform: rotate(-90deg);
 }
 
@@ -328,18 +327,14 @@ footer svg {
   }
 }
 
-@media (max-width: 40rem) {
-  .chapter {
-    min-height: auto;
-    grid-template-columns: 1fr;
-    gap: 2.25rem;
-    padding-block: 4rem;
+@media (max-width: 48rem) {
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
   }
-  .chapter .graphic {
-    width: 27%;
-  }
-  .chapter p {
-    font-size: 0.9375rem;
+  footer h2,
+  .signature p {
+    font-size: 0.88em;
   }
 }
 
@@ -396,7 +391,7 @@ footer svg {
       transform-origin: top left;
       transform: rotate(90deg);
     }
-    .mark {
+    .brand .mark {
       transform: rotate(-90deg);
     }
     .tagline {

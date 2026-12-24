@@ -1,0 +1,223 @@
+.story {
+  --stage-height: 100svh;
+  display: grid;
+  grid-template-columns: 46% 49%;
+  gap: 5%;
+}
+.chapters {
+  grid-area: 1 / 1;
+}
+.chapter {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100svh;
+  padding-block: 3rem;
+}
+.chapter:focus {
+  outline: none;
+}
+.chapter h2 {
+  font-size: 11.35cqw;
+  margin-left: -0.15em;
+}
+.chapter p {
+  font:
+    370 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 "Lexend",
+    sans-serif;
+  letter-spacing: -0.02em;
+  max-width: 43ch;
+  margin-block: 1.3em 1.75em;
+  text-wrap: pretty;
+}
+.stage {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: var(--stage-height);
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  z-index: 1;
+}
+.graph {
+  width: 100%;
+  height: 100%;
+  max-height: 86svh;
+  font:
+    500 20px "Lexend",
+    sans-serif;
+  letter-spacing: -0.025em;
+}
+@media (max-width: 50rem) and (orientation: portrait), (max-width: 38rem) {
+  .story {
+    --stage-height: min(44svh, 76vw, 27rem);
+    display: block;
+  }
+  .stage {
+    padding-block: 1rem;
+  }
+  .chapter {
+    min-height: calc(100svh - var(--stage-height));
+    scroll-margin-top: var(--stage-height);
+    padding-block: 1.75rem max(2.5rem, 8svh);
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .chapter p {
+    font-size: clamp(1rem, 3.8vw, 1.275rem);
+  }
+  .chapter a {
+    scroll-margin-top: var(--stage-height);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inbox,
+  .worker,
+  .tree,
+  .timeline,
+  .endpoints,
+  .messages,
+  .agent {
+    transition:
+      transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1),
+      opacity 0.35s;
+  }
+}
+.graph .lines,
+.graph .rules,
+.graph .boundary {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.graph .rules {
+  opacity: 0.45;
+  stroke-width: 1;
+}
+.graph .boundary {
+  stroke-dasharray: 6 6;
+  stroke-width: 1.5;
+}
+.inbox {
+  transform: translate(116px, 200px);
+  font-size: 24px;
+  font-weight: 650;
+}
+.inbox text {
+  fill: var(--paper);
+}
+.worker {
+  transform: translate(360px, 0);
+  font-size: 23px;
+}
+.endpoints,
+.messages,
+.timeline,
+.agent-D,
+[data-scene="persistent"] .tree,
+[data-scene]:where(:not([data-scene="declarative"])) .agent-B {
+  opacity: 0;
+}
+[data-scene="distributed"] .endpoints,
+[data-scene="reactive"] .messages,
+[data-scene="persistent"] .timeline,
+[data-scene]:where(:not([data-scene="declarative"])) .agent-D {
+  opacity: 1;
+}
+[data-scene="reactive"] .inbox {
+  transform: translate(240px, 200px) scale(0.72);
+}
+.tree {
+  transform-origin: 316px 200px;
+}
+[data-scene="reactive"] .tree {
+  transform: scaleX(0.22);
+}
+.tree path {
+  vector-effect: non-scaling-stroke;
+}
+[data-scene="persistent"] .inbox {
+  transform: translate(78px, 64px) scale(0.75);
+}
+[data-scene="persistent"] .worker {
+  transform: translate(76px, 24px) scale(0.8);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="declarative"] .tree path {
+    stroke-dasharray: 1;
+    animation: branch 0.65s both;
+  }
+  @keyframes branch {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  [data-scene="persistent"] .durations {
+    animation: draw 1.5s 0.55s both;
+    transform-box: fill-box;
+  }
+  [data-scene="declarative"] .agent:where(:not(.agent-D)) {
+    animation: arrive 0.5s 0.5s both;
+  }
+  [data-scene="declarative"] .agent-B {
+    animation-delay: 0.6s;
+  }
+  [data-scene="declarative"] .agent-C {
+    animation-delay: 0.7s;
+  }
+  [data-scene="reactive"] .agent-B {
+    animation: depart 0.4s 1.35s both;
+  }
+  [data-scene="reactive"] .agent-B .messages {
+    animation: depart 0.4s 1s forwards;
+  }
+  [data-scene="reactive"] .agent-D {
+    animation: arrive 0.5s 1.8s both;
+  }
+  [data-scene="reactive"] .agent-D .worker {
+    animation: arrive 0.5s 2.15s both;
+  }
+  .story:not([data-scene="persistent"]) .timeline {
+    transition: opacity 0.14s;
+  }
+  .story:not([data-scene="persistent"]) :is(.inbox, .worker, .tree) {
+    transition-delay: 0.14s;
+  }
+  [data-scene="persistent"] .timeline,
+  [data-scene="distributed"] .endpoints {
+    transition-delay: 0.5s;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+  }
+}
+@keyframes depart {
+  from {
+    opacity: 1;
+    translate: 0;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+}

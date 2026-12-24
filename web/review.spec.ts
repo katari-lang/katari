@@ -184,7 +184,7 @@ for (const screen of screens) {
         await checkLayout(page);
         await page.screenshot({ path: `review/${screen.name}-${colorScheme}.png` });
 
-        const cards = page.getByRole("navigation").getByRole("link");
+        const cards = page.getByRole("navigation", { name: "Explore Katari" }).getByRole("link");
         const destination = await page.locator("header .primary").getAttribute("href");
         if (!destination) throw new Error("Missing Get Started destination");
         await expect(cards).toHaveCount(4);
@@ -200,10 +200,30 @@ for (const screen of screens) {
             "href",
             destination,
           );
+          const story = page.locator(".story");
+          await expect(story).toHaveAttribute("data-scene", hash.slice(1));
+          const diagram = page.locator(".stage");
+          await expect(diagram).toBeInViewport({ ratio: 1 });
+          expect(
+            await diagram.evaluate((element) => element.getAnimations({ subtree: true }).length),
+          ).toBe(0);
+          const heading = chapter.getByRole("heading");
+          const bounds = await diagram.boundingBox();
+          const title = await heading.boundingBox();
+          if (!bounds || !title) throw new Error("Missing chapter layout");
+          expect(title.x + title.width <= bounds.x || title.y >= bounds.y + bounds.height - 1).toBe(
+            true,
+          );
+          await page.screenshot({
+            path: `review/${screen.name}-${hash.slice(1)}-${colorScheme}.png`,
+          });
           const back = page.getByRole("link", { name: "Back to top" });
           await (touch ? back.tap() : back.press("Enter"));
           await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
         }
+        await page
+          .getByRole("contentinfo")
+          .screenshot({ path: `review/${screen.name}-footer-${colorScheme}.png` });
         const otherScheme = colorScheme === "light" ? "dark" : "light";
         await page.emulateMedia({ colorScheme: otherScheme });
         await expect(root).toHaveCSS("color-scheme", otherScheme);
@@ -231,7 +251,7 @@ test("hiding browser controls keeps the phone layout in place", async ({ browser
   await page.evaluate(() => document.fonts.ready);
   const positions = () =>
     page
-      .locator(".cover, .mark, .wordmark, .tagline, .actions, .card")
+      .locator(".cover, .brand .mark, .wordmark, .tagline, .actions, .card")
       .evaluateAll((elements) =>
         elements.map((element) => element.getBoundingClientRect().toJSON()),
       );
@@ -244,4 +264,39 @@ test("hiding browser controls keeps the phone layout in place", async ({ browser
   expect(await page.evaluate(() => innerHeight)).toBe(height + controls);
   expect(await positions()).toEqual(before);
   await page.close();
+});
+
+test("scrolling moves the text freely and updates the same pinned graph in both directions", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const story = page.locator(".story");
+  const graph = page.locator(".graph");
+  const goTo = async (id: string) => {
+    await page
+      .locator(`#${id}`)
+      .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+    await expect(story).toHaveAttribute("data-scene", id);
+  };
+  await goTo("declarative");
+  const start = await graph.boundingBox();
+  const heading = page.locator("#declarative h2");
+  const before = await heading.evaluate((element) => element.getBoundingClientRect().top);
+  await page.mouse.wheel(0, 117);
+  await expect
+    .poll(() => heading.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeCloseTo(before - 117, 0);
+  expect(await graph.boundingBox()).toEqual(start);
+  await goTo("reactive");
+  await expect(page.locator(".agent-B")).toHaveCSS("opacity", "0");
+  await expect(page.locator(".agent-D .worker")).toHaveCSS("opacity", "1");
+  await goTo("persistent");
+  await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
+  await goTo("distributed");
+  await expect(page.locator(".endpoints")).toHaveCSS("opacity", "1");
+  await goTo("persistent");
+  await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
+  expect(await graph.boundingBox()).toEqual(start);
 });

@@ -8,7 +8,8 @@
 
 - [app/page.tsx](app/page.tsx) の `chapters` がカードと各章の共通データです。各章の ID はページ内リンクにも使います。
 - [app/layout.tsx](app/layout.tsx) がページ全体のメタデータを、[app/style.css](app/style.css) がレスポンシブな配置、配色、フォントを定めます。
-- KATARI は Lexend Zetta、カードと章の見出しは Tera、標語は Peta、本文とボタンは Mega です。[public/assets/](public/assets/) に可変フォントとライセンスを同梱しています。
+- KATARI は Lexend Zetta、カードと章の見出しは Tera、標語は Peta、カードの本文とボタンは Mega です。章の本文、図、フッターは標準幅の Lexend です。[public/assets/](public/assets/) に可変フォントとライセンスを同梱しています。
+- [app/inbox-graph.tsx](app/inbox-graph.tsx) が全章で使う受信箱の図です。[app/story.tsx](app/story.tsx) が読み取り領域の中央にある章を判定し、[app/story.css](app/story.css) が図の配置とアニメーションを担当します。
 
 章の本文は仮原稿です。Get Started と Docs は v0.1 の公開ドキュメントにつながっています。
 
@@ -23,6 +24,8 @@
 3. スマホでスクロールしてアドレスバーが出入りしても、表紙内でロゴやカードの配置が変わらないか。表紙はバーが見えている高さを基準にするため、バーが隠れると次の章の一部が見えることがあります。
 4. カード左上の見出しが読めて、本文や矢印に重ならないか。章に移動した先では見出しの全体が見えるか。
 5. ライト・ダークとも Get Started だけが青緑で目立つか。タップとキーボードで章へ移動し、末尾のボタンや Back to top に到達できるか。
+6. 1 枚目のカードから進み、PC では右、スマホでは上に図が留まるか。任意の位置にスクロールでき、逆に戻っても本文と図が一致するか。最終章を過ぎると図がフッターに押し出されるか。
+7. Reactive では三角のメールと担当 B が消え、ひし形のメールと担当 D が現れるか。Persistent では D の承認待ちの長さが、Distributed では端末の境界が読み取れるか。OS の「視差効果を減らす」設定でも各章の結果が伝わるか。
 
 ## 公開
 
