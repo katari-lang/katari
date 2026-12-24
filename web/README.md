@@ -48,6 +48,14 @@ Cloudflare の既存 Worker [`katari-v02-preview`](wrangler.jsonc) で Settings 
 
 依存関係はビルドコマンドで一度だけインストールします。[ビルド環境](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/) はルートの [package.json](../package.json) の `packageManager` から pnpm の版を選びます。
 
+### 自動公開の確認
+
+接続後に `web/` の変更を `v0.2` に push し、GitHub の対象コミットで [Cloudflare のチェック](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/#check-run) を開きます。
+
+- チェックが見当たらない場合は、Worker の接続先、Production branch、[ビルド対象のパス](https://developers.cloudflare.com/workers/ci-cd/builds/build-watch-paths/) を確認します。
+- 失敗した場合は Details からビルドログを開き、依存関係のインストール、OpenNext のビルド、デプロイのどの段階で止まったかを確認します。
+- 成功したら Worker の Deployments で対象コミットを照合し、[表紙](https://katari-v02-preview.yamanasy-kap.workers.dev/) と [Concepts](https://katari-v02-preview.yamanasy-kap.workers.dev/docs/concepts) を開きます。以前の版も同じ URL で応答するので、HTTP 200 だけでは更新を判定できません。
+
 ### PR のレビュー
 
 - `v0.2` から `main` への Draft PR では固定 URL を使います。個別の PR では Actions の実行概要からスクリーンショットを取得できます。
