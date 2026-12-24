@@ -39,6 +39,8 @@
   --paper: #ede9e7;
   --ink: var(--charcoal);
   --accent: #008564;
+  --accent-hover: #008669;
+  --on-accent: #fff;
   --edge: clamp(1.125rem, 3.25vw, 6rem);
   --breadth: 112rem;
   background: var(--paper);
@@ -53,6 +55,9 @@
     color-scheme: dark;
     --paper: var(--charcoal);
     --ink: #fff;
+    --accent: #00ffc5;
+    --accent-hover: #52ffd8;
+    --on-accent: #000;
   }
 }
 
@@ -183,7 +188,7 @@ a:focus-visible {
 .primary {
   border: 0;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .cards {
@@ -289,7 +294,7 @@ footer a:focus-visible {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .primary:hover {
-    background: #008669;
+    background: var(--accent-hover);
   }
   .card:hover .down {
     transform: translateY(0.18em) rotate(90deg);
