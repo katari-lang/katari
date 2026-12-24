@@ -48,17 +48,20 @@ async function checkLayout(page, width) {
       range.selectNodeContents(title);
       const text = range.getBoundingClientRect();
       const description = card.querySelector("span").getBoundingClientRect();
-      const graphic = card.querySelector(".graphic").getBoundingClientRect();
-      if (text.right > frame.right || range.getClientRects().length !== 1) {
-        issues.push(title.textContent + " clipped on the right or wrapped");
+      const arrow = card.querySelector(".down").getBoundingClientRect();
+      if (text.left < frame.left || text.right > frame.right || text.top < frame.top ||
+          text.bottom > description.top || range.getClientRects().length !== 1) {
+        issues.push(title.textContent + " title clipped, overlapping or wrapped");
       }
-      if (!["hidden", "clip"].includes(getComputedStyle(card).overflow) || text.left >= frame.left ||
-          graphic.left >= frame.left || graphic.bottom <= frame.bottom) {
-        issues.push(title.textContent + " missing the cropped title or illustration");
+      if (description.left < frame.left || description.right > arrow.left || description.bottom > frame.bottom ||
+          arrow.right > frame.right || arrow.bottom > frame.bottom) {
+        issues.push(title.textContent + " description or arrow overlaps or is clipped");
       }
-      if (description.top < title.getBoundingClientRect().bottom || description.bottom > graphic.top ||
-          description.left < frame.left || description.right > frame.right) {
-        issues.push(title.textContent + " description overlaps or is clipped");
+      const heading = document.querySelector(card.hash + " h2");
+      range.selectNodeContents(heading);
+      const chapterTitle = range.getBoundingClientRect();
+      if (chapterTitle.left < 0 || chapterTitle.right > root.clientWidth || range.getClientRects().length !== 1) {
+        issues.push(heading.textContent + " chapter title clipped or wrapped");
       }
     }
     return issues;
@@ -106,7 +109,7 @@ async function review(browser, { name, width, height }, colorScheme) {
   await page.emulateMedia({ colorScheme: otherScheme });
   assert.equal(await currentScheme(), otherScheme);
   if (name === "phone" && colorScheme === "light") {
-    for (const boundary of [280, 312, 313, 320, 360, 375, 412, 430, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560]) {
+    for (const boundary of [280, 320, 360, 375, 412, 430, 560, 561, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560]) {
       await page.setViewportSize({ width: boundary, height: 800 });
       await checkLayout(page, boundary);
     }

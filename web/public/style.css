@@ -84,19 +84,18 @@ header {
   overflow: clip;
   overflow-clip-margin: var(--inset);
   display: grid;
-  grid-template-columns: 18.65% minmax(0, 1fr);
-  align-items: center;
+  grid-template-columns: 17.15% minmax(0, 1fr);
+  align-items: start;
 }
 
 .mark { width: 100%; }
 .wordmark, .card strong, .chapter h2 { font-family: "Lexend Zetta", sans-serif; }
 
 .wordmark {
-  font-size: 15.29cqw;
+  font-size: 15.55cqw;
   font-weight: 900;
-  line-height: 1;
+  line-height: 0.68;
   letter-spacing: -0.099em;
-  transform: translateY(-0.237em) scaleY(1.12);
 }
 
 .wordmark::first-letter { letter-spacing: -0.045em; }
@@ -104,7 +103,7 @@ header {
 .tagline {
   grid-area: 1 / 1;
   align-self: end;
-  margin-left: 21.1cqw;
+  margin-left: 19.65cqw;
   font-family: "Lexend Peta", sans-serif;
   font-size: clamp(1.275rem, 2.05vw, 3.25rem);
   font-weight: 350;
@@ -159,45 +158,34 @@ header {
   flex-direction: column;
   position: relative;
   container-type: inline-size;
-  overflow: hidden;
-  min-height: max(18cqw, 12rem);
+  min-height: 11.5cqw;
 }
 
-.card strong {
-  font-size: 11.35cqw;
+.card strong, .chapter h2 {
+  font-size: 11.9cqw;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.11em;
-  text-transform: uppercase;
-  margin: -0.21em 0 0 -0.21em;
-  transform-origin: top;
-  transform: scaleY(1.17);
+}
+
+.card strong {
+  margin: 5cqw 0 0 calc(5cqw - 0.15em);
 }
 
 .card span {
   font-size: clamp(0.85rem, 4.5cqw, 1.25rem);
-  line-height: 1.55;
+  line-height: 1.5;
   font-weight: 380;
   letter-spacing: -0.075em;
-  margin: 7cqw 6cqw auto;
-  max-width: 24ch;
+  margin: 4cqw 15cqw 5cqw 5cqw;
   text-wrap: balance;
-}
-
-.graphic { aspect-ratio: 112/80; height: auto; }
-.card .graphic {
-  width: 56%;
-  margin-top: 6cqw;
-  margin-left: -8%;
-  margin-bottom: -10%;
-  opacity: 0.07;
 }
 
 .down {
   position: absolute;
-  bottom: 6%;
-  right: 5%;
-  width: clamp(1.4rem, 9cqw, 2.375rem);
+  bottom: 5cqw;
+  right: 4cqw;
+  width: clamp(1.35rem, 8cqw, 2.375rem);
   aspect-ratio: 1;
   opacity: 0.48;
   transform: rotate(90deg);
@@ -213,14 +201,9 @@ section:focus { outline: none; }
   align-items: center;
   padding-block: clamp(5rem, 10vw, 10rem);
 }
-.chapter .graphic { width: 90%; opacity: 0.12; }
-.chapter h2 {
-  font-weight: 825;
-  line-height: 1;
-  letter-spacing: -0.115em;
-  margin-left: -0.15em;
-  font-size: min(6.6vw, 8rem);
-}
+.chapter .graphic { width: 90%; aspect-ratio: 112/80; opacity: 0.12; }
+.chapter > div { container-type: inline-size; }
+.chapter h2 { margin-left: -0.15em; }
 .chapter p {
   font-size: clamp(0.9375rem, 1.35vw, 1.55rem);
   font-weight: 365;
@@ -262,9 +245,8 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .card { min-height: clamp(10rem, max(35cqw, 25svh), 18rem); }
-  .card span { font-size: clamp(0.75rem, 4.5cqw, 1.125rem); margin-top: 6cqw; }
-  .card .graphic { width: 62%; margin-bottom: -12%; }
+  .card { min-height: 23cqw; }
+  .card span { font-size: clamp(0.8rem, 4.5cqw, 1.125rem); }
 }
 
 @media (max-width: 40rem) {
@@ -275,12 +257,15 @@ footer svg { height: 1.15em; width: 1.15em; transform: rotate(-90deg); }
     padding-block: 4rem;
   }
   .chapter .graphic { width: 27%; }
-  .chapter h2 { font-size: 12.5vw; }
   .chapter p { font-size: 0.9375rem; }
 }
 
-@media (max-width: 19.5rem) {
-  .cards { grid-template-columns: 1fr; }
+@media (max-width: 35rem) {
+  .cards { grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+  .card { min-height: min(33cqw, 14.5svh); }
+  .card strong { font-size: 8cqw; margin-top: 3.5cqw; }
+  .card span { font-size: clamp(0.75rem, 3.5cqw, 1rem); margin-block: 2.5cqw 3.5cqw; }
+  .down { width: 6cqw; bottom: 3.5cqw; }
 }
 
 @media (prefers-reduced-motion: reduce) {
