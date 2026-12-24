@@ -45,7 +45,17 @@ async function checkLayout(page, width) {
     if (actions.top < mark.bottom || Math.abs(actions.left - cards.left) > 1) {
       issues.push("Buttons must sit below the logo and align with the first card");
     }
-    for (const card of document.querySelectorAll(".card")) {
+    const links = document.querySelectorAll(".card");
+    if (phone) {
+      const [first, second, third, fourth] = Array.from(links, card => card.getBoundingClientRect());
+      if (first.top !== second.top || third.top !== fourth.top || third.top <= first.top) {
+        issues.push("Phone cards must form two rows of two");
+      }
+      if (Math.abs(innerHeight - cards.bottom - cards.left) > 1) {
+        issues.push("Phone cards must have matching bottom and side margins");
+      }
+    }
+    for (const card of links) {
       const frame = card.getBoundingClientRect();
       const title = card.querySelector("strong");
       range.selectNodeContents(title);
@@ -57,7 +67,8 @@ async function checkLayout(page, width) {
           text.bottom > description.top || range.getClientRects().length !== 1) {
         issues.push(title.textContent + " title must crop at the top left and fit on one line");
       }
-      if (description.left < frame.left || description.right > arrow.left || description.bottom > frame.bottom ||
+      const overlapsArrow = description.right > arrow.left && description.bottom > arrow.top;
+      if (overlapsArrow || description.left < frame.left || description.right > frame.right || description.bottom > frame.bottom ||
           arrow.right > frame.right || arrow.bottom > frame.bottom) {
         issues.push(title.textContent + " description or arrow overlaps or is clipped");
       }
@@ -113,6 +124,10 @@ async function review(browser, { name, width, height }, colorScheme) {
   await page.emulateMedia({ colorScheme: otherScheme });
   assert.equal(await currentScheme(), otherScheme);
   if (name === "phone" && colorScheme === "light") {
+    for (const height of [600, 724]) {
+      await page.setViewportSize({ width, height });
+      await checkLayout(page, width);
+    }
     for (const boundary of [280, 320, 360, 375, 412, 430, 560, 561, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560]) {
       await page.setViewportSize({ width: boundary, height: 800 });
       await checkLayout(page, boundary);
