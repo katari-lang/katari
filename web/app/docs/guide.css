@@ -101,7 +101,7 @@ body:has(> .guide) {
   font-weight: 500;
   cursor: pointer;
 }
-.protocol-version:is(:hover, :open) {
+.protocol-version:open {
   border-color: currentColor;
 }
 .protocol-version:focus-visible {
@@ -146,8 +146,8 @@ body:has(> .guide) {
     margin-left: auto;
     color: var(--accent);
   }
-  .protocol-version option:is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  .protocol-version option:focus-visible {
+    background: var(--hover-fill);
   }
 }
 .languages {
@@ -286,9 +286,6 @@ body:has(> .guide) {
   cursor: pointer;
   font: 500 0.875rem var(--body-font);
 }
-.copy-button:hover {
-  border-color: currentColor;
-}
 .copy-button svg {
   width: 1rem;
   fill: none;
@@ -378,9 +375,6 @@ body:has(> .guide) {
   font: inherit;
   font-size: 0.8rem;
 }
-.search-trigger:hover {
-  border-color: currentColor;
-}
 .search-trigger svg,
 .search-input svg {
   width: 1.2rem;
@@ -414,11 +408,6 @@ body:has(> .guide) {
 .search-input:has(input:focus) svg {
   color: var(--accent);
 }
-.search-input button:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
 .search-results mark {
   background: transparent;
   color: var(--ink);
@@ -442,8 +431,8 @@ body:has(> .guide) {
   display: block;
   padding: 1rem 1.25rem;
 }
-.search-results a:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+.search-results a:focus-visible {
+  background: var(--hover-fill);
   outline-offset: -2px;
 }
 .search-results span {

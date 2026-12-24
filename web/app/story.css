@@ -23,17 +23,19 @@
   font-size: 11.35cqw;
   margin-left: -0.15em;
 }
+.topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  min-height: 2.5rem;
+}
 .chapter p,
 .chapter .topic {
   font: 400 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 var(--body-font);
   letter-spacing: -0.01em;
 }
 .chapter .topic {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28em;
   margin-block: 0.3em 1.35em;
-  min-height: 2.5rem;
 }
 .topic span {
   text-decoration: underline;
@@ -54,6 +56,62 @@
   margin-top: 1.15em;
   text-wrap: pretty;
 }
+.trim-marks > g {
+  transform-origin: center;
+}
+.author {
+  position: relative;
+  width: min(80rem, 100% - 2 * var(--edge));
+  margin: clamp(4rem, 12svh, 10rem) auto;
+  padding: clamp(4rem, 7vw, 7rem) 1rem;
+  text-align: center;
+  font: 400 clamp(1rem, 1.3vw, 1.375rem) / 1.55 var(--body-font);
+  text-wrap: balance;
+}
+.author > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.author h2 {
+  font:
+    800 clamp(1.125rem, 2.55vw, 2.75rem) / 1.25 "Lexend Tera",
+    sans-serif;
+  letter-spacing: -0.1em;
+}
+.author h2 span:first-child {
+  display: block;
+  font:
+    450 clamp(0.8rem, 1.1vw, 1.125rem) / 1.5 "Lexend Mega",
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.85em;
+}
+.author .separator {
+  font-weight: 300;
+  opacity: 0.55;
+}
+.author img {
+  display: block;
+  margin: clamp(1.75rem, 3vw, 3rem) auto;
+  width: auto;
+  height: clamp(7.5rem, 12.75vw, 12rem);
+  aspect-ratio: 17 / 12;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.author p {
+  max-width: 48ch;
+  margin: 0 auto 0.5em;
+}
+.author nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 1.5em;
+}
 .stage {
   grid-area: 1 / 2;
   position: sticky;
@@ -66,9 +124,9 @@
   z-index: 1;
 }
 .graph {
-  width: 100%;
-  height: 100%;
-  max-height: 86svh;
+  width: 93%;
+  height: 93%;
+  max-height: 80svh;
 }
 @media (max-width: 50rem) and (orientation: portrait), (max-width: 38rem) {
   .story {

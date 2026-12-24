@@ -42,8 +42,18 @@ function inspectCover() {
   const phone = matchMedia("(max-width: 35rem)").matches;
   const vertical = matchMedia("(orientation: portrait)").matches;
   const actions = element(".actions").getBoundingClientRect();
+  const announcement = element(".announcement").getBoundingClientRect();
   const navigation = element(".cards");
   const cards = navigation.getBoundingClientRect();
+  const cardGap = parseFloat(getComputedStyle(navigation).rowGap);
+  const layers = element(".layer-stage").getBoundingClientRect();
+  if (
+    !vertical &&
+    !phone &&
+    (layers.width <= 0 || layers.bottom > cards.top || layers.left < announcement.right)
+  ) {
+    issues.push("The animation belongs to the right of the news and above the chapters");
+  }
   const top = phone ? parseFloat(getComputedStyle(root).fontSize) : cards.left;
   if (Math.abs(mark.top - top) > 1 || cards.left <= 0) {
     issues.push("Logo and cards must keep their outer margins");
@@ -52,6 +62,13 @@ function inspectCover() {
     issues.push("Buttons must align with and sit above the cards");
   }
 
+  if (
+    Math.abs(announcement.left - cards.left) > 1 ||
+    announcement.top < actions.bottom ||
+    cards.top - announcement.bottom <= cardGap
+  ) {
+    issues.push("The announcement belongs above Declarative and below the actions");
+  }
   const range = document.createRange();
   const name = element(".wordmark");
   range.selectNodeContents(name);
@@ -68,8 +85,7 @@ function inspectCover() {
   if (vertical) {
     const masthead = element(".masthead").getBoundingClientRect();
     const inset = phone ? 0 : cards.left;
-    const groupGap = cards.top - actions.bottom;
-    const cardGap = parseFloat(getComputedStyle(navigation).rowGap);
+    const groupGap = announcement.top - actions.bottom;
     if (groupGap <= cardGap || groupGap > actions.height / 2) {
       issues.push("Keep the buttons just above the cards with extra space between groups");
     }
@@ -243,6 +259,13 @@ for (const screen of screens) {
           await (touch ? back.tap() : back.press("Enter"));
           await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
         }
+        const author = page.getByRole("region", { name: /Developed by/ });
+        await author.scrollIntoViewIfNeeded();
+        await author.locator("img").evaluate((image) => {
+          if (!(image instanceof HTMLImageElement)) throw new Error("Missing author portrait");
+          return image.decode();
+        });
+        await author.screenshot({ path: `review/${screen.name}-author-${colorScheme}.png` });
         await page
           .getByRole("contentinfo")
           .screenshot({ path: `review/${screen.name}-footer-${colorScheme}.png` });
@@ -260,6 +283,32 @@ for (const screen of screens) {
     }
   });
 }
+
+test("the announcement opens the v0.2 update", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "v0.2 in development" }).click();
+  await expect(page).toHaveURL("/docs#v0.2");
+  await expect(page.getByRole("heading", { name: "v0.2", exact: true })).toBeInViewport();
+  await expect(page.locator('article a[href="/docs/protocol"]').first()).toBeVisible();
+});
+
+test("the cover animation can pause and resume", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const plate = page.locator(".layers g[transform]").first();
+  const transform = () => plate.getAttribute("transform");
+  const start = await transform();
+  await expect.poll(transform).not.toBe(start);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  const paused = await transform();
+  await page.screenshot({ path: "review/paused-cover.png" });
+  expect(await transform()).toBe(paused);
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await expect.poll(transform).not.toBe(paused);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".motion-control")).toBeHidden();
+  await expect(page.locator(".layers circle").first()).toBeVisible();
+});
 
 test("the footer theme choice persists across pages and reloads", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });

@@ -23,7 +23,7 @@ export function Footer({ protocolHref = "/docs/protocol" }: { protocolHref?: str
         <div className="footer-links">
           <div className="signature">
             <Mark />
-            <p>Katari v0.2</p>
+            <p>Katari</p>
           </div>
           <nav aria-label="Project">
             <h2>Project</h2>

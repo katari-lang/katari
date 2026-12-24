@@ -1,3 +1,5 @@
+import { TrimMarks } from "./trim-marks";
+
 const branches = [
   { row: 96, x: 142, y: 82, symbol: <use href="#circle" /> },
   {
@@ -29,22 +31,12 @@ export function InboxGraph() {
           >
             <rect width="2" height="7" />
           </pattern>
-          <circle id="circle" r="30" />
-          <path id="triangle" d="M0 -34L35 27H-35Z" />
-          <rect id="square" x="-27" y="-27" width="54" height="54" />
-          <path id="diamond" d="M0 -35L35 0L0 35L-35 0Z" />
+          <circle id="circle" r="28" />
+          <path id="triangle" d="M0 -32L33 25H-33Z" />
+          <rect id="square" x="-25.5" y="-25.5" width="51" height="51" />
+          <path id="diamond" d="M0 -33L33 0L0 33L-33 0Z" />
         </defs>
-        <g fill="none" stroke="currentColor" strokeOpacity=".62">
-          <path
-            id="trim-mark"
-            vectorEffect="non-scaling-stroke"
-            shapeRendering="crispEdges"
-            d="M2 25H25V2 M2 33H25 M33 2V25"
-          />
-          <use href="#trim-mark" transform="translate(560 0) scale(-1 1)" />
-          <use href="#trim-mark" transform="translate(0 400) scale(1 -1)" />
-          <use href="#trim-mark" transform="translate(560 400) scale(-1 -1)" />
-        </g>
+        <TrimMarks />
         <g className="inputs">
           <path className="rules" d="M22 48H174V352H22Z" />
           <path className="lines" d="M174 200H235m-10 -9 10 9-10 9" />
@@ -75,7 +67,7 @@ export function InboxGraph() {
             d="M324 52C208 73 244 183 98 206C225 225 246 340 386 315C425 206 324 153 324 52Z M324 52Q331 27 364 -5 M98 206Q43 207 -5 180 M386 315Q404 356 449 405"
           />
         </g>
-        <rect className="parent-node" x="-15" y="-15" width="30" height="30" />
+        <rect className="parent-node" x="-14" y="-14" width="28" height="28" />
         {branches.map(({ row, x, y, symbol }) => (
           <g key={row} transform={`translate(0 ${row})`}>
             <g className="inputs" transform="translate(98 0) scale(.62)">
