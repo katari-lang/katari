@@ -40,4 +40,4 @@ Linux で Chromium の共有ライブラリも必要な場合は、ブラウザ�
 サイトや仕様に関係する PR と `v0.2` への push で、変更した領域に対応するワークフローが動きます。ルートの依存関係など共有設定の変更では両方を動かします。
 
 - [Protocol checks](.github/workflows/spec.yml) は書式・lint、`spec:test`、失敗経路の乱択検査、`spec:verify` を実行します。
-- [Website review](.github/workflows/web.yml) は書式・lint と `web:review` を実行し、レビュー画像を保存します。PR のコードには公開用の認証情報を渡しません。
+- [Website review](.github/workflows/web.yml) は書式・lint と `web:review` を実行し、レビュー画像を保存します。PR の実行には公開用の認証情報を渡しません。`v0.2` の push では、検査を通った Worker を [固定のプレビュー](https://katari-v02-preview.yamanasy-kap.workers.dev/) に反映します。詳細は [公開手順](web/README.md#公開) にあります。

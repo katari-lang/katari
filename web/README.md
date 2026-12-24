@@ -30,10 +30,31 @@
 
 ## 公開
 
-公開先は [wrangler.jsonc](wrangler.jsonc) の `katari-v02-preview` です。認証情報はリポジトリに保存しません。未認証なら以下の手順で Katari の Cloudflare アカウントにログインします。
+[Website review](../.github/workflows/web.yml) でサイト関連の変更を検査します。公開先は [wrangler.jsonc](wrangler.jsonc) の `katari-v02-preview` だけです。
+
+| 契機 | レビュー方法 |
+| --- | --- |
+| `v0.2` への push | 画面検査後に同じビルドを [固定 URL](https://katari-v02-preview.yamanasy-kap.workers.dev/) に公開。Draft PR からもこの URL を参照 |
+| PR・手動の検査 | Actions の実行概要からスクリーンショットをダウンロード。公開処理は実行しない |
+
+外部コントリビューターの fork PR は、ワークフローや依存関係などの変更を確認してから実行を承認します。PR の成果物を公開ジョブに渡さないでください。
+
+### CI の認証
+
+GitHub の Environment `katari-preview` のデプロイ元をブランチ `v0.2` に限定し、次の 2 件を Environment secrets として登録します。
+
+- `CLOUDFLARE_ACCOUNT_ID` は Worker があるアカウントの ID です。
+- `CLOUDFLARE_API_TOKEN` はそのアカウントの Workers Scripts の編集権限を持つ専用トークンです。トークンは同じアカウント内の他の Worker も編集できるため、登録先と権限の範囲に注意してください。
+
+公開ジョブは同じ実行の `tested-worker` を展開し、公開ステップだけに認証情報を渡します。公開を再試行するときは、最新の対象 push の実行を選びます。中間成果物の保存期間（1 日）を過ぎたら全ジョブを再実行します。
+
+### 手元からの公開
+
+CI が使えないときは、レビュー済みの `v0.2` で次のコマンドを実行します。認証済みならログインは省略できます。
 
 ```sh
 pnpm --filter @katari/web exec wrangler login --device --scopes account:read user:read workers_scripts:write
+pnpm run web:publish
 ```
 
-人がレビューした内容を公開するときはルートで `pnpm run web:publish` を実行します。ビルドとテストを再実行し、成功した同じ Worker を OpenNext で公開します。公開後に上の URL を実機で確認してください。Git の push と PR では自動公開しません。
+ビルドとテストを再実行し、成功した同じ Worker を OpenNext で公開します。公開後は固定 URL を実機で確認してください。
