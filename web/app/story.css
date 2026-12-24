@@ -131,7 +131,7 @@
   transform: translate(268px, 200px);
   fill: var(--paper);
   stroke: currentColor;
-  stroke-width: 7;
+  stroke-width: 5;
 }
 .network,
 .timeline,
