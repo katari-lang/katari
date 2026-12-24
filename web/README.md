@@ -2,7 +2,7 @@
 
 ルートで `pnpm install --frozen-lockfile` と `pnpm run web:dev` を実行し、[ローカルのトップページ](http://127.0.0.1:4321/) を開く。開発サーバーは Python 3 を使う。`public/index.html` をブラウザで直接開いてもよい。
 
-KATARI と各見出しには [Lexend Zetta](https://fonts.google.com/specimen/Lexend+Zetta)、標語には [Lexend Peta](https://fonts.google.com/specimen/Lexend+Peta)、本文とボタンには [Lexend Mega](https://fonts.google.com/specimen/Lexend+Mega) を使う。[Fontsource](https://fontsource.org/) 配布の Latin 可変フォントと共通のライセンスを [public/assets/](public/assets/) に同梱している。
+KATARI には [Lexend Zetta](https://fonts.google.com/specimen/Lexend+Zetta)、カードと章の見出しには [Lexend Tera](https://fonts.google.com/specimen/Lexend+Tera)、標語には [Lexend Peta](https://fonts.google.com/specimen/Lexend+Peta)、本文とボタンには [Lexend Mega](https://fonts.google.com/specimen/Lexend+Mega) を使う。[Fontsource](https://fontsource.org/) 配布の Latin 可変フォントと共通のライセンスを [public/assets/](public/assets/) に同梱している。
 
 ## レビュー
 
@@ -12,8 +12,8 @@ KATARI と各見出しには [Lexend Zetta](https://fonts.google.com/specimen/Le
 
 人の目で次の点を確認する。
 
-1. ロゴと KATARI が画面の端ぎりぎりまで広がり、欠けずに見えるか。ロゴの下端と標語の下端が揃い、その下にボタンが並んでいるか。
-2. 横長のカードで章名、本文、矢印が重ならず、章に移動しても見出しの字形が揃っているか。スマホの縦向きではカードが1列に並ぶ。
+1. 正方形のロゴは画面の左上に、KATARI は上端と右端に隙間なく収まっているか。ロゴの下端と標語の下端が揃い、その下にボタンが並んでいるか。
+2. カード左上で章名が少し切れても読み取れ、本文と矢印に重ならないか。章に移動した先では同じ書体で見出し全体が見えるか。スマホの縦向きではカードが1列に並ぶ。
 3. ライト・ダークの両方で Get Started だけが青緑の塗りで目立つか。カードとボタンはポインターを重ねると薄く色づくか。
 4. 指やキーボードでカードを選び、目的の章とその末尾の Get Started を見つけられるか。
 

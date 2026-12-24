@@ -22,10 +22,9 @@ async function checkLayout(page, width) {
     range.selectNodeContents(name);
     const wordmark = range.getBoundingClientRect();
     const mark = document.querySelector(".mark").getBoundingClientRect();
-    const brand = document.querySelector(".brand").getBoundingClientRect();
     const tagline = document.querySelector(".tagline").getBoundingClientRect();
-    if (mark.left < brand.left || mark.top < brand.top || Math.abs(mark.bottom - tagline.bottom) > 1) {
-      issues.push("Logo cropped or misaligned with the tagline");
+    if (mark.left !== 0 || mark.top !== 0 || Math.abs(mark.bottom - tagline.bottom) > 1) {
+      issues.push("Logo must touch the corner and align with the tagline");
     }
     // The range includes the last letter’s empty side bearing.
     const style = getComputedStyle(name);
@@ -34,8 +33,8 @@ async function checkLayout(page, width) {
     context.letterSpacing = style.letterSpacing;
     const lastLetter = context.measureText(name.textContent.at(-1));
     const right = wordmark.right - lastLetter.width + lastLetter.actualBoundingBoxRight;
-    if (wordmark.left < mark.right || right > root.clientWidth) {
-      issues.push("Wordmark overlaps the logo or crosses the viewport");
+    if (wordmark.left < mark.right || Math.abs(right - root.clientWidth) > 2) {
+      issues.push("Wordmark overlaps the logo or misses the right edge");
     }
     const actions = document.querySelector(".actions").getBoundingClientRect();
     const cards = document.querySelector(".cards").getBoundingClientRect();
@@ -49,9 +48,10 @@ async function checkLayout(page, width) {
       const text = range.getBoundingClientRect();
       const description = card.querySelector("span").getBoundingClientRect();
       const arrow = card.querySelector(".down").getBoundingClientRect();
-      if (text.left < frame.left || text.right > frame.right || text.top < frame.top ||
+      if (getComputedStyle(card).overflow !== "clip" || text.left >= frame.left || text.top >= frame.top ||
+          text.right > frame.right ||
           text.bottom > description.top || range.getClientRects().length !== 1) {
-        issues.push(title.textContent + " title clipped, overlapping or wrapped");
+        issues.push(title.textContent + " title must crop at the top left and fit on one line");
       }
       if (description.left < frame.left || description.right > arrow.left || description.bottom > frame.bottom ||
           arrow.right > frame.right || arrow.bottom > frame.bottom) {
