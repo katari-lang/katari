@@ -20,9 +20,6 @@ export function InboxGraph() {
     <div className="stage">
       <svg aria-hidden="true" className="graph" viewBox="0 0 560 400">
         <defs>
-          <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-            <circle cx="8" cy="8" r="1" />
-          </pattern>
           <pattern
             id="waiting"
             width="7"
@@ -37,11 +34,12 @@ export function InboxGraph() {
           <rect id="square" x="-27" y="-27" width="54" height="54" />
           <path id="diamond" d="M0 -35L35 0L0 35L-35 0Z" />
         </defs>
-        <rect width="560" height="400" fill="url(#dots)" opacity=".19" />
-        <path
-          className="rules"
-          d="M0 8h16M8 0v16M544 8h16M552 0v16M0 392h16M8 384v16M544 392h16M552 384v16"
-        />
+        <g fill="none" stroke="currentColor" strokeWidth="1.2" opacity=".62">
+          <path id="trim-mark" d="M2 25H25V2 M2 33H25 M33 2V25" />
+          <use href="#trim-mark" transform="translate(560 0) scale(-1 1)" />
+          <use href="#trim-mark" transform="translate(0 400) scale(1 -1)" />
+          <use href="#trim-mark" transform="translate(560 400) scale(-1 -1)" />
+        </g>
         <g className="inputs">
           <path className="rules" d="M22 48H174V352H22Z" />
           <path className="lines" d="M174 200H235m-10 -9 10 9-10 9" />
