@@ -38,7 +38,7 @@
   --charcoal: #34343c;
   --paper: #ede9e7;
   --ink: var(--charcoal);
-  --accent: #00b88e;
+  --accent: #007c60;
   --edge: clamp(1.125rem, 3.25vw, 6rem);
   --breadth: 112rem;
   background: var(--paper);
@@ -53,7 +53,6 @@
     color-scheme: dark;
     --paper: var(--charcoal);
     --ink: #fff;
-    --accent: #00ffc5;
   }
 }
 
@@ -184,7 +183,7 @@ a:focus-visible {
 .primary {
   border: 0;
   background: var(--accent);
-  color: var(--charcoal);
+  color: #fff;
 }
 
 .cards {
@@ -290,7 +289,7 @@ footer a:focus-visible {
     background: color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .primary:hover {
-    background: color-mix(in srgb, var(--accent) 78%, var(--paper));
+    background: #008567;
   }
   .card:hover .down {
     transform: translateY(0.18em) rotate(90deg);

@@ -43,6 +43,9 @@ export function InboxGraph() {
             Server
           </text>
         </g>
+        <text className="declaration" x="214" y="39">
+          One agent per message
+        </text>
         <g className="messages">
           <text x="24" y="39">
             Messages

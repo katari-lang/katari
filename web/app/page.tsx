@@ -12,7 +12,7 @@ const chapters = [
     title: "Declarative",
     summary: "Describe how AI agents work together.",
     description:
-      "Give every message in your inbox its own AI agent. In Katari, you describe how components fit together. The agents can work in parallel, and the whole inbox becomes a component you can reuse.",
+      "In Katari, you describe what should exist. Give each message in the inbox its own AI agent. With three messages, Katari starts three agents and lets them work in parallel.",
   },
   {
     id: "reactive",
