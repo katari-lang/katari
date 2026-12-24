@@ -23,8 +23,12 @@ async function checkLayout(page, width) {
     const wordmark = range.getBoundingClientRect();
     const mark = document.querySelector(".mark").getBoundingClientRect();
     const tagline = document.querySelector(".tagline").getBoundingClientRect();
-    if (mark.left !== 0 || mark.top !== 0 || Math.abs(mark.bottom - tagline.bottom) > 1) {
-      issues.push("Logo must touch the corner and align with the tagline");
+    const phone = matchMedia("(max-width: 35rem)").matches;
+    if (phone ? mark.top < parseFloat(getComputedStyle(root).fontSize) : mark.top !== 0) {
+      issues.push("Unexpected top spacing above the logo");
+    }
+    if (mark.left !== 0 || Math.abs(mark.bottom - tagline.bottom) > 1) {
+      issues.push("Logo must touch the left edge and align with the tagline");
     }
     // The range includes the last letter’s empty side bearing.
     const style = getComputedStyle(name);
