@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   description:
     "Katari is a language for orchestrating AI agents. Explore the language, toolchain, runtime, and protocol.",
   robots: { index: false, follow: false },
-  icons: { icon: "/assets/katari.svg" },
 };
 
 function Symbols() {
