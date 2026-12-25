@@ -1,0 +1,307 @@
+.story {
+  --stage-height: 100svh;
+  display: grid;
+  grid-template-columns: 46% 49%;
+  gap: 5%;
+}
+.chapters {
+  grid-area: 1 / 1;
+}
+.chapter {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100svh;
+  padding-block: 3rem;
+}
+.chapter:focus {
+  outline: none;
+}
+.chapter h2 {
+  font-size: 11.35cqw;
+  margin-left: -0.15em;
+}
+.topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+  min-height: 2.5rem;
+}
+.chapter p,
+.chapter .topic {
+  font: 400 clamp(1.05rem, 1.5vw, 1.65rem) / 1.58 var(--body-font);
+  letter-spacing: -0.01em;
+}
+.chapter .topic {
+  margin-block: 0.3em 1.35em;
+}
+.topic span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.topic:hover span {
+  text-decoration-thickness: 2px;
+}
+.topic svg {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+  transform: rotate(-45deg);
+}
+.chapter p {
+  max-width: 43ch;
+  margin-top: 1.15em;
+  text-wrap: pretty;
+}
+.trim-marks > g {
+  transform-origin: center;
+}
+.author {
+  position: relative;
+  width: min(80rem, 100% - 2 * var(--edge));
+  margin: clamp(4rem, 12svh, 10rem) auto;
+  padding: clamp(4rem, 7vw, 7rem) 1rem;
+  text-align: center;
+  font: 400 clamp(1rem, 1.3vw, 1.375rem) / 1.55 var(--body-font);
+  text-wrap: balance;
+}
+.author > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.author h2 {
+  font:
+    800 clamp(1.125rem, 2.55vw, 2.75rem) / 1.25 "Lexend Tera",
+    sans-serif;
+  letter-spacing: -0.1em;
+}
+.author h2 span:first-child {
+  display: block;
+  font:
+    450 clamp(0.8rem, 1.1vw, 1.125rem) / 1.5 "Lexend Mega",
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.85em;
+}
+.author .separator {
+  font-weight: 300;
+  opacity: 0.55;
+}
+.author img {
+  display: block;
+  margin: clamp(1.75rem, 3vw, 3rem) auto;
+  width: auto;
+  height: clamp(7.5rem, 12.75vw, 12rem);
+  aspect-ratio: 17 / 12;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+.author p {
+  max-width: 48ch;
+  margin: 0 auto 0.5em;
+}
+.author nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 1.5em;
+}
+.stage {
+  grid-area: 1 / 2;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: var(--stage-height);
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  z-index: 1;
+}
+.graph {
+  width: 93%;
+  height: 93%;
+  max-height: 80svh;
+}
+@media (max-width: 50rem) and (orientation: portrait), (max-width: 38rem) {
+  .story {
+    --stage-height: min(44svh, 76vw, 27rem);
+    display: block;
+  }
+  .stage {
+    padding-block: 1rem;
+  }
+  .chapter {
+    min-height: calc(100svh - var(--stage-height));
+    scroll-margin-top: var(--stage-height);
+    padding-block: 1.75rem max(2.5rem, 8svh);
+    max-width: 36rem;
+    margin-inline: auto;
+  }
+  .chapter p,
+  .chapter .topic {
+    font-size: clamp(1rem, 3.8vw, 1.275rem);
+  }
+  .chapter a {
+    scroll-margin-top: var(--stage-height);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parent-node,
+  .worker,
+  .tree,
+  .timeline,
+  .network,
+  .inputs,
+  .tree path,
+  .triangle,
+  .diamond,
+  .change {
+    transition:
+      transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1),
+      opacity 0.25s,
+      visibility 0.25s;
+  }
+}
+.graph .lines,
+.graph .rules {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  fill: none;
+}
+.graph .rules {
+  stroke-width: 1;
+  stroke-opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+.boundaries {
+  stroke-width: 2;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+  stroke-opacity: 0.72;
+}
+.parent-node {
+  transform: translate(268px, 200px);
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-width: 5;
+}
+.network,
+.timeline,
+.diamond,
+.change {
+  opacity: 0;
+  visibility: hidden;
+}
+.story:not([data-scene="distributed"]) .worker {
+  transform: translate(454px, 0);
+}
+:is([data-scene="persistent"], [data-scene="distributed"]) :is(.inputs, .tree, .triangle) {
+  opacity: 0;
+  visibility: hidden;
+}
+:is([data-scene="persistent"], [data-scene="distributed"]) .diamond,
+[data-scene="persistent"] .timeline,
+[data-scene="distributed"] .network {
+  opacity: 1;
+  visibility: visible;
+}
+
+[data-scene="reactive"] .tree path:nth-child(2) {
+  transform: scaleX(0.64);
+  transform-origin: 268px 200px;
+}
+[data-scene="reactive"] .change {
+  opacity: 1;
+  visibility: visible;
+}
+[data-scene="reactive"]:not([data-backward]) .triangle,
+[data-scene="reactive"][data-backward] .diamond {
+  transform: translateX(-58px);
+  opacity: 0.32;
+  visibility: visible;
+}
+[data-scene="reactive"]:not([data-backward]) .diamond,
+[data-scene="reactive"][data-backward] .triangle {
+  transform: translateX(58px);
+  opacity: 1;
+  visibility: visible;
+}
+
+[data-scene="persistent"] .parent-node {
+  transform: translate(40px, 58px) scale(0.75);
+}
+.story[data-scene="persistent"] .worker {
+  transform: translate(98px, 24px) scale(0.82);
+}
+[data-scene="distributed"] .parent-node {
+  transform: translate(280px, 200px) scale(1.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-scene="declarative"]:not([data-backward]) .tree path,
+  [data-scene="distributed"] .network line {
+    stroke-dasharray: 1;
+    animation: branch 0.65s 0.25s backwards;
+  }
+  [data-scene="declarative"]:not([data-backward]) .worker {
+    animation: arrive 0.5s 0.75s backwards;
+  }
+  [data-scene="reactive"] .inputs :is(.triangle, .diamond, .change) {
+    transition-delay: 0.65s;
+  }
+  [data-scene="reactive"] .worker :is(.triangle, .diamond, .change),
+  [data-scene="reactive"] .tree path {
+    transition-delay: 1.05s;
+  }
+  [data-scene="reactive"] .change {
+    transition-duration: 0.6s;
+  }
+  [data-scene="persistent"] .durations {
+    animation: draw 1.5s 0.55s backwards;
+    transform-box: fill-box;
+  }
+  [data-scene="persistent"] .timeline,
+  [data-scene="distributed"] .network {
+    transition-delay: 0.5s;
+  }
+  [data-scene="distributed"] .network line {
+    animation-delay: 0.6s;
+  }
+  [data-scene="distributed"] .boundaries {
+    animation: fade 0.7s 0.85s backwards;
+  }
+  @keyframes branch {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes fade {
+    from {
+      stroke-opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0;
+    }
+  }
+}

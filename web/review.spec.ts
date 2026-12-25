@@ -1,0 +1,692 @@
+import { readFile } from "node:fs/promises";
+import { expect, type Page, test } from "@playwright/test";
+
+const screens = [
+  { name: "small-phone", width: 320, height: 568, touch: true },
+  { name: "phone", width: 390, height: 844, touch: true },
+  { name: "tablet", width: 768, height: 1024, touch: false },
+  { name: "desktop", width: 1440, height: 900, touch: false },
+];
+
+const additionalScreens: [number, number][] = [
+  [375, 667],
+  [390, 600],
+  [390, 720],
+  [390, 721],
+  [430, 932],
+  [844, 390],
+  [390, 390],
+  [961, 1250],
+  [694, 1250],
+  [944, 850],
+  [961, 850],
+  [768, 1024],
+  [1440, 900],
+  [1080, 1920],
+  ...[
+    280, 320, 360, 375, 412, 430, 560, 561, 640, 641, 844, 944, 945, 1024, 1280, 1366, 1920, 2560,
+  ].map((width): [number, number] => [width, 800]),
+];
+
+function inspectCover() {
+  const issues: string[] = [];
+  const root = document.documentElement;
+  if (root.scrollWidth > root.clientWidth) issues.push("Horizontal scrolling");
+  function element(selector: string) {
+    const match = document.querySelector(selector);
+    if (!match) throw new Error(`Missing ${selector}`);
+    return match;
+  }
+  const mark = element(".mark").getBoundingClientRect();
+  const tagline = element(".tagline").getBoundingClientRect();
+  const phone = matchMedia("(max-width: 35rem)").matches;
+  const vertical = matchMedia("(orientation: portrait)").matches;
+  const actions = element(".actions").getBoundingClientRect();
+  const announcement = element(".announcement").getBoundingClientRect();
+  const navigation = element(".cards");
+  const cards = navigation.getBoundingClientRect();
+  const cardGap = parseFloat(getComputedStyle(navigation).rowGap);
+  const layers = element(".layer-stage").getBoundingClientRect();
+  if (
+    !vertical &&
+    !phone &&
+    (layers.width <= 0 || layers.bottom > cards.top || layers.left < announcement.right)
+  ) {
+    issues.push("The animation belongs to the right of the news and above the chapters");
+  }
+  const top = phone ? parseFloat(getComputedStyle(root).fontSize) : cards.left;
+  if (Math.abs(mark.top - top) > 1 || cards.left <= 0) {
+    issues.push("Logo and cards must keep their outer margins");
+  }
+  if (Math.abs(actions.left - cards.left) > 1 || actions.bottom > cards.top) {
+    issues.push("Buttons must align with and sit above the cards");
+  }
+
+  if (
+    Math.abs(announcement.left - cards.left) > 1 ||
+    announcement.top < actions.bottom ||
+    cards.top - announcement.bottom <= cardGap
+  ) {
+    issues.push("The announcement belongs above Declarative and below the actions");
+  }
+  const range = document.createRange();
+  const name = element(".wordmark");
+  range.selectNodeContents(name);
+  const wordmark = range.getBoundingClientRect();
+  // The range includes the last letter’s empty side bearing.
+  const style = getComputedStyle(name);
+  const context = document.createElement("canvas").getContext("2d");
+  const last = name.textContent?.at(-1);
+  if (!context || !last) throw new Error("Cannot measure the wordmark");
+  context.font = [style.fontWeight, style.fontSize, style.fontFamily].join(" ");
+  context.letterSpacing = style.letterSpacing;
+  const lastLetter = context.measureText(last);
+  const bearing = lastLetter.width - lastLetter.actualBoundingBoxRight;
+  if (vertical) {
+    const masthead = element(".masthead").getBoundingClientRect();
+    const inset = phone ? 0 : cards.left;
+    const groupGap = announcement.top - actions.bottom;
+    if (groupGap <= cardGap || groupGap > actions.height / 2) {
+      issues.push("Keep the buttons just above the cards with extra space between groups");
+    }
+    if (
+      Math.abs(root.clientWidth - mark.right - inset) > 1 ||
+      Math.abs(mark.left - tagline.left) > 1 ||
+      mark.bottom > wordmark.top ||
+      tagline.right > name.getBoundingClientRect().left ||
+      Math.abs(wordmark.bottom - bearing - masthead.bottom) > 2
+    ) {
+      issues.push(
+        "Vertical wordmark must run from below the logo to the bottom, with the tagline on its left",
+      );
+    }
+    if (
+      Math.abs(cards.right - root.clientWidth / 2) > 1 ||
+      Math.abs(actions.right - cards.right) > 1 ||
+      cards.right > mark.left
+    ) {
+      issues.push("Portrait buttons and cards must occupy the left half");
+    }
+  } else {
+    if (
+      Math.abs(mark.left - cards.left) > 1 ||
+      Math.abs(mark.bottom - tagline.bottom) > 1 ||
+      actions.top < mark.bottom
+    ) {
+      issues.push("Logo must align with the left margin and the tagline above the buttons");
+    }
+    if (wordmark.left < mark.right || Math.abs(wordmark.right - bearing - cards.right) > 2) {
+      issues.push("Wordmark overlaps the logo or misses the right margin");
+    }
+  }
+  const cover = element(".cover").getBoundingClientRect();
+  if (cover.height < innerHeight - 1 || Math.abs(cover.bottom - cards.bottom - cards.left) > 1) {
+    issues.push("Cards must reach the bottom margin of the cover");
+  }
+  if (
+    vertical &&
+    [...navigation.children].some(
+      (card) => Math.abs(card.getBoundingClientRect().width - cards.width) > 1,
+    )
+  ) {
+    issues.push("Portrait cards must form one column");
+  }
+  return issues;
+}
+
+function inspectCards(cards: Element[]) {
+  const issues: string[] = [];
+  for (const card of cards) {
+    const frame = card.getBoundingClientRect();
+    const range = document.createRange();
+    const title = card.querySelector("strong");
+    const body = card.querySelector("span");
+    const icon = card.querySelector(".down");
+    if (!(card instanceof HTMLAnchorElement) || !title || !body || !icon)
+      throw new Error("Incomplete chapter link");
+    range.selectNodeContents(title);
+    const text = range.getBoundingClientRect();
+    const description = body.getBoundingClientRect();
+    const arrow = icon.getBoundingClientRect();
+    if (
+      getComputedStyle(card).overflow !== "clip" ||
+      text.left >= frame.left ||
+      text.top >= frame.top ||
+      text.right > frame.right ||
+      text.bottom > description.top ||
+      range.getClientRects().length !== 1
+    ) {
+      issues.push(`${title.textContent} title must crop at the top left and fit on one line`);
+    }
+    if (getComputedStyle(icon).position !== "absolute") {
+      issues.push(`${title.textContent} arrow must stay outside the text flow`);
+    }
+    const overlapsArrow = description.right > arrow.left && description.bottom > arrow.top;
+    if (
+      overlapsArrow ||
+      body.scrollWidth > body.clientWidth ||
+      description.left < frame.left ||
+      description.right > frame.right ||
+      description.bottom > frame.bottom ||
+      arrow.right > frame.right ||
+      arrow.bottom > frame.bottom
+    ) {
+      issues.push(`${title.textContent} description or arrow overlaps or is clipped`);
+    }
+    const heading = document.querySelector(`${card.hash} h2`);
+    if (!heading) throw new Error(`Missing chapter heading for ${card.hash}`);
+    range.selectNodeContents(heading);
+    const chapterTitle = range.getBoundingClientRect();
+    if (
+      chapterTitle.left < 0 ||
+      chapterTitle.right > document.documentElement.clientWidth ||
+      range.getClientRects().length !== 1
+    ) {
+      issues.push(`${heading.textContent} chapter title clipped or wrapped`);
+    }
+  }
+  return issues;
+}
+
+async function checkLayout(page: Page) {
+  const issues = [
+    ...(await page.evaluate(inspectCover)),
+    ...(await page.locator(".card").evaluateAll(inspectCards)),
+  ];
+  expect(issues, JSON.stringify(page.viewportSize())).toEqual([]);
+}
+
+for (const screen of screens) {
+  test.describe(screen.name, () => {
+    const { width, height, touch } = screen;
+    test.use({ viewport: { width, height }, hasTouch: touch, isMobile: touch });
+    for (const colorScheme of ["light", "dark"] as const) {
+      test(colorScheme, async ({ page }) => {
+        const errors: string[] = [];
+        page.on("pageerror", (error) => errors.push(error.message));
+        page.on("requestfailed", (request) => errors.push(request.url()));
+        page.on("response", (response) => {
+          if (response.status() >= 400) errors.push(response.url());
+        });
+        await page.emulateMedia({ colorScheme });
+        await page.goto("/");
+        await page.evaluate(() => document.fonts.ready);
+        expect(
+          await page.evaluate(() => [...document.fonts].every((font) => font.status === "loaded")),
+        ).toBe(true);
+        const root = page.locator("html");
+        await expect(root).toHaveCSS("color-scheme", colorScheme);
+        await checkLayout(page);
+        await page.screenshot({ path: `review/${screen.name}-${colorScheme}.png` });
+
+        const cards = page.getByRole("navigation", { name: "Explore Katari" }).getByRole("link");
+        const destination = await page.locator("header .primary").getAttribute("href");
+        if (!destination) throw new Error("Missing Get Started destination");
+        await expect(cards).toHaveCount(4);
+        for (const card of await cards.all()) {
+          const name = await card.locator("strong").innerText();
+          const hash = await card.getAttribute("href");
+          if (!hash?.startsWith("#")) throw new Error(`Missing destination for ${name}`);
+          await (touch ? card.tap() : card.press("Enter"));
+          await expect(page).toHaveURL(`/${hash}`);
+          const chapter = page.getByRole("region", { name, exact: true });
+          await expect(chapter.getByRole("heading")).toBeInViewport({ ratio: 1 });
+          await expect(chapter.getByRole("link", { name: "Get Started" })).toHaveAttribute(
+            "href",
+            destination,
+          );
+          const topic = chapter.locator(".topic");
+          await expect(topic).toHaveAttribute("href", /^\/docs\/protocol\//);
+          await expect(topic.locator("span")).toHaveCSS("text-decoration-line", "underline");
+          const story = page.locator(".story");
+          await expect(story).toHaveAttribute("data-scene", hash.slice(1));
+          const diagram = page.locator(".stage");
+          await expect(diagram).toBeInViewport({ ratio: 1 });
+          expect(
+            await diagram.evaluate((element) => element.getAnimations({ subtree: true }).length),
+          ).toBe(0);
+          const heading = chapter.getByRole("heading");
+          const bounds = await diagram.boundingBox();
+          const title = await heading.boundingBox();
+          if (!bounds || !title) throw new Error("Missing chapter layout");
+          expect(title.x + title.width <= bounds.x || title.y >= bounds.y + bounds.height - 1).toBe(
+            true,
+          );
+          await page.screenshot({
+            path: `review/${screen.name}-${hash.slice(1)}-${colorScheme}.png`,
+          });
+          const back = page.getByRole("link", { name: "Back to top" });
+          await (touch ? back.tap() : back.press("Enter"));
+          await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        }
+        const author = page.getByRole("region", { name: /Developed by/ });
+        await author.scrollIntoViewIfNeeded();
+        await author.locator("img").evaluate((image) => {
+          if (!(image instanceof HTMLImageElement)) throw new Error("Missing author portrait");
+          return image.decode();
+        });
+        await author.screenshot({ path: `review/${screen.name}-author-${colorScheme}.png` });
+        await page
+          .getByRole("contentinfo")
+          .screenshot({ path: `review/${screen.name}-footer-${colorScheme}.png` });
+        const toggle = page.getByRole("switch", { name: "Dark mode" });
+        await expect(toggle).toHaveAttribute("aria-checked", String(colorScheme === "dark"));
+        const otherScheme = colorScheme === "light" ? "dark" : "light";
+        await page.emulateMedia({ colorScheme: otherScheme });
+        await expect(root).toHaveCSS("color-scheme", otherScheme);
+        await expect(toggle).toHaveAttribute("aria-checked", String(otherScheme === "dark"));
+        await (touch ? toggle.tap() : toggle.press("Space"));
+        await expect(root).toHaveCSS("color-scheme", colorScheme);
+        await expect(toggle).toHaveAttribute("aria-checked", String(colorScheme === "dark"));
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
+
+test("the announcement opens the v0.2 update", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "v0.2 in development" }).click();
+  await expect(page).toHaveURL("/docs#v0.2");
+  await expect(page.getByRole("heading", { name: "v0.2", exact: true })).toBeInViewport();
+  await expect(page.locator('article a[href="/docs/protocol"]').first()).toBeVisible();
+});
+
+test("the cover animation can pause and resume", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const plate = page.locator(".layers g[transform]").first();
+  const transform = () => plate.getAttribute("transform");
+  const start = await transform();
+  await expect.poll(transform).not.toBe(start);
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  const paused = await transform();
+  await page.screenshot({ path: "review/paused-cover.png" });
+  expect(await transform()).toBe(paused);
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await expect.poll(transform).not.toBe(paused);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".motion-control")).toBeHidden();
+  await expect(page.locator(".layers circle").first()).toBeVisible();
+});
+
+test("the footer theme choice persists across pages and reloads", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const root = page.locator("html");
+  const toggle = page.getByRole("switch", { name: "Dark mode" });
+  await toggle.click();
+  await expect(root).toHaveCSS("background-color", "rgb(52, 52, 60)");
+  await page.goto("/docs/protocol");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.goto("/");
+  await expect(toggle).toBeChecked();
+  await toggle.press("Enter");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await expect(toggle).not.toBeChecked();
+});
+
+test("responsive boundaries", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  for (const [width, height] of additionalScreens) {
+    await page.setViewportSize({ width, height });
+    await checkLayout(page);
+  }
+});
+
+test("hiding browser controls keeps the phone layout in place", async ({ browser }) => {
+  const width = 390;
+  const height = 744;
+  const controls = 100;
+  const page = await browser.newPage({ isMobile: true, viewport: { width, height } });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const positions = () =>
+    page
+      .locator(".cover, .brand .mark, .wordmark, .tagline, .actions, .card")
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getBoundingClientRect().toJSON()),
+      );
+  const before = await positions();
+  const session = await page.context().newCDPSession(page);
+  await page.setViewportSize({ width, height: height + controls });
+  await session.send("Emulation.setSmallViewportHeightDifferenceOverride", {
+    difference: controls,
+  });
+  expect(await page.evaluate(() => innerHeight)).toBe(height + controls);
+  expect(await positions()).toEqual(before);
+  await page.close();
+});
+
+async function expectChange(page: Page, previous: string, current: string) {
+  for (const group of [".inputs", ".worker"]) {
+    const arrow = page.locator(`${group} .change`);
+    await expect(arrow).toHaveCSS("opacity", "1");
+    const oldShape = page.locator(`${group} .${previous}`);
+    const newShape = page.locator(`${group} .${current}`);
+    await expect(newShape).toHaveCSS("opacity", "1");
+    const opacity = await oldShape.evaluate((element) => Number(getComputedStyle(element).opacity));
+    expect(opacity).toBeGreaterThan(0);
+    expect(opacity).toBeLessThan(1);
+    const before = await oldShape.boundingBox();
+    const after = await newShape.boundingBox();
+    if (!before || !after) throw new Error("Missing change in diagram");
+    expect(before.x + before.width).toBeLessThan(after.x);
+  }
+}
+
+test("history restores the diagram and the direction of change", async ({ page }) => {
+  await page.goto("/");
+  const story = page.locator(".story");
+  await page.locator('.card[href="#reactive"]').click();
+  await expect(story).toHaveAttribute("data-scene", "reactive");
+  await expectChange(page, "triangle", "diamond");
+  await page.evaluate(() => {
+    location.hash = "persistent";
+  });
+  await expect(story).toHaveAttribute("data-scene", "persistent");
+  await page.goBack();
+  await expect(story).toHaveAttribute("data-scene", "reactive");
+  await expectChange(page, "diamond", "triangle");
+  await page.goForward();
+  await expect(story).toHaveAttribute("data-scene", "persistent");
+});
+
+test("scrolling moves the text freely and updates the same pinned graph in both directions", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const story = page.locator(".story");
+  const graph = page.locator(".graph");
+  const goTo = async (id: string) => {
+    await page
+      .locator(`#${id}`)
+      .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+    await expect(story).toHaveAttribute("data-scene", id);
+  };
+  await goTo("declarative");
+  const start = await graph.boundingBox();
+  const heading = page.locator("#declarative h2");
+  const before = await heading.evaluate((element) => element.getBoundingClientRect().top);
+  await page.mouse.wheel(0, 117);
+  await expect
+    .poll(() => heading.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeCloseTo(before - 117, 0);
+  expect(await graph.boundingBox()).toEqual(start);
+  await goTo("reactive");
+  await expectChange(page, "triangle", "diamond");
+  await goTo("persistent");
+  await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
+  await goTo("distributed");
+  await expect(graph.locator(".network")).toHaveCSS("opacity", "1");
+  await expect(graph.locator(".network line")).toHaveCount(3);
+  await expect(graph.locator("text")).toHaveCount(0);
+  await goTo("persistent");
+  await expect(page.locator(".timeline")).toHaveCSS("opacity", "1");
+  await goTo("reactive");
+  await expectChange(page, "diamond", "triangle");
+  expect(await graph.boundingBox()).toEqual(start);
+});
+
+test("chapter links open the matching protocol chapter without moving the original diagram", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const link of await page.locator(".chapter .topic").all()) {
+    const topic = await link.innerText();
+    const destination = await link.getAttribute("href");
+    if (!destination) throw new Error("Missing chapter link");
+    const hash = `#${await link.locator("..").getAttribute("id")}`;
+    await page.locator(`.card[href="${hash}"]`).click();
+    const before = await page.evaluate(() => scrollY);
+    const popup = page.waitForEvent("popup");
+    await link.click();
+    const guide = await popup;
+    await expect(guide).toHaveURL(destination);
+    await expect(guide.getByRole("heading", { name: topic, exact: true })).toBeInViewport({
+      ratio: 1,
+    });
+    await guide.close();
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+});
+
+test("the protocol guide switches languages and links to the specification", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Protocol" }).click();
+  const titles = [];
+  for (const [language, label] of [
+    ["en", "English"],
+    ["ja", "日本語"],
+  ] as const) {
+    await page.getByRole("link", { name: label }).click();
+    await expect(page.getByRole("main")).toHaveAttribute("lang", language);
+    await expect(page.getByRole("link", { name: label })).toHaveAttribute("aria-current", "page");
+    const version = page.getByRole("combobox", {
+      name: language === "ja" ? "プロトコルのバージョン" : "Protocol version",
+    });
+    await expect(version).toHaveValue("1");
+    await expect(version.getByRole("option", { selected: true })).toHaveText("kv 1");
+    const article = page.getByRole("article");
+    await expect(article.getByRole("heading", { level: 1 })).toHaveText("Katari Protocol");
+    await expect(article.locator("code")).toContainText([
+      "instance/init",
+      "instance/revise",
+      "instance/report",
+      "sink/emit",
+      "instance/dispose",
+    ]);
+    await expect(article.getByRole("link", { name: "JSON Schema" })).toHaveAttribute(
+      "href",
+      /\/spec\/schema\/katari-protocol\.schema\.json$/,
+    );
+    const positions = [];
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready);
+      const sidebar = await page.locator(".guide-index").boundingBox();
+      const selector = await version.boundingBox();
+      const languages = await page.locator(".languages").boundingBox();
+      if (!sidebar || !selector || !languages)
+        throw new Error("Missing sidebar, version or language");
+      expect(selector.x).toBeCloseTo(sidebar.x, 1);
+      expect(selector.width).toBeCloseTo(sidebar.width, 1);
+      expect(selector.y + selector.height).toBeLessThanOrEqual(languages.y);
+      positions.push(
+        await article.locator("h1").evaluate((title) => {
+          const text = document.createRange();
+          text.selectNodeContents(title);
+          return text.getBoundingClientRect().toJSON();
+        }),
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.screenshot({ path: `review/protocol-${language}-${width}.png`, fullPage: true });
+      await version.click();
+      const option = version.getByRole("option", { selected: true });
+      await expect(option).toBeVisible();
+      const bounds = await option.boundingBox();
+      if (!bounds) throw new Error("Missing protocol version menu");
+      expect(bounds.x - selector.x).toBeCloseTo(1, 1);
+      expect(bounds.width).toBeCloseTo(selector.width - 2, 1);
+      await page.screenshot({ path: `review/versions-${language}-${width}.png` });
+      await page.keyboard.press("Escape");
+      await expect(version).toBeFocused();
+    }
+    titles.push(positions);
+  }
+  expect(titles[1]).toEqual(titles[0]);
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/docs/protocol");
+});
+
+test("Documents navigation, localized search and theme", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".tagline")).toHaveCSS("font-family", /Lexend Peta/);
+  await page.locator(".actions").getByRole("link", { name: "Documents" }).click();
+  await expect(page).toHaveURL("/docs");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toBeVisible();
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Packages" })).toHaveAttribute(
+    "href",
+    "https://katari-lang.dev/packages",
+  );
+  const trigger = header.getByRole("button", { name: "Search docs" });
+  await trigger.click();
+  await expect(page.getByRole("searchbox", { name: "Search docs" })).toBeFocused();
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(trigger).toBeFocused();
+  await header.getByRole("link", { name: "Protocol" }).click();
+  await expect(page).toHaveURL("/docs/protocol");
+  await expect(page.locator("h1")).toHaveText("Katari Protocol");
+  await page.getByRole("navigation", { name: "Chapters" }).getByText("Revisions").click();
+  await expect(page).toHaveURL("/docs/protocol/revisions");
+  await page.getByRole("link", { name: "日本語" }).click();
+  await expect(page).toHaveURL("/docs/protocol/ja/revisions");
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("not-a-real-method");
+  await expect(page.getByRole("dialog").getByRole("status")).toContainText(
+    "該当するページがありません",
+  );
+  await search.fill("grant/derive");
+  await expect(page.getByRole("dialog").getByRole("link")).toHaveCount(1);
+  await page.screenshot({ path: "review/search-ja.png" });
+  await search.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/docs/protocol/ja/grants");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await header.getByRole("link", { name: "Protocol" }).click();
+  await expect(page).toHaveURL("/docs/protocol/ja");
+  await page.setViewportSize({ width: 320, height: 640 });
+  const logo = await header.locator(".mark").boundingBox();
+  expect(logo).toMatchObject({ y: 6, width: 32, height: 32 });
+  await header.getByRole("switch").click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  const footerTheme = footer.getByRole("switch");
+  await expect(footerTheme).toBeChecked();
+  await expect(footer.getByRole("link", { name: "Protocol" })).toHaveAttribute(
+    "href",
+    "/docs/protocol/ja",
+  );
+  await footer.screenshot({ path: "review/phone-protocol-footer.png" });
+  await footerTheme.click();
+  await expect(header.getByRole("switch")).not.toBeChecked();
+  await footerTheme.click();
+  await footer.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByText("目次", { exact: true }).click();
+  const chapters = page.getByRole("navigation", { name: "章一覧" });
+  await expect(chapters.getByRole("link")).toHaveCount(6);
+  await page.screenshot({ path: "review/phone-chapters-ja.png" });
+  await chapters.getByText("Sink とイベント").click();
+  await expect(page).toHaveURL("/docs/protocol/ja/events");
+  await header.getByRole("button", { name: "ドキュメントを検索" }).click();
+  await search.fill("下書き");
+  await expect(page.getByRole("dialog").getByText("下書き", { exact: true }).first()).toBeVisible();
+  await search.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await header.getByRole("link", { name: "Katari" }).click();
+  await expect(page).toHaveURL("/");
+});
+
+test("the documentation header aligns with the content across responsive layouts", async ({
+  page,
+}) => {
+  await page.goto("/docs/protocol/ja");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [
+    280, 320, 390, 544, 545, 720, 768, 800, 801, 1024, 1120, 1121, 1440, 1536, 1920, 2560,
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    const logo = await page.locator(".guide-logo .mark").boundingBox();
+    const index = await page.locator(".guide-index").boundingBox();
+    const toggle = await page.getByRole("banner").getByRole("switch").boundingBox();
+    const right =
+      (await page.locator(".outline").boundingBox()) ??
+      (await page.getByRole("main").boundingBox());
+    if (!logo || !index || !toggle || !right) throw new Error("Missing documentation navigation");
+    expect(logo.x).toBeCloseTo(index.x, 1);
+    expect(toggle.x + toggle.width).toBeCloseTo(right.x + right.width, 1);
+  }
+  await page.screenshot({ path: "review/wide-protocol-ja.png" });
+  await page.evaluate(() => window.scrollTo({ top: 160, behavior: "instant" }));
+  await expect(page.getByRole("banner")).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: "review/scrolled-protocol-ja.png" });
+});
+
+test("copy the Markdown page or just the code", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/docs/protocol/revisions");
+  const header = page.getByRole("banner");
+  await expect(header.locator("nav a")).toHaveText(["Documents", "Protocol", "Packages"]);
+  await expect(header.locator("kbd")).toHaveText(/^(Ctrl \+ K|⌘ K)$/);
+  const copyPage = page.getByRole("button", { name: "Copy page as Markdown" });
+  await copyPage.click();
+  await expect(copyPage.getByRole("status")).toHaveText("Copied");
+  const markdown = await readFile("../spec/protocol-revisions.md", "utf8");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
+  const block = page.locator(".code-block");
+  const copyCode = block.getByRole("button", { name: "Copy code" });
+  await expect(copyCode).toHaveCSS("opacity", "0");
+  await block.hover();
+  await expect(copyCode).toHaveCSS("opacity", "1");
+  await block.screenshot({ path: "review/copy-code.png" });
+  await page.mouse.move(0, 0);
+  await copyCode.focus();
+  await expect(copyCode).toHaveCSS("opacity", "1");
+  await copyCode.press("Enter");
+  await expect(copyCode.getByRole("status")).toHaveText("Copied");
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied).toBe(markdown.split("```json\n")[1]?.split("\n```")[0]);
+});
+
+test("touch devices expose code copy and report denied access", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto("/docs/protocol/ja/revisions");
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async () => {
+            throw new DOMException("Denied", "NotAllowedError");
+          },
+        },
+      });
+    });
+    const block = page.locator(".code-block");
+    const copy = block.getByRole("button", { name: "コードをコピー" });
+    await expect(copy).toHaveCSS("opacity", "1");
+    expect(await block.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    await copy.tap();
+    await expect(copy.getByRole("status")).toHaveText("コピーできませんでした");
+    await block.screenshot({ path: "review/phone-copy-error.png" });
+  } finally {
+    await page.close();
+  }
+});
+
+test("short documents keep the footer at the bottom and the heading near the header", async ({
+  page,
+}) => {
+  await page.goto("/docs");
+  await page.evaluate(() => document.fonts.ready);
+  await page.setViewportSize({ width: 1440, height: 1600 });
+  const footer = await page.getByRole("contentinfo").boundingBox();
+  const header = await page.getByRole("banner").boundingBox();
+  const main = await page.getByRole("main").boundingBox();
+  if (!footer || !header || !main) throw new Error("Missing document layout");
+  expect(footer.y + footer.height).toBeCloseTo(1600, 1);
+  expect(main.y - header.height).toBeLessThanOrEqual(32);
+  await page.setViewportSize({ width: 280, height: 720 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
+});
