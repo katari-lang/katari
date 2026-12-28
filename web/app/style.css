@@ -283,6 +283,9 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   .tagline .slot {
+    /* Leave room for descenders without moving the baseline. */
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
     overflow-y: clip;
   }
   .tagline [data-outgoing] {
