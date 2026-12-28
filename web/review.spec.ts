@@ -310,6 +310,65 @@ test("the cover animation can pause and resume", async ({ page }) => {
   await expect(page.locator(".layers circle").first()).toBeVisible();
 });
 
+test("the tagline cycles through examples and keeps selected text available to copy", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto("/");
+  const tagline = page.locator(".tagline");
+  await tagline.hover();
+  await page.clock.fastForward(6000);
+  await expect(tagline).toHaveText("orchestrate everything");
+  await page.mouse.move(0, 0);
+  await page.clock.fastForward(3200);
+  await expect(tagline).toHaveText("orchestrate everything");
+  await page.clock.fastForward(600);
+  await expect(tagline).toHaveText("orchestrate agents");
+
+  await tagline.evaluate((element) => document.getSelection()?.selectAllChildren(element));
+  await page.keyboard.press("Control+c");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("orchestrate agents");
+  await page.clock.fastForward(3000);
+  await expect(tagline).toHaveText("orchestrate agents");
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        document.addEventListener("selectionchange", () => resolve(), { once: true });
+        document.getSelection()?.removeAllRanges();
+      }),
+  );
+
+  await page.clock.fastForward(2800);
+  await expect(tagline).toHaveText("orchestrate organizations");
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  await page.clock.fastForward(3000);
+  await expect(tagline).toHaveText("orchestrate organizations");
+  for (const { width, height } of [
+    { width: 844, height: 390 },
+    { width: 320, height: 568 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    const word = await tagline.boundingBox();
+    const control = await page.locator(".motion-control").boundingBox();
+    if (!word || !control) throw new Error("Missing tagline or playback control");
+    if (width > height) expect(word.x + word.width).toBeLessThan(control.x);
+    else expect(word.y + word.height).toBeLessThan(control.y);
+  }
+  await page.getByRole("button", { name: "Play animation" }).click();
+  for (const word of ["resources", "interfaces", "everything", "agents"]) {
+    await page.clock.fastForward(word === "agents" ? 3800 : 2800);
+    await expect(tagline).toHaveText(`orchestrate ${word}`);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(tagline).toHaveText("orchestrate everything");
+  await page.clock.fastForward(6000);
+  await expect(tagline).toHaveText("orchestrate everything");
+});
+
 test("the site shares the header's translucent paper across controls", async ({ page }) => {
   await page.goto("/docs/protocol/revisions");
   const header = page.locator(".guide-header");
@@ -366,12 +425,16 @@ test("paper, ink, primary actions and document controls meet AA contrast", async
       .evaluate((element) => getComputedStyle(element).color);
     expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(quiet, paper)).toBeGreaterThanOrEqual(4.5);
+    const onFill = await page
+      .locator("footer")
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(contrast(onFill, ink)).toBeGreaterThanOrEqual(4.5);
     const actions = page.getByRole("link", { name: "Get Started", exact: true });
     await expect(actions).toHaveCount(1 + (await page.locator(".chapter").count()));
     for (const action of await actions.all()) {
       async function checkColors() {
-        await expect(action).toHaveCSS("color", paper);
-        await expect(action.locator("svg")).toHaveCSS("color", paper);
+        await expect(action).toHaveCSS("color", onFill);
+        await expect(action.locator("svg")).toHaveCSS("color", onFill);
         const fill = await action.evaluate((element, background) => {
           const context = document.createElement("canvas").getContext("2d");
           if (!context) throw new Error("Missing canvas context");
@@ -382,7 +445,7 @@ test("paper, ink, primary actions and document controls meet AA contrast", async
           const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
           return `rgb(${red}, ${green}, ${blue})`;
         }, paper);
-        expect(contrast(paper, fill)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(onFill, fill)).toBeGreaterThanOrEqual(4.5);
         return fill;
       }
 
@@ -428,7 +491,7 @@ test("the footer theme choice persists across pages and reloads", async ({ page 
   const root = page.locator("html");
   const toggle = page.getByRole("switch", { name: "Dark mode" });
   await toggle.click();
-  await expect(root).toHaveCSS("background-color", "rgb(44, 44, 49)");
+  await expect(root).toHaveCSS("background-color", "rgb(33, 33, 37)");
   await page.goto("/docs/protocol");
   await expect(root).toHaveCSS("color-scheme", "dark");
   await page.goto("/");

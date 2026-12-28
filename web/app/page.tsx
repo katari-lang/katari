@@ -2,8 +2,7 @@ import Image from "next/image";
 import { chapters } from "./chapters";
 import { ButtonLink, CardLink } from "./controls";
 import { InboxGraph } from "./inbox-graph";
-import { Layers } from "./layers";
-import { Mark } from "./mark";
+import { Masthead } from "./masthead";
 import { Footer, GetStarted } from "./navigation";
 import { Story } from "./story";
 import { TrimMarks } from "./trim-marks";
@@ -20,25 +19,14 @@ export default function Home() {
       <main>
         <div className="cover">
           <div className="cover-top">
-            <header>
-              <div className="masthead">
-                <div className="identity">
-                  <h1 className="brand">
-                    <Mark />
-                    <span className="wordmark">KATARI</span>
-                  </h1>
-                  <p className="tagline">orchestrate everything</p>
-                </div>
-              </div>
-
+            <Masthead>
               <div className="actions">
                 <GetStarted />
                 <ButtonLink href="/docs" icon="book">
                   Documents
                 </ButtonLink>
               </div>
-            </header>
-            <Layers />
+            </Masthead>
             <a className="announcement" href="/docs#v0.2">
               v0.2 in development
             </a>

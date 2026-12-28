@@ -296,7 +296,7 @@ body:has(> .guide) {
   z-index: 1;
   white-space: nowrap;
   background: var(--ink);
-  color: var(--paper);
+  color: var(--on-fill);
 }
 .copy-button [role="status"]:not(:empty) {
   padding: 0.35rem 0.625rem;

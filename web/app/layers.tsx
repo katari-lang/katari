@@ -225,13 +225,12 @@ function Scene({ time }: { time: number }) {
   );
 }
 
-export function Layers() {
+export function Layers({ paused }: { paused: boolean }) {
   const host = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   const [time, setTime] = useState(0);
   useEffect(() => {
     const element = host.current;
-    if (!element || paused) return;
+    if (!element) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let visible = false;
@@ -249,7 +248,7 @@ export function Layers() {
         setTime(8.2);
         return;
       }
-      if (!visible || document.hidden) return;
+      if (paused || !visible || document.hidden) return;
       frame = requestAnimationFrame(advance);
     }
     const observer = new IntersectionObserver(([entry]) => {
@@ -270,17 +269,6 @@ export function Layers() {
   return (
     <div className="layer-stage" ref={host}>
       <Scene time={time} />
-      <button
-        type="button"
-        aria-label={paused ? "Play animation" : "Pause animation"}
-        className="motion-control"
-        data-paused={paused || undefined}
-        onClick={() => setPaused(!paused)}
-      >
-        <svg aria-hidden="true" viewBox="0 0 16 16">
-          <path d={paused ? "M4 2L14 8L4 14Z" : "M3 2h3v12H3ZM10 2h3v12h-3Z"} />
-        </svg>
-      </button>
     </div>
   );
 }
