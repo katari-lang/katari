@@ -1,4 +1,11 @@
 @font-face {
+  font-family: "Lexend";
+  src: url("/assets/lexend.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "DM Sans";
   src: url("/assets/dm-sans.woff2") format("woff2");
   font-weight: 100 1000;
@@ -200,6 +207,11 @@ button:focus-visible {
   color: var(--quiet);
   border: 0;
 }
+@supports (text-box: trim-end cap alphabetic) {
+  .motion-control {
+    bottom: calc(0.35 * var(--tagline-size) - 1.375rem);
+  }
+}
 @media (hover: hover) {
   .cover-top:not(:hover, :focus-within) .motion-control:not([data-paused]) {
     opacity: 0;
@@ -229,7 +241,7 @@ button:focus-visible {
 .identity {
   position: relative;
   --mark-size: 17.15cqw;
-  --tagline-size: clamp(1.275rem, 2.05vw, 3.25rem);
+  --tagline-size: clamp(2.65cqw, 5cqw - 0.9rem, 3.15cqw);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   container-type: inline-size;
@@ -272,9 +284,22 @@ button:focus-visible {
   letter-spacing: -0.075em;
   word-spacing: 0.07em;
   text-indent: -0.12em;
+  text-box: trim-end cap alphabetic;
 }
 
-.tagline span {
+.tagline-intro {
+  display: block;
+  margin-bottom: 0.18em;
+  font:
+    400 clamp(1.35cqw, 0.75rem, 2.1cqw) / 1 "Lexend Mega",
+    var(--body-font);
+  letter-spacing: -0.035em;
+  word-spacing: normal;
+  text-indent: 0;
+}
+
+.tagline .slot,
+.slot span {
   display: inline-block;
   position: relative;
   vertical-align: bottom;
@@ -550,20 +575,9 @@ footer a:focus-visible {
   }
 }
 
-@media (max-width: 59rem), (orientation: portrait) {
-  .announcement {
-    font-family: var(--body-font);
-    font-size: clamp(0.75rem, 4vw, 1.5rem);
-    letter-spacing: -0.02em;
-  }
-}
-
 @media (max-width: 59rem) {
   .cover-top {
     gap: clamp(1.5rem, 15svh - 4rem, 4rem);
-  }
-  .identity {
-    --tagline-size: min(3.65cqw, 1.9rem);
   }
   .actions {
     gap: 0.625rem;
@@ -635,6 +649,9 @@ footer a:focus-visible {
 
     .announcement {
       margin: 0;
+      font-family: "Lexend", var(--body-font);
+      font-size: clamp(0.75rem, 4vw, 1.5rem);
+      letter-spacing: -0.02em;
     }
     .masthead {
       position: absolute;
@@ -653,7 +670,6 @@ footer a:focus-visible {
       position: absolute;
       top: 0;
       left: 100%;
-      --tagline-size: clamp(1rem, 2.6cqw, 3.25rem);
       width: 100cqh;
       transform-origin: top left;
       transform: rotate(90deg);

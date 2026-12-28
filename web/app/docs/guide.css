@@ -1,11 +1,4 @@
 @font-face {
-  font-family: "Lexend";
-  src: url("/assets/lexend.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
   font-family: "Lexend Giga";
   src: url("/assets/lexend-giga.woff2") format("woff2");
   font-weight: 100 900;

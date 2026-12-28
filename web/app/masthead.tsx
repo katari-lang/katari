@@ -5,7 +5,7 @@ import { Button } from "./controls";
 import { Mark } from "./mark";
 import { Shoji } from "./shoji";
 
-const words = ["everything", "agents", "organizations", "resources", "interfaces"];
+const words = ["everything", "agents", "tasks", "services", "resources"];
 
 function Tagline({ paused }: { paused: boolean }) {
   const tagline = useRef<HTMLParagraphElement>(null);
@@ -50,7 +50,7 @@ function Tagline({ paused }: { paused: boolean }) {
 
   return (
     <p className="tagline" ref={tagline}>
-      orchestrate{" "}
+      <span className="tagline-intro">A programming language and protocol for</span> orchestrating{" "}
       <span className="slot">
         <span key={word} data-outgoing={step ? words[(step - 1) % words.length] : undefined}>
           {word}

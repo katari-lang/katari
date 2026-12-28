@@ -4,9 +4,9 @@ import "./palette.css";
 import "./style.css";
 
 export const metadata: Metadata = {
-  title: "Katari — orchestrate everything",
+  title: "Katari — orchestrating everything",
   description:
-    "Katari is a language for orchestrating AI agents. Explore the language, toolchain, runtime, and protocol.",
+    "Katari is a programming language and protocol for orchestrating agents, tasks, services, and resources.",
   robots: { index: false, follow: false },
 };
 

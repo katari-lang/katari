@@ -208,9 +208,20 @@ for (const screen of screens) {
         await page.emulateMedia({ colorScheme });
         await page.goto("/");
         await page.evaluate(() => document.fonts.ready);
-        expect(
-          await page.evaluate(() => [...document.fonts].every((font) => font.status === "loaded")),
-        ).toBe(true);
+        const portrait = width <= height;
+        await expect(page.locator(".announcement")).toHaveCSS(
+          "font-family",
+          portrait ? /^Lexend,/ : /Lexend Tera/,
+        );
+        const missingFonts = await page.evaluate(
+          (portrait) =>
+            [...document.fonts]
+              .filter((font) => portrait || font.family !== "Lexend")
+              .filter((font) => font.status !== "loaded")
+              .map((font) => font.family),
+          portrait,
+        );
+        expect(missingFonts).toEqual([]);
         const root = page.locator("html");
         await expect(root).toHaveCSS("color-scheme", colorScheme);
         await checkLayout(page);
@@ -335,20 +346,23 @@ test("the tagline cycles through examples and keeps selected text available to c
   await page.clock.install();
   await page.goto("/");
   const tagline = page.locator(".tagline");
+  const prefix = "A programming language and protocol for orchestrating";
   await tagline.hover();
   await page.clock.fastForward(6000);
-  await expect(tagline).toHaveText("orchestrate everything");
+  await expect(tagline).toHaveText(`${prefix} everything`);
   await page.mouse.move(0, 0);
   await page.clock.fastForward(3200);
-  await expect(tagline).toHaveText("orchestrate everything");
+  await expect(tagline).toHaveText(`${prefix} everything`);
   await page.clock.fastForward(600);
-  await expect(tagline).toHaveText("orchestrate agents");
+  await expect(tagline).toHaveText(`${prefix} agents`);
 
   await tagline.evaluate((element) => document.getSelection()?.selectAllChildren(element));
   await page.keyboard.press("Control+c");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("orchestrate agents");
+  expect(
+    (await page.evaluate(() => navigator.clipboard.readText())).trim().replace(/\s+/g, " "),
+  ).toBe(`${prefix} agents`);
   await page.clock.fastForward(3000);
-  await expect(tagline).toHaveText("orchestrate agents");
+  await expect(tagline).toHaveText(`${prefix} agents`);
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
@@ -358,10 +372,10 @@ test("the tagline cycles through examples and keeps selected text available to c
   );
 
   await page.clock.fastForward(2800);
-  await expect(tagline).toHaveText("orchestrate organizations");
+  await expect(tagline).toHaveText(`${prefix} tasks`);
   await page.getByRole("button", { name: "Pause animation" }).click();
   await page.clock.fastForward(3000);
-  await expect(tagline).toHaveText("orchestrate organizations");
+  await expect(tagline).toHaveText(`${prefix} tasks`);
   for (const { width, height } of [
     { width: 844, height: 390 },
     { width: 320, height: 568 },
@@ -375,14 +389,14 @@ test("the tagline cycles through examples and keeps selected text available to c
     else expect(word.y + word.height).toBeLessThan(control.y);
   }
   await page.getByRole("button", { name: "Play animation" }).click();
-  for (const word of ["resources", "interfaces", "everything", "agents"]) {
+  for (const word of ["services", "resources", "everything", "agents"]) {
     await page.clock.fastForward(word === "agents" ? 3800 : 2800);
-    await expect(tagline).toHaveText(`orchestrate ${word}`);
+    await expect(tagline).toHaveText(`${prefix} ${word}`);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(tagline).toHaveText("orchestrate everything");
+  await expect(tagline).toHaveText(`${prefix} everything`);
   await page.clock.fastForward(6000);
-  await expect(tagline).toHaveText("orchestrate everything");
+  await expect(tagline).toHaveText(`${prefix} everything`);
 });
 
 test("the site shares the header's translucent paper across controls", async ({ page }) => {
