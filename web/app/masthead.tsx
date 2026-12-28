@@ -2,8 +2,8 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "./controls";
-import { Layers } from "./layers";
 import { Mark } from "./mark";
+import { Shoji } from "./shoji";
 
 const words = ["everything", "agents", "organizations", "resources", "interfaces"];
 
@@ -86,7 +86,7 @@ export function Masthead({ children }: { children: ReactNode }) {
         </div>
         {children}
       </header>
-      <Layers paused={paused} />
+      <Shoji paused={paused} />
     </>
   );
 }

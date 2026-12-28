@@ -13,6 +13,18 @@ const authorProfiles = [
   { name: "Twitter", href: "https://x.com/yukikurage_2019" },
 ];
 
+function DecorativeKnot() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 325 76" preserveAspectRatio="none">
+      <path d="M100 26H310M100 50H310" stroke="var(--quiet)" strokeOpacity=".35" />
+      <path
+        d="M0 38H141L177 2 213 38 177 74 141 38M177 38L201 14 225 38 201 62 177 38H325"
+        stroke="var(--accent)"
+      />
+    </svg>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -77,7 +89,11 @@ export default function Home() {
             <span>Developed by</span>
             Yukikurage <span className="separator">/</span> Kosei Matsuyama
           </h2>
-          <Image src="/assets/yukikurage.png" width={640} height={640} alt="" unoptimized />
+          <div className="author-portrait">
+            <DecorativeKnot />
+            <Image src="/assets/yukikurage.png" width={640} height={640} alt="" unoptimized />
+            <DecorativeKnot />
+          </div>
           <p>
             My master’s research explored how to keep components alive as long as other components
             need them. Katari applies that idea to AI agents.

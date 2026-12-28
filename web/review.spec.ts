@@ -46,13 +46,10 @@ function inspectCover() {
   const navigation = element(".cards");
   const cards = navigation.getBoundingClientRect();
   const cardGap = parseFloat(getComputedStyle(navigation).rowGap);
-  const layers = element(".layer-stage").getBoundingClientRect();
-  if (
-    !vertical &&
-    !phone &&
-    (layers.width <= 0 || layers.bottom > cards.top || layers.left < announcement.right)
-  ) {
-    issues.push("The animation belongs to the right of the news and above the chapters");
+  const shoji = element(".shoji").getBoundingClientRect();
+  const hideShoji = vertical || phone || innerHeight <= 500;
+  if (hideShoji ? shoji.width !== 0 : Math.abs(shoji.width - root.clientWidth) > 1) {
+    issues.push("Shoji should only span a wide landscape cover");
   }
   const top = phone ? parseFloat(getComputedStyle(root).fontSize) : cards.left;
   if (Math.abs(mark.top - top) > 1 || cards.left <= 0) {
@@ -295,19 +292,38 @@ test("the announcement opens the v0.2 update", async ({ page }) => {
 test("the cover animation can pause and resume", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const plate = page.locator(".layers g[transform]").first();
-  const transform = () => plate.getAttribute("transform");
+  const panel = page.locator(".shoji use").first();
+  await expect(panel).toBeVisible();
+  const transform = () => panel.getAttribute("transform");
   const start = await transform();
+  await page.mouse.move(100, 200);
   await expect.poll(transform).not.toBe(start);
   await page.getByRole("button", { name: "Pause animation" }).click();
   const paused = await transform();
+  await page.mouse.move(200, 300);
   await page.screenshot({ path: "review/paused-cover.png" });
   expect(await transform()).toBe(paused);
   await page.getByRole("button", { name: "Play animation" }).click();
+  await page.mouse.move(200, 300);
   await expect.poll(transform).not.toBe(paused);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".motion-control")).toBeHidden();
-  await expect(page.locator(".layers circle").first()).toBeVisible();
+  await expect.poll(transform).toBe(start);
+});
+
+test("phones omit the shoji in both orientations", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  await page.goto("/");
+  await expect(page.locator(".shoji")).toBeHidden();
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(page.locator(".shoji")).toBeHidden();
+    await expect(page.locator(".shoji use")).toHaveCount(0);
+  }
+  await page.close();
 });
 
 test("the tagline cycles through examples and keeps selected text available to copy", async ({
@@ -742,7 +758,7 @@ test("Documents navigation, localized search and theme", async ({ page }) => {
   await expect(page).toHaveURL("/docs/protocol/ja");
   await page.setViewportSize({ width: 320, height: 640 });
   const logo = await header.locator(".mark").boundingBox();
-  expect(logo).toMatchObject({ y: 6, width: 32, height: 32 });
+  expect(logo).toMatchObject({ y: 8, width: 28, height: 28 });
   await header.getByRole("switch").click();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   const footerTheme = footer.getByRole("switch");

@@ -93,14 +93,45 @@
   font-weight: 300;
   color: var(--quiet);
 }
+.author-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin: clamp(1.75rem, 3vw, 3rem) auto;
+}
+.author-portrait svg {
+  fill: none;
+  width: 27%;
+  min-width: 0;
+  height: clamp(1.25rem, 5.5vw, 5rem);
+  pointer-events: none;
+}
+.author-portrait svg:last-child {
+  transform: scaleX(-1);
+}
+.author-portrait path {
+  vector-effect: non-scaling-stroke;
+}
+.author-portrait path:last-child {
+  stroke-width: clamp(1.25px, 0.17vw, 2.5px);
+}
 .author img {
   display: block;
-  margin: clamp(1.75rem, 3vw, 3rem) auto;
+  flex: none;
   width: auto;
   height: clamp(7.5rem, 12.75vw, 12rem);
   aspect-ratio: 17 / 12;
   object-fit: cover;
   image-rendering: pixelated;
+}
+@media (max-width: 28rem) {
+  .author-portrait {
+    margin-inline: -1rem;
+  }
+  .author-portrait img {
+    height: min(7.5rem, 30vw);
+  }
 }
 .author p {
   max-width: 48ch;
