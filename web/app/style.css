@@ -420,7 +420,7 @@ summary,
   align-items: center;
   gap: 2.15em;
   padding: 0.5em 1.35em;
-  min-height: 2.5rem;
+  min-height: max(2.5rem, 2.9em);
   font-size: clamp(0.825rem, 1vw, 1.125rem);
   font-weight: 540;
   line-height: 1.1;
