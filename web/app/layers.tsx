@@ -32,19 +32,24 @@ function outline(amount: number) {
 }
 
 /** A projected plate carries its registration marks and the symbol printed on it. */
-type Plate = ReturnType<typeof projection>["plates"][number];
+type Plate = ReturnType<typeof projection>[number];
 
 function projection(time: number) {
-  const turn = progress(time, 0.65, 2.45) - progress(time, 5.12, 6.5);
-  const split = progress(time, 2.7, 4.18);
-  const spread = progress(time, 4.55, 6.31);
-  const merge = progress(time, 12.99, 14.78);
-  const drift = progress(time, 6.5, 7.88) - progress(time, 11.18, 12.55);
-  const tilt = turn * Math.acos(0.508);
-  const scale = 1 - (1 - spreadScale) * spread * (1 - merge);
-  const step = 111 * Math.sin(tilt) * split;
+  // Keep the opening rotation shared, then gather the plates in reverse order.
+  const rotation = progress(time, 0.65, 2.45);
   function plate(index: 0 | 1 | 2) {
     const symbol = symbols[index];
+    const delay = (index - 1) * 0.12;
+    const opening = time - delay;
+    const closing = time + delay;
+    const split = progress(opening, 2.7, 4.18);
+    const spread = progress(opening, 4.55, 6.31);
+    const turn = rotation - progress(opening, 5.12, 6.38);
+    const merge = progress(closing, 12.99, 14.78);
+    const drift = progress(opening, 6.5, 7.88) - progress(closing, 11.18, 12.55);
+    const tilt = turn * Math.acos(0.508);
+    const scale = 1 - (1 - spreadScale) * spread * (1 - merge);
+    const step = 111 * Math.sin(tilt) * split;
     const x = symbol.x * spread * (1 - merge);
     const y =
       ((index - 1) * step * (1 - spread) + symbol.y * spread) * (1 - merge) +
@@ -52,11 +57,17 @@ function projection(time: number) {
       symbol.height *
         drift *
         Math.sin((2 * Math.PI * (time - 7.56)) / symbol.period + symbol.phase);
-    const offset = (index - 1) * 54 * (1 - split + progress(time, 13.16, 14.51));
+    const offset = (index - 1) * 54 * (1 - split + progress(closing, 13.16, 14.51));
     const symbolScale = 1 + 0.15 * turn + 0.34 * spread * (1 - merge);
     const transform = `translate(${x} ${y}) scale(${scale} ${scale * Math.cos(tilt)}) rotate(${turn * 45})`;
     const guideX = (index - 1) * half * Math.SQRT2;
+    const front = index === 0;
+    const erase = progress(closing, 12.52, 13.18);
+    const fade = 1 - progress(closing, 12.92, 13.22);
     return {
+      guideOpacity: 0.32 * split * (1 - progress(opening, 4.55, 5.15)),
+      opacity: front ? fade + progress(time, 14.9, 15.2) : Math.min(1, split * 2) * fade,
+      border: outline(1 - erase + (front ? progress(time, 14.9, 15.82) : 0)),
       x,
       y,
       transform,
@@ -65,7 +76,7 @@ function projection(time: number) {
       guide: `M${guideX} ${-step - 14}V${step + 14}`,
     };
   }
-  return { split, plates: [plate(0), plate(1), plate(2)] as const };
+  return [plate(0), plate(1), plate(2)] as const;
 }
 
 /** A wire uses the same cubic Bézier for its stroke and the messages travelling along it. */
@@ -180,43 +191,32 @@ function Connections({ time, plates }: { time: number; plates: readonly [Plate, 
 }
 
 function Scene({ time }: { time: number }) {
-  const { split, plates } = projection(time);
-  const erase = progress(time, 12.52, 13.18);
-  const ink = progress(time, 14.9, 15.82);
-  const paper = 1 - progress(time, 12.92, 13.22) + progress(time, 14.75, 15.1);
+  const plates = projection(time);
   return (
     <svg viewBox="-340 -220 680 440" aria-hidden="true" className="layers">
-      <g opacity={0.32 * split * (1 - progress(time, 4.55, 5.15))} strokeDasharray="2 6">
+      <g strokeDasharray="2 6">
         {plates.map((plate) => (
-          <path key={plate.path} d={plate.guide} />
+          <path key={plate.path} d={plate.guide} opacity={plate.guideOpacity} />
         ))}
       </g>
-      {plates.toReversed().map((plate, index) => {
-        const front = index === 2;
-        return (
-          <g
-            key={plate.path}
-            className="plate"
-            transform={plate.transform}
-            opacity={front ? paper : Math.min(1, split * 2) * (1 - progress(time, 12.92, 13.22))}
-          >
-            <path
-              d={outline(1 - erase + (front ? ink : 0))}
-              vectorEffect="non-scaling-stroke"
-              fill="var(--paper)"
-              fillOpacity=".9"
-              strokeOpacity=".8"
-              strokeWidth="1.6"
-            />
-            <path
-              d="M-109 -95h9m5 -14v9M109 -95h-9m-5 -14v9M-109 95h9m5 14v-9M109 95h-9m-5 14v-9"
-              vectorEffect="non-scaling-stroke"
-              strokeOpacity=".75"
-              strokeWidth="1.15"
-            />
-          </g>
-        );
-      })}
+      {plates.toReversed().map((plate) => (
+        <g key={plate.path} className="plate" transform={plate.transform} opacity={plate.opacity}>
+          <path
+            d={plate.border}
+            vectorEffect="non-scaling-stroke"
+            fill="var(--paper)"
+            fillOpacity=".9"
+            strokeOpacity=".8"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M-109 -95h9m5 -14v9M109 -95h-9m-5 -14v9M-109 95h9m5 14v-9M109 95h-9m-5 14v-9"
+            vectorEffect="non-scaling-stroke"
+            strokeOpacity=".75"
+            strokeWidth="1.15"
+          />
+        </g>
+      ))}
       <g fill="currentColor" stroke="var(--paper)" strokeWidth="1.6">
         {plates.map((plate) => (
           <path key={plate.path} transform={plate.symbolTransform} d={plate.path} />
