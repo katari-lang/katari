@@ -93,8 +93,9 @@ function Wire({
     <g>
       <path
         d={`M${x} ${y}C${a} ${b} ${c} ${d} ${endX} ${endY}`}
-        strokeWidth="1.45"
-        opacity=".5"
+        vectorEffect="non-scaling-stroke"
+        strokeWidth="1.5"
+        opacity=".7"
         pathLength="1"
         strokeDasharray="1"
         strokeDashoffset={1 - length}
@@ -195,6 +196,7 @@ function Scene({ time }: { time: number }) {
         return (
           <g
             key={plate.path}
+            className="plate"
             transform={plate.transform}
             opacity={front ? paper : Math.min(1, split * 2) * (1 - progress(time, 12.92, 13.22))}
           >
@@ -203,19 +205,19 @@ function Scene({ time }: { time: number }) {
               vectorEffect="non-scaling-stroke"
               fill="var(--paper)"
               fillOpacity=".9"
-              strokeOpacity=".57"
-              strokeWidth="1.45"
+              strokeOpacity=".8"
+              strokeWidth="1.6"
             />
             <path
               d="M-109 -95h9m5 -14v9M109 -95h-9m-5 -14v9M-109 95h9m5 14v-9M109 95h-9m-5 14v-9"
               vectorEffect="non-scaling-stroke"
-              strokeOpacity=".52"
+              strokeOpacity=".75"
               strokeWidth="1.15"
             />
           </g>
         );
       })}
-      <g fill="currentColor" fillOpacity=".83" stroke="var(--paper)" strokeWidth="1.6">
+      <g fill="currentColor" stroke="var(--paper)" strokeWidth="1.6">
         {plates.map((plate) => (
           <path key={plate.path} transform={plate.symbolTransform} d={plate.path} />
         ))}

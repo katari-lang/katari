@@ -685,6 +685,11 @@ footer a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Pixel snapping would make the floating plates jump during motion. */
+  .layers .plate path {
+    shape-rendering: crispEdges;
+    stroke-width: 1;
+  }
   .motion-control {
     display: none;
   }
