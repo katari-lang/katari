@@ -216,9 +216,14 @@
   stroke-linecap: round;
   stroke-opacity: 0.72;
 }
+.graph use {
+  fill: url("#hatched-node");
+  stroke: currentColor;
+  stroke-width: 3;
+}
 .parent-node {
   transform: translate(268px, 200px);
-  fill: var(--paper);
+  fill: var(--ink);
   stroke: currentColor;
   stroke-width: 5;
 }

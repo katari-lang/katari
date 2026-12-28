@@ -31,6 +31,10 @@ export function InboxGraph() {
           >
             <rect width="2" height="7" />
           </pattern>
+          <pattern id="hatched-node" href="#waiting">
+            <rect width="7" height="7" fill="var(--paper)" />
+            <rect width="2" height="7" />
+          </pattern>
           <circle id="circle" r="28" />
           <path id="triangle" d="M0 -32L33 25H-33Z" />
           <rect id="square" x="-25.5" y="-25.5" width="51" height="51" />
