@@ -303,23 +303,47 @@ test("the announcement opens the v0.2 update", async ({ page }) => {
 test("the cover animation can pause and resume", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const panel = page.locator(".shoji use").first();
-  await expect(panel).toBeVisible();
-  const transform = () => panel.getAttribute("transform");
-  const start = await transform();
-  await page.mouse.move(100, 200);
-  await expect.poll(transform).not.toBe(start);
+  await expect(page.locator(".shoji use").first()).toBeVisible();
+  const pairs = page.locator(".shoji > g > g");
+  const panels = pairs.nth(Math.floor((await pairs.count()) / 2)).locator("use");
+  const measure = () =>
+    panels.evaluateAll(([left, right]) => {
+      if (!left || !right) throw new Error("Missing shoji panels");
+      const { right: start, top } = left.getBoundingClientRect();
+      const { left: end, top: rightTop } = right.getBoundingClientRect();
+      return { center: (start + end) / 2, opening: end - start, top, rightTop };
+    });
+  const start = await measure();
+  await expect.poll(async () => (await measure()).center).toBeGreaterThan(start.center);
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }));
+  const flowing = await measure();
+  await page.mouse.move(100, viewport.height / 2);
+  await expect.poll(async () => (await measure()).center).toBeLessThan(flowing.center);
+  await expect.poll(async () => (await measure()).opening).toBeLessThan(start.opening / 2);
+  await page.mouse.move(viewport.width / 2, 10);
+  await expect.poll(async () => (await measure()).top).toBeLessThan(start.top);
+  await page.mouse.move(viewport.width / 2, viewport.height - 10);
+  await expect.poll(async () => (await measure()).top).toBeGreaterThan(start.top);
+  await expect.poll(async () => (await measure()).rightTop).toBeGreaterThan(start.rightTop);
+  const displacements = await page.locator(".shoji use").evaluateAll((panels) =>
+    panels.map((panel, index) => {
+      if (!(panel instanceof SVGUseElement)) throw new Error("Missing panel");
+      return panel.transform.baseVal.getItem(0).matrix.f + (index % 2 === 0 ? 79 : 75);
+    }),
+  );
+  expect(Math.min(...displacements)).toBeLessThan(0);
+  expect(Math.max(...displacements)).toBeGreaterThan(0);
+  await expect.poll(async () => (await measure()).opening).toBeGreaterThan(start.opening);
   await page.getByRole("button", { name: "Pause animation" }).click();
-  const paused = await transform();
+  const paused = await measure();
   await page.mouse.move(200, 300);
   await page.screenshot({ path: "review/paused-cover.png" });
-  expect(await transform()).toBe(paused);
+  expect(await measure()).toEqual(paused);
   await page.getByRole("button", { name: "Play animation" }).click();
-  await page.mouse.move(200, 300);
-  await expect.poll(transform).not.toBe(paused);
+  await expect.poll(async () => (await measure()).center).toBeGreaterThan(paused.center);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".motion-control")).toBeHidden();
-  await expect.poll(transform).toBe(start);
+  await expect.poll(async () => (await measure()).center).toBeCloseTo(viewport.width / 2);
 });
 
 test("phones omit the shoji in both orientations", async ({ browser }) => {

@@ -1,13 +1,20 @@
 :root {
-  --light-paper-opacity: 0.8694;
-  --dark-paper-opacity: 0.23782;
+  --light-paper-opacity: 0.95634;
+  --dark-paper-opacity: 0.2877622;
   color-scheme: light;
   --paper-opacity: var(--light-paper-opacity);
   --inverse-paper-opacity: var(--dark-paper-opacity);
-  --paper: light-dark(#f0eceb, #212125);
+  --light-paper: #f0eceb;
+  --dark-paper: #212125;
+  --paper: light-dark(var(--light-paper), var(--dark-paper));
   --on-fill: light-dark(#ede9e8, #2c2c31);
-  --surface: light-dark(#d3cecc, #37373b);
+  --light-surface: #d3cecc;
+  --dark-surface: #37373b;
+  --surface: light-dark(var(--light-surface), var(--dark-surface));
   --line: light-dark(#bcb5b3, #48484d);
+  --light-control-border: #8e8582;
+  --dark-control-border: #76767d;
+  --control-border: light-dark(var(--light-control-border), var(--dark-control-border));
   --rule: light-dark(#9e9490, #707077);
   --ink: light-dark(#212125, #f3efef);
   --text: light-dark(#37373b, #dad5d4);
@@ -16,7 +23,9 @@
   --accent: light-dark(#007671, #00ffdd);
   --accent-hover: light-dark(#00554f, #73ffe9);
   --accent-text: light-dark(var(--accent-hover), var(--accent));
-  --wash: color-mix(in srgb, var(--surface) 42%, var(--paper));
+  --light-wash: color-mix(in srgb, var(--light-surface) 42%, var(--light-paper));
+  --dark-wash: color-mix(in srgb, var(--dark-surface) 42%, var(--dark-paper));
+  --wash: light-dark(var(--light-wash), var(--dark-wash));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -35,4 +44,9 @@
   color-scheme: light;
   --paper-opacity: var(--light-paper-opacity);
   --inverse-paper-opacity: var(--dark-paper-opacity);
+}
+
+footer .theme-switch {
+  --control-border: light-dark(var(--dark-control-border), var(--light-control-border));
+  --hover-fill: light-dark(var(--dark-wash), var(--light-wash));
 }

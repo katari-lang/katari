@@ -2,12 +2,20 @@ import { useEffect, useRef, useState } from "react";
 
 const center = { x: 0, y: 0 };
 const pitch = 146;
+const initialMotion = { ...center, offset: 0 };
+const millisecondsPerPair = 32000;
+const millisecondsToEdge = 500;
+
+function verticalTravel(panel: number) {
+  const phase = panel * 0.381966 + 0.6;
+  const fraction = phase - Math.floor(phase);
+  return fraction < 0.25 ? -1 - fraction * 12 : 1 + (fraction - 0.25) * 9;
+}
 
 export function Shoji({ paused }: { paused: boolean }) {
   const drawing = useRef<SVGSVGElement>(null);
   const [layout, setLayout] = useState({ baseline: 0, scale: 1, width: 0 });
-  const [pointer, setPointer] = useState(center);
-  const current = useRef(center);
+  const [motion, setMotion] = useState(initialMotion);
 
   useEffect(() => {
     const element = drawing.current;
@@ -33,60 +41,86 @@ export function Shoji({ paused }: { paused: boolean }) {
 
   const visible = layout.width > 0;
   useEffect(() => {
-    if (!visible || paused) return;
+    const element = drawing.current;
+    if (!element || !visible) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const listeners = new AbortController();
     const { signal } = listeners;
+    let inView = false;
     let frame = 0;
     let last = 0;
     let target = center;
+
     function step(time: number) {
-      const amount = 1 - Math.exp(-0.0058 * (time - last));
+      const elapsed = Math.max(0, time - last);
       last = time;
-      const deltaX = target.x - current.current.x;
-      const deltaY = target.y - current.current.y;
-      if (Math.abs(deltaX) + Math.abs(deltaY) < 0.0008) {
-        current.current = target;
-        frame = 0;
-      } else {
-        current.current = {
-          x: current.current.x + deltaX * amount,
-          y: current.current.y + deltaY * amount,
+      const easing = 1 - Math.exp(-0.0058 * elapsed);
+      // Coordinates run from -1 to 1. Limit the combined step on entry and after dropped frames.
+      const maxStep = Math.min(elapsed, 50) / millisecondsToEdge;
+      const { x, y } = target;
+      setMotion((previous) => {
+        const deltaX = x - previous.x;
+        const deltaY = y - previous.y;
+        const distance = Math.hypot(deltaX, deltaY);
+        const amount = distance === 0 ? 0 : Math.min(easing, maxStep / distance);
+        return {
+          x: previous.x + deltaX * amount,
+          y: previous.y + deltaY * amount,
+          offset: previous.offset + (elapsed * pitch) / millisecondsPerPair,
         };
-        frame = requestAnimationFrame(step);
-      }
-      setPointer(current.current);
+      });
+      frame = requestAnimationFrame(step);
     }
-    function move(event?: PointerEvent) {
+
+    function syncPlayback() {
+      cancelAnimationFrame(frame);
       if (reduced.matches) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        current.current = center;
-        setPointer(center);
-        return;
-      }
-      target = event
-        ? { x: (2 * event.clientX) / innerWidth - 1, y: (2 * event.clientY) / innerHeight - 1 }
-        : center;
-      if (!frame) {
+        target = center;
+        setMotion(initialMotion);
+      } else if (inView && !paused && !document.hidden) {
         last = performance.now();
         frame = requestAnimationFrame(step);
       }
     }
-    move();
-    reduced.addEventListener("change", () => move(), { signal });
+
+    function move(event: PointerEvent) {
+      if (!paused && !reduced.matches) {
+        target = {
+          x: (2 * event.clientX) / innerWidth - 1,
+          y: (2 * event.clientY) / innerHeight - 1,
+        };
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      inView = entry.isIntersecting;
+      syncPlayback();
+    });
+    observer.observe(element);
+    reduced.addEventListener("change", syncPlayback, { signal });
+    document.addEventListener("visibilitychange", syncPlayback, { signal });
     document.addEventListener("pointermove", move, { signal });
     document.addEventListener("pointerdown", move, { signal });
-    document.documentElement.addEventListener("pointerleave", () => move(), { signal });
+    document.documentElement.addEventListener(
+      "pointerleave",
+      () => {
+        target = center;
+      },
+      { signal },
+    );
     return () => {
+      observer.disconnect();
       listeners.abort();
       cancelAnimationFrame(frame);
     };
   }, [paused, visible]);
 
   const { width, baseline, scale } = layout;
+  const passedPairs = Math.floor(motion.offset / pitch);
+  const rowOffset = (motion.offset % pitch) + motion.x * 7;
   const half = width / (2 * scale);
-  const count = Math.ceil(half / pitch) + 1;
+  const count = Math.ceil(half / pitch) + 2;
   const stroke = Math.max(0.85, 1 / scale);
   return (
     <svg ref={drawing} className="shoji" aria-hidden="true">
@@ -119,16 +153,23 @@ export function Shoji({ paused }: { paused: boolean }) {
         {visible &&
           Array.from({ length: 2 * count + 1 }, (_, index) => {
             const pair = index - count;
-            const position = pair * pitch + pointer.x * 9;
-            const distance = (position - pointer.x * half) / 133;
-            const opening = 44 * Math.exp(-0.65 * distance ** 2) * (1 + pointer.y * 0.33);
+            // Keep each panel's response as it moves into the next slot.
+            const panel = (pair - passedPairs) * 2;
+            const leftTop = -79 + motion.y * verticalTravel(panel);
+            const rightTop = -75 + motion.y * verticalTravel(panel + 1);
+            const position = pair * pitch + rowOffset;
+            const distance = (position - motion.x * half) / 133;
+            const opening = 44 * Math.exp(-0.65 * distance ** 2) * (1 + motion.y * 0.33);
             return (
               <g key={pair}>
                 <use
                   href="#shoji-panel"
-                  transform={`translate(${position - opening} -79) scale(-1 1)`}
+                  transform={`translate(${position - opening} ${leftTop}) scale(-1 1)`}
                 />
-                <use href="#shoji-panel" transform={`translate(${position + opening} -75)`} />
+                <use
+                  href="#shoji-panel"
+                  transform={`translate(${position + opening} ${rightTop})`}
+                />
               </g>
             );
           })}

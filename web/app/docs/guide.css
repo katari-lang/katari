@@ -91,7 +91,7 @@ body:has(> .guide) {
   height: 2.375rem;
   margin-bottom: 0.65rem;
   padding-inline: 0.875rem;
-  border: 1px solid var(--quiet);
+  border: 1px solid var(--control-border);
   border-radius: 0;
   color: var(--ink);
   font: inherit;
@@ -128,7 +128,7 @@ body:has(> .guide) {
     width: anchor-size(width);
     margin-block: 0.25rem;
     padding: 0;
-    border: 1px solid var(--quiet);
+    border: 1px solid var(--control-border);
     border-radius: 0;
     background: var(--paper);
     color: var(--ink);
@@ -278,7 +278,7 @@ body:has(> .guide) {
   min-height: 2rem;
   padding-inline: 0.8rem;
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-border);
   cursor: pointer;
   font: 500 0.875rem var(--body-font);
 }
@@ -361,7 +361,7 @@ body:has(> .guide) {
   margin-left: auto;
   width: min(21vw, 17rem);
   height: 2.125rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-border);
   padding: 0 0.75rem;
   font-size: 0.875rem;
 }

@@ -340,15 +340,13 @@ button:focus-visible {
   margin-top: max(1.5rem, 2.25cqw);
 }
 
-.button {
-  border: 1px solid var(--rule);
-}
-.card {
-  border: 1px solid var(--surface);
+.button,
+.card,
+.theme-switch span {
+  border: 1px solid var(--control-border);
 }
 
-.guide-logo,
-.theme-switch {
+.guide-logo {
   transition: opacity var(--transition-duration);
 
   @media (hover: hover) {
@@ -368,6 +366,7 @@ button:focus-visible {
 }
 
 .panel:is(a, button, select),
+.theme-switch span,
 option,
 summary,
 .search-results a {
@@ -377,6 +376,9 @@ summary,
 @media (hover: hover) {
   .panel:is(a, button, select):hover {
     --panel-fill: var(--hover-fill);
+  }
+  .theme-switch:hover span {
+    background-color: color-mix(in srgb, var(--hover-fill) var(--panel-opacity), transparent);
   }
   option:hover,
   summary:hover,
@@ -534,7 +536,6 @@ footer a:focus-visible {
   stroke-width: 1.65;
 }
 .theme-switch span {
-  border: 1px solid currentColor;
   padding: 3px;
   width: 36px;
 }
