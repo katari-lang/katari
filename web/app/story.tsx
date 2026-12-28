@@ -1,8 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
+import { drawChapter } from "./diagram-motion";
 
-export function Story({ children }: { children: ReactNode }) {
+export function Story({ children, chapterCount }: { children: ReactNode; chapterCount: number }) {
+  const style: CSSProperties & { "--chapter-count": number } = { "--chapter-count": chapterCount };
   const story = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -11,7 +13,8 @@ export function Story({ children }: { children: ReactNode }) {
     const chapters = [...element.querySelectorAll("section")];
     const first = chapters.at(0);
     const last = chapters.at(-1);
-    if (!first || !last) return;
+    const graph = element.querySelector(".graph");
+    if (!first || !last || !graph) return;
 
     const followReadingPosition = () => {
       if (
@@ -26,8 +29,11 @@ export function Story({ children }: { children: ReactNode }) {
         chapters.find((chapter) => chapter.getBoundingClientRect().bottom > middle) ?? last;
       if (element.dataset.scene === active.id) return;
       const previous = chapters.findIndex((chapter) => chapter.id === element.dataset.scene);
-      element.toggleAttribute("data-backward", previous > chapters.indexOf(active));
+      const backward = previous > chapters.indexOf(active);
+      const scene = element.dataset.scene;
+      element.toggleAttribute("data-backward", backward);
       element.dataset.scene = active.id;
+      drawChapter(graph, scene, active.id, backward);
     };
 
     followReadingPosition();
@@ -42,7 +48,7 @@ export function Story({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="story frame" ref={story}>
+    <div className="story frame" ref={story} style={style}>
       {children}
     </div>
   );

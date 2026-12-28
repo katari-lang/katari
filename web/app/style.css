@@ -190,6 +190,33 @@ button:focus-visible {
   opacity: 0.65;
   z-index: -1;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .shoji use {
+    /* One dash spans the frame perimeter. The shorter lattice strokes follow it. */
+    stroke-dasharray: 454;
+    animation: draw-panel 580ms ease-in-out backwards;
+  }
+  .shoji[data-offscreen] use {
+    animation: none;
+    opacity: 0;
+  }
+  .shoji[data-paused] use {
+    animation-play-state: paused;
+  }
+  @keyframes draw-panel {
+    from {
+      stroke-dashoffset: 454;
+      fill-opacity: 0;
+    }
+    65% {
+      fill-opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+    }
+  }
+}
 @media (orientation: portrait), (max-width: 35rem), (max-height: 500px) {
   .shoji {
     display: none;

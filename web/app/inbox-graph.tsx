@@ -1,20 +1,45 @@
 import { TrimMarks } from "./trim-marks";
 
+const outlines = {
+  circle: "M28 0A28 28 0 1 1 -28 0A28 28 0 1 1 28 0Z",
+  triangle: "M0 -32L33 25H-33Z",
+  square: "M-25.5 -25.5h51v51h-51Z",
+  diamond: "M0 -33L33 0L0 33L-33 0Z",
+};
+
+function SymbolDrawing({ shape }: { shape: keyof typeof outlines }) {
+  const outline = outlines[shape];
+  return (
+    <g className={`symbol ${shape}`}>
+      <path pathLength="1" className="guides" d="M-52 0H52M0 -52V52" />
+      <path pathLength="1" className="symbol-outline" d={outline} />
+      <g clipPath={`url(#hatch-${shape})`}>
+        <g transform="rotate(35)" stroke="currentColor" strokeWidth="2">
+          {Array.from({ length: 9 }, (_, index) => (index - 4) * 7 + 1).map((position) => (
+            <path key={position} d={`M${position} -36v72`} pathLength="1" />
+          ))}
+        </g>
+      </g>
+      <circle className="pen" r="2.5" style={{ offsetPath: `path('${outline}')` }} />
+    </g>
+  );
+}
+
 const branches = [
-  { row: 96, x: 142, y: 82, symbol: <use href="#circle" /> },
+  { row: 96, x: 142, y: 82, symbol: <SymbolDrawing shape="circle" /> },
   {
     row: 200,
     x: 472,
     y: 158,
     symbol: (
       <>
-        <use className="triangle" href="#triangle" />
-        <path className="change lines" d="M-18 0H16m-10 -10 10 10-10 10" />
-        <use className="diamond" href="#diamond" />
+        <SymbolDrawing shape="triangle" />
+        <path pathLength="1" className="change lines" d="M-18 0H16m-10 -10 10 10-10 10" />
+        <SymbolDrawing shape="diamond" />
       </>
     ),
   },
-  { row: 304, x: 188, y: 328, symbol: <use href="#square" /> },
+  { row: 304, x: 188, y: 328, symbol: <SymbolDrawing shape="square" /> },
 ];
 
 export function InboxGraph() {
@@ -31,19 +56,16 @@ export function InboxGraph() {
           >
             <rect width="2" height="7" />
           </pattern>
-          <pattern id="hatched-node" href="#waiting">
-            <rect width="7" height="7" fill="var(--paper)" />
-            <rect width="2" height="7" />
-          </pattern>
-          <circle id="circle" r="28" />
-          <path id="triangle" d="M0 -32L33 25H-33Z" />
-          <rect id="square" x="-25.5" y="-25.5" width="51" height="51" />
-          <path id="diamond" d="M0 -33L33 0L0 33L-33 0Z" />
+          {Object.entries(outlines).map(([shape, outline]) => (
+            <clipPath id={`hatch-${shape}`} key={shape}>
+              <path d={outline} />
+            </clipPath>
+          ))}
         </defs>
         <TrimMarks />
         <g className="inputs">
-          <path className="rules" d="M22 48H174V352H22Z" />
-          <path className="lines" d="M174 200H235m-10 -9 10 9-10 9" />
+          <path pathLength="1" className="rules" d="M22 48H174V352H22Z" />
+          <path pathLength="1" className="lines" d="M174 200H235m-10 -9 10 9-10 9" />
         </g>
         <g className="tree lines">
           <path pathLength="1" d="M268 200C352 200 322 96 410 96" />
@@ -51,10 +73,14 @@ export function InboxGraph() {
           <path pathLength="1" d="M268 200C352 200 322 304 410 304" />
         </g>
         <g className="timeline">
-          <path className="lines" d="M40 58V328H72M40 120H72M40 224H72" />
-          <path className="rules" d="M160 36V366M245 36V366M330 36V366M415 36V366M500 36V366" />
+          <path pathLength="1" className="lines" d="M40 58V328H72M40 120H72M40 224H72" />
+          <path
+            pathLength="1"
+            className="rules"
+            d="M160 36V366M245 36V366M330 36V366M415 36V366M500 36V366"
+          />
           <g className="durations">
-            <path className="lines" d="M40 58H537m-10 -9 10 9-10 9" />
+            <path pathLength="1" className="lines" d="M40 58H537m-10 -9 10 9-10 9" />
             <rect x="160" y="108" width="26" height="24" />
             <rect x="160" y="212" width="48" height="24" />
             <rect x="208" y="212" width="272" height="24" fill="url(#waiting)" />

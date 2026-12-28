@@ -113,8 +113,33 @@
 .author-portrait path {
   vector-effect: non-scaling-stroke;
 }
-.author-portrait path:last-child {
+.author-portrait g {
   stroke-width: clamp(1.25px, 0.17vw, 2.5px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .author-portrait svg:last-child {
+    --knot-delay: 85ms;
+  }
+  .author-portrait[data-visible="false"] svg {
+    visibility: hidden;
+  }
+  .author-portrait[data-visible="true"] path {
+    stroke-dasharray: 1;
+    animation: tie-knot 650ms cubic-bezier(0.32, 0.12, 0.44, 1) var(--knot-delay, 0ms) backwards;
+  }
+  .author-portrait[data-visible="true"] svg > path {
+    animation-delay: calc(var(--knot-delay, 0ms) + 180ms);
+    animation-duration: 850ms;
+  }
+  .author-portrait[data-visible="true"] g path:last-child {
+    animation-delay: calc(var(--knot-delay, 0ms) + 370ms);
+    animation-duration: 600ms;
+  }
+  @keyframes tie-knot {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
 }
 .author img {
   display: block;
@@ -143,8 +168,10 @@
   flex-wrap: wrap;
   column-gap: 1.5em;
 }
-.stage {
+.stage-track {
   grid-area: 1 / 2;
+}
+.stage {
   position: sticky;
   top: 0;
   align-self: start;
@@ -161,12 +188,35 @@
 @media (max-width: 50rem) and (orientation: portrait), (max-width: 38rem) {
   .story {
     --stage-height: min(44svh, 76vw, 27rem);
-    display: block;
+    grid-template-columns: 100%;
+    grid-template-rows: var(--stage-height) repeat(var(--chapter-count), auto);
+    gap: 0;
+    width: 100%;
+  }
+  /* The sticky diagram's containing block ends where the last chapter begins. */
+  .stage-track {
+    grid-area: 1 / 1 / -2 / 2;
   }
   .stage {
-    padding-block: 1rem;
+    padding: 1rem var(--edge);
+  }
+  .chapters {
+    grid-area: 2 / 1 / -1 / 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: 100%;
+    margin-inline: var(--edge);
+  }
+  .chapter:not(:last-child) {
+    --chapter-space: clamp(3rem, 9svh, 6rem);
+    min-height: calc(100svh - var(--stage-height) + var(--chapter-space));
+    padding-bottom: calc(max(2.5rem, 8svh) + var(--chapter-space));
+  }
+  .chapter:last-child {
+    justify-content: flex-start;
   }
   .chapter {
+    width: 100%;
     min-height: calc(100svh - var(--stage-height));
     scroll-margin-top: var(--stage-height);
     padding-block: 1.75rem max(2.5rem, 8svh);
@@ -182,22 +232,26 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .parent-node,
-  .worker,
-  .tree,
-  .timeline,
-  .network,
-  .inputs,
-  .tree path,
-  .triangle,
-  .diamond,
-  .change {
+  .tree path:nth-child(2),
+  :is([data-scene="reactive"], [data-scene="declarative"]) :is(.triangle, .diamond, .change) {
     transition:
-      transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1),
-      opacity 0.25s,
-      visibility 0.25s;
+      transform 425ms cubic-bezier(0.25, 0.6, 0.3, 1),
+      opacity 160ms,
+      visibility 160ms;
+  }
+  .tree,
+  .inputs,
+  .network,
+  .timeline {
+    transition:
+      opacity 160ms,
+      visibility 160ms;
+  }
+  .durations rect {
+    transform-box: fill-box;
   }
 }
+
 .graph .lines,
 .graph .rules {
   stroke: currentColor;
@@ -216,8 +270,17 @@
   stroke-linecap: round;
   stroke-opacity: 0.72;
 }
-.graph use {
-  fill: url("#hatched-node");
+.guides {
+  fill: none;
+  stroke: currentColor;
+  opacity: 0;
+}
+.pen {
+  fill: currentColor;
+  opacity: 0;
+}
+.symbol-outline {
+  fill: var(--paper);
   stroke: currentColor;
   stroke-width: 3;
 }
@@ -248,9 +311,12 @@
   visibility: visible;
 }
 
+/* Anchor both directions of the transition at the parent node. */
+.tree path:nth-child(2) {
+  transform-origin: 268px 200px;
+}
 [data-scene="reactive"] .tree path:nth-child(2) {
   transform: scaleX(0.64);
-  transform-origin: 268px 200px;
 }
 [data-scene="reactive"] .change {
   opacity: 1;
@@ -278,65 +344,16 @@
 [data-scene="distributed"] .parent-node {
   transform: translate(280px, 200px) scale(1.2);
 }
+
 @media (prefers-reduced-motion: no-preference) {
-  [data-scene="declarative"]:not([data-backward]) .tree path,
-  [data-scene="distributed"] .network line {
-    stroke-dasharray: 1;
-    animation: branch 0.65s 0.25s backwards;
-  }
-  [data-scene="declarative"]:not([data-backward]) .worker {
-    animation: arrive 0.5s 0.75s backwards;
-  }
-  [data-scene="reactive"] .inputs :is(.triangle, .diamond, .change) {
-    transition-delay: 0.65s;
+  [data-scene="reactive"]:not([data-backward]) .diamond,
+  [data-scene="reactive"][data-backward] .triangle {
+    transition:
+      opacity 425ms,
+      visibility 425ms;
   }
   [data-scene="reactive"] .worker :is(.triangle, .diamond, .change),
   [data-scene="reactive"] .tree path {
-    transition-delay: 1.05s;
-  }
-  [data-scene="reactive"] .change {
-    transition-duration: 0.6s;
-  }
-  [data-scene="persistent"] .durations {
-    animation: draw 1.5s 0.55s backwards;
-    transform-box: fill-box;
-  }
-  [data-scene="persistent"] .timeline,
-  [data-scene="distributed"] .network {
-    transition-delay: 0.5s;
-  }
-  [data-scene="distributed"] .network line {
-    animation-delay: 0.6s;
-  }
-  [data-scene="distributed"] .boundaries {
-    animation: fade 0.7s 0.85s backwards;
-  }
-  @keyframes branch {
-    from {
-      stroke-dashoffset: 1;
-    }
-  }
-  @keyframes fade {
-    from {
-      stroke-opacity: 0;
-    }
-  }
-  @keyframes draw {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0);
-    }
-  }
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      translate: 0 12px;
-    }
-    to {
-      opacity: 1;
-      translate: 0;
-    }
+    transition-delay: 400ms;
   }
 }

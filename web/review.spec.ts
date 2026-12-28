@@ -607,6 +607,123 @@ async function expectChange(page: Page, previous: string, current: string) {
   }
 }
 
+test("returning from Documents keeps the diagram outlines visible on narrow screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 800 });
+  await page.goto("/");
+  await page.locator(".actions").getByRole("link", { name: "Documents" }).click();
+  await page.locator(".guide-logo").click();
+  await page
+    .locator("#declarative")
+    .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".story")).toHaveAttribute("data-scene", "declarative");
+  await expect(page.locator(".graph .symbol > path:not(.guides):visible")).toHaveCount(6);
+});
+
+test("the author knots replay on re-entry and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const portrait = page.locator(".author-portrait");
+  for (let visit = 0; visit < 2; visit++) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(portrait.locator("svg").first()).toBeHidden();
+    await portrait.evaluate((element) =>
+      element.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
+    await expect(portrait.locator("svg").first()).toBeVisible();
+    await expect(portrait.locator("path").first()).toHaveCSS("animation-name", "tie-knot");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(portrait.locator("path").first()).toHaveCSS("animation-name", "none");
+});
+
+test("the pinned diagram covers the full width as chapter headings scroll behind it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 482, height: 797 });
+  await page.goto("/#persistent");
+  await page.evaluate(() => document.fonts.ready);
+  const bounds = await page.evaluate(() => {
+    const stage = document.querySelector(".stage");
+    const heading = document.querySelector("#persistent-title");
+    if (!stage || !heading) throw new Error("Missing diagram or heading");
+    const bottom = stage.getBoundingClientRect().bottom;
+    const title = heading.getBoundingClientRect();
+    window.scrollBy({ top: title.top + title.height / 2 - bottom, behavior: "instant" });
+    const frame = stage.getBoundingClientRect();
+    const overlap = heading.getBoundingClientRect();
+    return {
+      left: frame.left,
+      right: frame.right,
+      width: document.documentElement.clientWidth,
+      covered: stage.contains(document.elementFromPoint(overlap.left + 1, overlap.top + 1)),
+    };
+  });
+  expect(bounds.left).toBeCloseTo(0, 1);
+  expect(bounds.right).toBeCloseTo(bounds.width, 1);
+  expect(bounds.covered).toBe(true);
+});
+
+test("the mobile diagram scrolls away just above the final heading", async ({ page }) => {
+  await page.setViewportSize({ width: 482, height: 797 });
+  await page.goto("/#distributed");
+  await page.evaluate(() => document.fonts.ready);
+  const measure = () =>
+    page.evaluate(() => {
+      const stage = document.querySelector(".stage")?.getBoundingClientRect();
+      const heading = document.querySelector("#distributed-title")?.getBoundingClientRect();
+      if (!stage || !heading) throw new Error("Missing diagram or heading");
+      return { top: stage.top, gap: heading.top - stage.bottom };
+    });
+  const start = await measure();
+  expect(start.top).toBeCloseTo(0, 0);
+  expect(start.gap).toBeGreaterThan(0);
+  await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
+  const moved = await measure();
+  expect(moved.top).toBeCloseTo(start.top - 120, 0);
+  expect(moved.gap).toBeCloseTo(start.gap, 0);
+});
+
+test("the middle branch stays anchored when scrolling back to Declarative", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const branch = page.locator(".tree path:nth-child(2)");
+  await page
+    .locator("#reactive")
+    .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".story")).toHaveAttribute("data-scene", "reactive");
+  await branch.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+  });
+  await page
+    .locator("#declarative")
+    .evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await expect(page.locator(".story")).toHaveAttribute("data-scene", "declarative");
+  const offsets = await branch.evaluate((element) => {
+    const parent = document.querySelector(".parent-node");
+    const animation = element
+      .getAnimations()
+      .find((item) => item instanceof CSSTransition && item.transitionProperty === "transform");
+    if (
+      !(element instanceof SVGPathElement) ||
+      !(parent instanceof SVGRectElement) ||
+      !animation?.effect
+    )
+      throw new Error("Missing branch transition");
+    animation.pause();
+    const duration = animation.effect.getComputedTiming().activeDuration;
+    return Array.from({ length: 8 }, (_, step) => {
+      animation.currentTime = (Number(duration) * step) / 8;
+      return (
+        element.getBoundingClientRect().left -
+        (parent.getBoundingClientRect().left + parent.getBoundingClientRect().width / 2)
+      );
+    });
+  });
+  for (const offset of offsets) expect(Math.abs(offset)).toBeLessThan(1);
+});
+
 test("history restores the diagram and the direction of change", async ({ page }) => {
   await page.goto("/");
   const story = page.locator(".story");
@@ -660,6 +777,7 @@ test("scrolling moves the text freely and updates the same pinned graph in both 
   await goTo("reactive");
   await expectChange(page, "diamond", "triangle");
   expect(await graph.boundingBox()).toEqual(start);
+  expect(new URL(page.url()).hash).toBe("");
 });
 
 test("chapter links open the matching protocol chapter without moving the original diagram", async ({

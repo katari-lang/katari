@@ -92,11 +92,18 @@ export function Shoji({ paused }: { paused: boolean }) {
       }
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      inView = entry.isIntersecting;
-      syncPlayback();
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        inView = entry.isIntersecting;
+        if (!paused) {
+          if (!inView) element.dataset.offscreen = "";
+          else if (entry.intersectionRatio >= 0.28) delete element.dataset.offscreen;
+        }
+        syncPlayback();
+      },
+      { threshold: [0, 0.28] },
+    );
     observer.observe(element);
     reduced.addEventListener("change", syncPlayback, { signal });
     document.addEventListener("visibilitychange", syncPlayback, { signal });
@@ -123,7 +130,7 @@ export function Shoji({ paused }: { paused: boolean }) {
   const count = Math.ceil(half / pitch) + 2;
   const stroke = Math.max(0.85, 1 / scale);
   return (
-    <svg ref={drawing} className="shoji" aria-hidden="true">
+    <svg ref={drawing} className="shoji" data-paused={paused || undefined} aria-hidden="true">
       <defs>
         <g id="shoji-panel" stroke="var(--ink)">
           <rect
@@ -160,14 +167,18 @@ export function Shoji({ paused }: { paused: boolean }) {
             const position = pair * pitch + rowOffset;
             const distance = (position - motion.x * half) / 133;
             const opening = 44 * Math.exp(-0.65 * distance ** 2) * (1 + motion.y * 0.33);
+            const delay = (side: number) =>
+              Math.max(0, (0.5 + (pair * pitch + (side * pitch) / 4) / (2 * half)) * 920);
             return (
               <g key={pair}>
                 <use
                   href="#shoji-panel"
+                  style={{ animationDelay: `${delay(-1)}ms` }}
                   transform={`translate(${position - opening} ${leftTop}) scale(-1 1)`}
                 />
                 <use
                   href="#shoji-panel"
+                  style={{ animationDelay: `${delay(1)}ms` }}
                   transform={`translate(${position + opening} ${rightTop})`}
                 />
               </g>
