@@ -1,6 +1,6 @@
 :root {
-  --light-paper-opacity: 0.756;
-  --dark-paper-opacity: 0.188;
+  --light-paper-opacity: 0.8694;
+  --dark-paper-opacity: 0.23782;
   color-scheme: light;
   --paper-opacity: var(--light-paper-opacity);
   --inverse-paper-opacity: var(--dark-paper-opacity);

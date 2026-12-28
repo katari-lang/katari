@@ -361,9 +361,9 @@ summary,
   display: inline-flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1.45em;
-  padding: 0.7em 1.15em;
-  min-height: 2.75rem;
+  gap: 2.15em;
+  padding: 0.5em 1.35em;
+  min-height: 2.5rem;
   font-size: clamp(0.825rem, 1vw, 1.125rem);
   font-weight: 540;
   line-height: 1.1;
@@ -397,7 +397,7 @@ summary,
 }
 
 .card {
-  --arrow-size: clamp(1rem, 8cqw, 2.375rem);
+  --arrow-size: clamp(0.8125rem, 6cqw, 1.75rem);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -566,12 +566,17 @@ footer a:focus-visible {
     gap: 0.625rem;
   }
   .button {
-    gap: 1em;
-    padding-inline: 0.95em;
+    gap: 1.55em;
+    padding-inline: 1.1em;
     font-size: clamp(0.75rem, 3.5vw, 0.9rem);
   }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (orientation: landscape) {
+    .card {
+      --arrow-size: clamp(0.875rem, 4.5cqw, 1.125rem);
+    }
   }
   .card span {
     font-size: clamp(0.8rem, 4.5cqw, 1.125rem);
@@ -665,6 +670,7 @@ footer a:focus-visible {
     }
     .actions .button {
       gap: 0.35rem;
+      padding-inline: 0.95em;
     }
     .card span {
       font-size: clamp(0.875rem, 2.1vw, 1.25rem);
