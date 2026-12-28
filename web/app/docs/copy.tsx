@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Button } from "../controls";
 import type { Language } from "./book";
 
 /** The last clipboard operation on this button determines the temporary feedback. */
@@ -46,8 +47,7 @@ function CopyButton({
   }
 
   return (
-    <button
-      type="button"
+    <Button
       className="copy-button"
       data-status={status}
       onClick={copy}
@@ -63,7 +63,7 @@ function CopyButton({
       </svg>
       {kind === "page" && (japanese ? "コピー" : "Copy")}
       <span role="status">{feedback[status]}</span>
-    </button>
+    </Button>
   );
 }
 

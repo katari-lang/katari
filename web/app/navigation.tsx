@@ -1,3 +1,4 @@
+import { ButtonLink } from "./controls";
 import { Mark } from "./mark";
 import { ThemeSwitch } from "./theme-switch";
 
@@ -7,12 +8,9 @@ const repository = "https://github.com/katari-lang/katari";
 
 export function GetStarted() {
   return (
-    <a className="button primary" href={`${gettingStarted}/quickstart`}>
-      Get Started{" "}
-      <svg aria-hidden="true">
-        <use href="#arrow" />
-      </svg>
-    </a>
+    <ButtonLink primary href={`${gettingStarted}/quickstart`} icon="arrow">
+      Get Started
+    </ButtonLink>
   );
 }
 

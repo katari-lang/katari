@@ -8,7 +8,7 @@ const corner = (
 
 export function TrimMarks() {
   return (
-    <g className="trim-marks" fill="none" stroke="currentColor" strokeOpacity=".62">
+    <g className="trim-marks" fill="none" stroke="var(--rule)">
       {corner}
       <g transform="scale(-1 1)">{corner}</g>
       <g transform="scale(1 -1)">{corner}</g>

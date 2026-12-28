@@ -91,7 +91,7 @@
 }
 .author .separator {
   font-weight: 300;
-  opacity: 0.55;
+  color: var(--quiet);
 }
 .author img {
   display: block;
@@ -120,7 +120,6 @@
   height: var(--stage-height);
   display: grid;
   place-items: center;
-  background: var(--paper);
   z-index: 1;
 }
 .graph {
@@ -176,7 +175,7 @@
 }
 .graph .rules {
   stroke-width: 1;
-  stroke-opacity: 0.45;
+  stroke: var(--quiet);
   vector-effect: non-scaling-stroke;
   shape-rendering: crispEdges;
 }

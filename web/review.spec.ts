@@ -310,13 +310,125 @@ test("the cover animation can pause and resume", async ({ page }) => {
   await expect(page.locator(".layers circle").first()).toBeVisible();
 });
 
+test("the site shares the header's translucent paper across controls", async ({ page }) => {
+  await page.goto("/docs/protocol/revisions");
+  const header = page.locator(".guide-header");
+  const { fill, blur } = await header.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { fill: style.backgroundColor, blur: style.backdropFilter };
+  });
+  expect(blur).not.toBe("none");
+  expect(fill).not.toBe(
+    await page.locator("html").evaluate((element) => getComputedStyle(element).backgroundColor),
+  );
+  for (const control of await page
+    .locator(".search-trigger, .copy-button, .protocol-version")
+    .all()) {
+    await expect(control).toHaveCSS("background-color", fill);
+    await expect(control).toHaveCSS("backdrop-filter", blur);
+  }
+  await page.goto("/");
+  for (const control of await page.locator(".card, .actions .button:not(.primary)").all()) {
+    await expect(control).toHaveCSS("background-color", fill);
+    await expect(control).toHaveCSS("backdrop-filter", blur);
+  }
+  await expect(page.locator(".actions .primary")).toHaveCSS("backdrop-filter", blur);
+});
+
+// WCAG 2.2 relative luminance for the opaque sRGB pairs used by the theme.
+function contrast(first: string, second: string) {
+  function luminance(color: string) {
+    const channels = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+    if (!channels) throw new Error(`Expected opaque sRGB, received ${color}`);
+    const linear = (index: number) => {
+      const value = Number(channels[index]) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * linear(1) + 0.7152 * linear(2) + 0.0722 * linear(3);
+  }
+  const a = luminance(first);
+  const b = luminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test("paper, ink, primary actions and document controls meet AA contrast", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const paper = await page
+      .locator("html")
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    const ink = await page
+      .locator(".tagline")
+      .evaluate((element) => getComputedStyle(element).color);
+    const quiet = await page
+      .locator(".author .separator")
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(contrast(ink, paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(quiet, paper)).toBeGreaterThanOrEqual(4.5);
+    const actions = page.getByRole("link", { name: "Get Started", exact: true });
+    await expect(actions).toHaveCount(1 + (await page.locator(".chapter").count()));
+    for (const action of await actions.all()) {
+      async function checkColors() {
+        await expect(action).toHaveCSS("color", paper);
+        await expect(action.locator("svg")).toHaveCSS("color", paper);
+        const fill = await action.evaluate((element, background) => {
+          const context = document.createElement("canvas").getContext("2d");
+          if (!context) throw new Error("Missing canvas context");
+          for (const layer of [background, getComputedStyle(element).backgroundColor]) {
+            context.fillStyle = layer;
+            context.fillRect(0, 0, 1, 1);
+          }
+          const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+          return `rgb(${red}, ${green}, ${blue})`;
+        }, paper);
+        expect(contrast(paper, fill)).toBeGreaterThanOrEqual(4.5);
+        return fill;
+      }
+
+      await page.mouse.move(0, 0);
+      const resting = await checkColors();
+      await action.hover();
+      expect(await checkColors()).not.toBe(resting);
+    }
+
+    const chevron = await page
+      .locator(".card .down")
+      .first()
+      .evaluate((element) => getComputedStyle(element).color);
+    expect(contrast(chevron, paper)).toBeGreaterThanOrEqual(3);
+    await page.keyboard.press("Tab");
+    await expect(actions.first()).toHaveCSS("outline-style", "solid");
+    const focus = await page
+      .locator(".actions .primary:focus-visible")
+      .evaluate((element) => getComputedStyle(element).outlineColor);
+    expect(contrast(focus, paper)).toBeGreaterThanOrEqual(3);
+
+    await page.goto("/docs/protocol/revisions");
+    const caption = await page
+      .locator(".page-title + p")
+      .evaluate((element) => getComputedStyle(element).color);
+    const code = await page
+      .locator(".code-block")
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundColor);
+    const border = await page
+      .locator(".protocol-version")
+      .evaluate((element) => getComputedStyle(element).borderTopColor);
+    expect(contrast(caption, paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(ink, code)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(caption, code)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(border, paper)).toBeGreaterThanOrEqual(3);
+  }
+});
+
 test("the footer theme choice persists across pages and reloads", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
   const root = page.locator("html");
   const toggle = page.getByRole("switch", { name: "Dark mode" });
   await toggle.click();
-  await expect(root).toHaveCSS("background-color", "rgb(52, 52, 60)");
+  await expect(root).toHaveCSS("background-color", "rgb(44, 44, 49)");
   await page.goto("/docs/protocol");
   await expect(root).toHaveCSS("color-scheme", "dark");
   await page.goto("/");

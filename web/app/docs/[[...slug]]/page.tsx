@@ -82,7 +82,7 @@ export default async function Documentation({ params }: Route) {
   return (
     <>
       <div className="guide" lang={locale}>
-        <header className="guide-header">
+        <header className="guide-header panel">
           <Link href="/" aria-label="Katari" className="guide-logo">
             <Mark />
           </Link>
@@ -114,7 +114,7 @@ export default async function Documentation({ params }: Route) {
           <aside className="guide-index">
             {isProtocol && (
               <select
-                className="protocol-version"
+                className="protocol-version panel"
                 aria-label={japanese ? "プロトコルのバージョン" : "Protocol version"}
               >
                 <option value={protocolVersion}>kv {protocolVersion}</option>

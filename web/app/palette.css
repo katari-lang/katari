@@ -1,0 +1,37 @@
+:root {
+  --light-paper-opacity: 0.756;
+  --dark-paper-opacity: 0.188;
+  color-scheme: light;
+  --paper-opacity: var(--light-paper-opacity);
+  --inverse-paper-opacity: var(--dark-paper-opacity);
+  --paper: light-dark(#ede9e8, #2c2c31);
+  --surface: light-dark(#d3cecc, #434348);
+  --line: light-dark(#bcb5b3, #606066);
+  --rule: light-dark(#9e9490, #707077);
+  --ink: light-dark(#2c2c31, #f3efef);
+  --text: light-dark(#3b3b40, #dad5d4);
+  --muted: light-dark(#55555b, #c3bdbb);
+  --quiet: light-dark(#66666c, #aaa2a0);
+  --accent: light-dark(#007660, #00ffd4);
+  --accent-hover: light-dark(#005549, #72ffe1);
+  --accent-text: light-dark(var(--accent-hover), var(--accent));
+  --wash: color-mix(in srgb, var(--surface) 42%, var(--paper));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper-opacity: var(--dark-paper-opacity);
+    --inverse-paper-opacity: var(--light-paper-opacity);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper-opacity: var(--dark-paper-opacity);
+  --inverse-paper-opacity: var(--light-paper-opacity);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper-opacity: var(--light-paper-opacity);
+  --inverse-paper-opacity: var(--dark-paper-opacity);
+}

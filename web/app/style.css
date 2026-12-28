@@ -34,42 +34,79 @@
 }
 
 :root {
-  color-scheme: light;
   --body-font: "DM Sans", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
-  --charcoal: #34343c;
-  --paper: light-dark(#ede9e7, var(--charcoal));
   --overlay: var(--paper);
+  --panel-opacity: 100%;
   --blur: none;
-  --ink: light-dark(var(--charcoal), #fff);
-  --hover-fill: color-mix(in srgb, var(--ink) 5%, transparent);
-  --accent: light-dark(#008564, #00ffc5);
-  --accent-hover: light-dark(#40806f, #65ffdc);
-  --on-accent: light-dark(#fff, #000);
+  --hover-fill: var(--wash);
   --edge: clamp(1.125rem, 3.25vw, 6rem);
   --breadth: 112rem;
-  background: var(--paper);
   color: var(--ink);
   font-family: "Lexend Mega", sans-serif;
   --transition-duration: 180ms;
   scroll-behavior: smooth;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-  }
+:root,
+.stage {
+  background-color: var(--paper);
 }
-:root[data-theme="dark"] {
-  color-scheme: dark;
+
+/* Keep every sheet aligned with the viewport, including the sticky diagram and footer. */
+.stage,
+footer {
+  clip-path: inset(0);
 }
-:root[data-theme="light"] {
-  color-scheme: light;
+
+:root::before,
+.stage::before,
+footer::before,
+.primary::before,
+.copy-button [role="status"]:not(:empty)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/assets/paper.webp");
+  background-repeat: no-repeat;
+  background-size: max(1024px, 100vw, 100lvh) auto;
+  opacity: var(--paper-opacity);
+}
+
+:root::before,
+.stage::before {
+  background-color: inherit;
+  background-blend-mode: overlay;
+}
+
+footer::before {
+  filter: contrast(2.1);
+}
+
+footer::before,
+.copy-button [role="status"]:not(:empty)::before {
+  opacity: var(--inverse-paper-opacity);
+  mix-blend-mode: overlay;
+}
+
+/* Backdrop filters contain fixed descendants. Anchor the image itself to the viewport. */
+.primary::before,
+.copy-button [role="status"]:not(:empty)::before {
+  position: absolute;
+  background-attachment: fixed;
+}
+
+.primary::before {
+  opacity: 0.16;
+  mix-blend-mode: overlay;
 }
 
 @supports (backdrop-filter: blur(1px)) {
   @media not (prefers-reduced-transparency: reduce) {
     :root {
       --overlay: color-mix(in srgb, var(--paper) 48%, transparent);
+      --panel-opacity: 85%;
       --blur: blur(18px);
     }
   }
@@ -95,7 +132,8 @@ svg {
   fill: currentColor;
   display: block;
 }
-a:focus-visible {
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 4px;
 }
@@ -177,7 +215,7 @@ a:focus-visible {
   letter-spacing: -0.085em;
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-decoration-color: var(--quiet);
   text-underline-offset: 0.2em;
   transition: text-decoration-color var(--transition-duration);
 }
@@ -239,9 +277,11 @@ a:focus-visible {
   margin-top: max(1.5rem, 2.25cqw);
 }
 
-.button,
+.button {
+  border: 1px solid var(--rule);
+}
 .card {
-  border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+  border: 1px solid var(--surface);
 }
 
 .guide-logo,
@@ -255,19 +295,30 @@ a:focus-visible {
   }
 }
 
-.button,
-.card,
-button:not([role="switch"]),
-select,
+.panel {
+  background-color: color-mix(
+    in srgb,
+    var(--panel-fill, var(--paper)) var(--panel-opacity),
+    transparent
+  );
+  backdrop-filter: var(--blur);
+}
+
+.panel:is(a, button, select),
 option,
 summary,
 .search-results a {
   transition: background-color var(--transition-duration);
+}
 
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--hover-fill);
-    }
+@media (hover: hover) {
+  .panel:is(a, button, select):hover {
+    --panel-fill: var(--hover-fill);
+  }
+  option:hover,
+  summary:hover,
+  :where(.search-results) a:hover {
+    background-color: var(--hover-fill);
   }
 }
 
@@ -289,10 +340,13 @@ summary,
   height: 1.15em;
 }
 .primary {
+  position: relative;
+  isolation: isolate;
+  /* Compensate for the light paper showing through the accent. */
+  --panel-fill: light-dark(color-mix(in srgb, var(--accent) 77%, black), var(--accent));
   --hover-fill: var(--accent-hover);
   border: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  color: var(--paper);
 }
 .primary svg {
   transition: transform var(--transition-duration);
@@ -339,10 +393,10 @@ summary,
 }
 
 .down {
-  opacity: 0.48;
+  color: var(--quiet);
   transition:
     transform var(--transition-duration),
-    opacity var(--transition-duration);
+    color var(--transition-duration);
   position: absolute;
   bottom: 4.5cqw;
   right: 3cqw;
@@ -350,7 +404,7 @@ summary,
 }
 
 footer {
-  background: var(--ink);
+  background-color: var(--ink);
   color: var(--paper);
   font-family: var(--body-font);
   font-size: clamp(0.875rem, 1.15vw, 1.125rem);
@@ -449,7 +503,7 @@ footer a:focus-visible {
     transform: translateX(0.18em);
   }
   .card:hover .down {
-    opacity: 0.85;
+    color: var(--ink);
     transform: translateY(0.18em);
   }
   footer a:hover {

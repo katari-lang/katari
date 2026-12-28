@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "../controls";
 import type { Language } from "./book";
 
 /** Only visible text from the current language participates in search. */
@@ -88,8 +89,7 @@ export function Search({ locale, entries }: { locale: Language; entries: Entry[]
 
   return (
     <>
-      <button
-        type="button"
+      <Button
         className="search-trigger"
         aria-label={label}
         aria-haspopup="dialog"
@@ -98,7 +98,7 @@ export function Search({ locale, entries }: { locale: Language; entries: Entry[]
       >
         <Magnifier />
         <kbd>{shortcutLabel}</kbd>
-      </button>
+      </Button>
       <dialog
         aria-label={label}
         ref={dialog}
@@ -123,13 +123,12 @@ export function Search({ locale, entries }: { locale: Language; entries: Entry[]
             onChange={(event) => setQuery(event.target.value)}
             placeholder={label}
           />
-          <button
-            type="button"
+          <Button
             aria-label={japanese ? "閉じる" : "Close"}
             onClick={() => dialog.current?.close()}
           >
             Esc
-          </button>
+          </Button>
         </div>
         <div className="search-results">
           {matches.length === 0 && (

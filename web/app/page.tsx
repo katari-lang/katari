@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { chapters } from "./chapters";
+import { ButtonLink, CardLink } from "./controls";
 import { InboxGraph } from "./inbox-graph";
 import { Layers } from "./layers";
 import { Mark } from "./mark";
@@ -32,12 +33,9 @@ export default function Home() {
 
               <div className="actions">
                 <GetStarted />
-                <a className="button" href="/docs">
-                  Documents{" "}
-                  <svg aria-hidden="true">
-                    <use href="#book" />
-                  </svg>
-                </a>
+                <ButtonLink href="/docs" icon="book">
+                  Documents
+                </ButtonLink>
               </div>
             </header>
             <Layers />
@@ -47,13 +45,9 @@ export default function Home() {
           </div>
           <nav className="cards" aria-label="Explore Katari">
             {chapters.map(({ id, title, summary }) => (
-              <a key={id} className="card" href={`#${id}`}>
-                <strong>{title}</strong>
-                <span>{summary}</span>
-                <svg className="down" aria-hidden="true" viewBox="0 0 24 14">
-                  <path d="M2 2l10 10L22 2" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                </svg>
-              </a>
+              <CardLink key={id} href={`#${id}`} title={title}>
+                {summary}
+              </CardLink>
             ))}
           </nav>
         </div>
