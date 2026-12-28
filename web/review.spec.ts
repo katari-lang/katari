@@ -623,6 +623,7 @@ test("returning from Documents keeps the diagram outlines visible on narrow scre
 
 test("the author knots replay on re-entry and respect reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
   const portrait = page.locator(".author-portrait");
   for (let visit = 0; visit < 2; visit++) {
@@ -634,6 +635,17 @@ test("the author knots replay on re-entry and respect reduced motion", async ({ 
     await expect(portrait.locator("svg").first()).toBeVisible();
     await expect(portrait.locator("path").first()).toHaveCSS("animation-name", "tie-knot");
   }
+  await portrait.evaluate(async (element) => {
+    await Promise.all(
+      element.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    );
+  });
+  const solid = await portrait
+    .locator("path")
+    .evaluateAll((paths) =>
+      paths.every((path) => getComputedStyle(path).strokeDasharray === "none"),
+    );
+  expect(solid).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(portrait.locator("path").first()).toHaveCSS("animation-name", "none");
 });
