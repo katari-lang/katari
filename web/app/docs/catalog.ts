@@ -16,7 +16,7 @@ function sectionFor(id: string) {
   if (id.startsWith("packages")) return "packages";
   if (
     id.startsWith("docs/protocol") ||
-    definitions.find((item) => item.id === "docs/reference")?.related.includes(id) ||
+    definitions.find((item) => item.id === "docs/reference")?.cards?.includes(id) ||
     id.startsWith("docs/sdk") ||
     id === "docs/reference"
   )
@@ -42,7 +42,7 @@ function body(id: string, locale: Language) {
       return japanese
         ? `## ページを渡す
 
-「コピー」で対象版、資料の状態、出典、本文、関連リンクを Markdown としてコピーできます。隣のメニューから ChatGPT や Claude を開くと、公開ページの Markdown の URL が渡ります。ローカルではコピーした本文をチャットに貼り付けてください。構成見本の作例には実行可能なコードや確定した API は含まれません。
+「コピー」で対象版、資料の状態、出典、本文、関連リンクを Markdown としてコピーできます。隣のメニューから ChatGPT や Claude を開けます。構成見本の作例には実行可能なコードや確定した API は含まれません。
 
 ## まとめて読む
 
@@ -50,7 +50,7 @@ function body(id: string, locale: Language) {
 
 ## ${mcpHeading.ja}
 
-クライアントの HTTP 接続先に下の URL を指定します。ローカルの URL は、このサーバーに接続できる環境で使えます。
+クライアントの HTTP 接続先に下の URL を指定します。
 
 - **onboarding** で利用方法を取得します。
 - **search_docs** に language を ja、query を「監視対象」として渡します。
@@ -58,7 +58,7 @@ function body(id: string, locale: Language) {
 - **list_packages** は掲載候補を返します。公開済みの一覧ではありません。`
         : `## Share a page
 
-Copy includes the version, status, source, page text and related links in Markdown. The adjacent menu opens ChatGPT or Claude with the public Markdown URL. On localhost, paste the copied text into the new chat. Preview pages do not define working code or package APIs.
+Copy includes the version, status, source, page text and related links in Markdown. The adjacent menu opens ChatGPT or Claude. Preview pages do not define working code or package APIs.
 
 ## Read in bulk
 
@@ -66,7 +66,7 @@ Copy includes the version, status, source, page text and related links in Markdo
 
 ## ${mcpHeading.en}
 
-Use the URL below in a client that supports HTTP. Local URLs require access to this server.
+Use the URL below in a client that supports HTTP.
 
 - **onboarding** returns this guide.
 - **search_docs** accepts a query such as “Watch channels” and an optional language (en or ja).
@@ -76,10 +76,6 @@ Use the URL below in a client that supports HTTP. Local URLs require access to t
     case "docs/project/support":
     case "docs/project/contributing":
       return "## GitHub\n\n[Katari](https://github.com/katari-lang/katari) · [Issues](https://github.com/katari-lang/katari/issues) · [Pull requests](https://github.com/katari-lang/katari/pulls)";
-    case "examples/slack-bot":
-      return japanese
-        ? "## プロジェクトの進め方\n\n最小版から始めるか、完成版を直接開けます。会話版の次は 03A と 03B のどちらにも進めます。"
-        : "## Project stages\n\nStart with the smallest bot or jump to the full project. After step 02, explore 03A and 03B in either order.";
     default:
       return "";
   }
@@ -88,22 +84,22 @@ Use the URL below in a client that supports HTTP. Local URLs require access to t
 function createCatalog(locale: Language) {
   const guide = book(locale);
   const entries = definitions.map((item) => {
-    const { id, related } = item;
-    const [title, description] = item[locale];
+    const { id } = item;
+    const [title, description, paragraph] = item[locale];
     if (!title || !description) throw Error(`Missing translation for ${id}`);
     const path = (language: Language) =>
       `/${language === "ja" ? id.replace(/^[^/]+/, "$&/ja") : id}`;
     const markdown =
       id === "docs"
         ? guide.docs.markdown
-        : [`# ${title}`, description, body(id, locale)].filter(Boolean).join("\n\n");
+        : [`# ${title}`, description, paragraph, body(id, locale)].filter(Boolean).join("\n\n");
     const status = id === "docs" || id === "docs/ai" ? "guide" : "preview";
     return {
       id,
       section: sectionFor(id),
       title,
       description,
-      related,
+      cards: item.cards ?? [],
       href: path(locale),
       path,
       markdown,
@@ -121,7 +117,15 @@ function createCatalog(locale: Language) {
           : "How endpoints request work, update instructions and end a task."
         : (chapter.markdown.split("\n\n")[1]?.replaceAll("**", "").slice(0, 100) ?? ""),
     status: "draft",
-    related: index === 0 ? ["docs/sdk", "docs/reference"] : [],
+    cards: [],
+    markdown:
+      index === 0
+        ? chapter.markdown +
+          "\n\n" +
+          (locale === "ja"
+            ? "実装には [Protocol SDK](/docs/ja/sdk) と[リファレンス](/docs/ja/reference)を参照してください。"
+            : "For implementation details, see the [Protocol SDK](/docs/sdk) and [reference](/docs/reference).")
+        : chapter.markdown,
   }));
   const pages = [...entries, ...protocol];
   function get(id: string) {
@@ -139,17 +143,76 @@ export function catalog(locale: Language) {
 /** A localized, addressable document shared by the site and its machine-readable views. */
 export type Article = ReturnType<typeof catalog>["pages"][number];
 
-export function relatedPages(page: Article, locale: Language) {
-  return page.related.map(catalog(locale).get);
+function navigationGroups(section: string, locale: Language) {
+  const { pages, protocol, get } = catalog(locale);
+  const japanese = locale === "ja";
+  const items = pages.filter((item) => item.section === section && item.status !== "draft");
+  const group = (label: string, links: Article[], project = false) => ({ label, links, project });
+  if (section === "examples") {
+    const projects = items.filter((item) => item.id.split("/").length === 2);
+    return [
+      group("Examples", [get("examples")]),
+      ...projects.map((project) =>
+        group(
+          project.title,
+          [project, ...items.filter((item) => item.id.startsWith(`${project.id}/`))],
+          true,
+        ),
+      ),
+    ];
+  }
+  if (section === "docs/reference") return [group("Reference", items), group("Protocol", protocol)];
+  if (section === "docs") {
+    const roots = ["docs/concepts", "docs/guides", "docs/deploy"];
+    const help = ["docs/troubleshooting", "docs/migration"];
+    const projectOrHelp = (item: Article) =>
+      item.id.startsWith("docs/project") || help.includes(item.id);
+    const learning = (item: Article) => roots.some((root) => item.id.startsWith(root));
+    return [
+      group(
+        japanese ? "入門" : "Getting started",
+        items.filter((item) => !projectOrHelp(item) && !learning(item)),
+      ),
+      group(japanese ? "学ぶ・運用する" : "Learn and operate", items.filter(learning)),
+      group(japanese ? "プロジェクトとヘルプ" : "Project and help", items.filter(projectOrHelp)),
+    ];
+  }
+  return [group("Packages", items)];
 }
+
+export function navigationFor(page: Article, locale: Language) {
+  const groups = navigationGroups(page.section, locale);
+  const order = groups.flatMap((group) => group.links);
+  const index = order.indexOf(page);
+  if (index < 0) throw Error(`Missing sidebar entry for ${page.id}`);
+  return {
+    groups,
+    cards: page.cards.map(catalog(locale).get),
+    previous: order[index - 1],
+    next: page.id === "packages" ? undefined : order[index + 1],
+  };
+}
+
+export function relatedPages(page: Article, locale: Language) {
+  const { cards, previous, next } = navigationFor(page, locale);
+  const inline = catalog(locale).pages.filter((item) => page.markdown.includes(`](${item.href})`));
+  return [
+    ...new Set([...cards, ...(previous ? [previous] : []), ...(next ? [next] : []), ...inline]),
+  ];
+}
+
 export function withLinks(page: Article, locale: Language) {
-  const links = relatedPages(page, locale);
-  if (!links.length) return page.markdown;
-  return (
-    page.markdown +
-    "\n\n## " +
-    (locale === "ja" ? "関連ページ" : "Related pages") +
-    "\n\n" +
-    links.map((target) => `- [${target.title}](${target.href})`).join("\n")
-  );
+  const { cards, previous, next } = navigationFor(page, locale);
+  const japanese = locale === "ja";
+  const link = (item: Article) => `[${item.title}](${item.href})`;
+  return [
+    page.markdown,
+    cards.length
+      ? `## ${japanese ? "関連ページ" : "Related pages"}\n\n${cards.map((target) => `- ${link(target)}`).join("\n")}`
+      : "",
+    previous ? `${japanese ? "前へ" : "Previous"} · ${link(previous)}` : "",
+    next ? `${japanese ? "次へ" : "Next"} · ${link(next)}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }

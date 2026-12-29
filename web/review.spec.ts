@@ -1074,14 +1074,20 @@ test("project cards, AI context and package APIs share a localized path", async 
   await openCard("/examples/ja");
   await openCard("/examples/ja/slack-bot");
   await openCard("/examples/ja/slack-bot/chat");
-  await openCard("/examples/ja/slack-bot/watch");
+  await expect(page.locator(".doc-card")).toHaveCount(0);
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL("/examples/ja/slack-bot/agents");
+  await page.locator('.pagination a[href="/examples/ja/slack-bot/watch"]').click();
+  await expect(page).toHaveURL("/examples/ja/slack-bot/watch");
   await page.getByRole("button", { name: "ページをMarkdownでコピー" }).click();
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain(page.url());
   expect(text).toContain("構成見本");
   expect(text).toContain("/markdown/v0.2/packages/ja/slack.md");
-  await openCard("/packages/ja/slack");
-  await openCard("/packages/ja/slack/api");
+  await page.locator('article a[href="/packages/ja/slack"]').click();
+  await expect(page).toHaveURL("/packages/ja/slack");
+  await page.locator('a[rel="next"]').click();
+  await expect(page).toHaveURL("/packages/ja/slack/api");
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/packages/slack/api");
 });
@@ -1222,4 +1228,65 @@ test("copy options share Markdown locally and link to MCP setup", async ({ page,
   await toggle.click();
   await page.getByRole("link", { name: "MCP の接続方法" }).click();
   await expect(page.locator("h2[id='mcp-で調べる']")).toBeInViewport();
+});
+
+test("example steps have one reading order and supporting links in the text", async ({ page }) => {
+  await page.goto("/examples/slack-bot/hello");
+  const main = page.getByRole("main");
+  await expect(main.locator(".doc-card, .guide-sources")).toHaveCount(0);
+  await expect(main.locator("article p a")).toHaveText(["installation guide", "Slack package"]);
+  const previous = main.locator('a[rel="prev"]');
+  const next = main.locator('a[rel="next"]');
+  await expect(previous).toHaveAttribute("href", "/examples/slack-bot");
+  await expect(next).toHaveAttribute("href", "/examples/slack-bot/chat");
+  await main.locator(".copy-toggle").click();
+  await expect(main.locator(".copy-options p")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const [step, number] of [
+    ["chat", "02"],
+    ["agents", "03"],
+    ["watch", "04"],
+    ["standup", "05"],
+  ] as const) {
+    const from = new URL(page.url()).pathname;
+    await expect(next).toContainText(number);
+    await next.getByText("Next →").click();
+    await expect(page).toHaveURL(`/examples/slack-bot/${step}`);
+    await expect(previous).toHaveAttribute("href", from);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await expect(next).toHaveAttribute("href", "/examples/release-watch");
+  await next.click();
+  await expect(page).toHaveURL("/examples/release-watch");
+  await expect(previous).toHaveAttribute("href", "/examples/slack-bot/standup");
+  await previous.click();
+  await expect(page).toHaveURL("/examples/slack-bot/standup");
+});
+
+test("portals and standalone pages follow the sidebar across groups", async ({ page }) => {
+  for (const path of [
+    "/docs",
+    "/docs/reading-katari",
+    "/docs/concepts",
+    "/examples/ja/inbox-butler",
+    "/docs/ja/reference",
+    "/docs/protocol",
+    "/packages/ja/publishing",
+  ]) {
+    await page.goto(path);
+    const paths = await page
+      .locator(".desktop-index .chapter-list a")
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    const index = paths.indexOf(path);
+    expect(index).toBeGreaterThanOrEqual(0);
+    for (const [direction, neighbor] of [
+      ["prev", paths[index - 1]],
+      ["next", paths[index + 1]],
+    ] as const) {
+      const link = page.locator(`.pagination a[rel="${direction}"]`);
+      if (neighbor) await expect(link).toHaveAttribute("href", neighbor);
+      else await expect(link).toHaveCount(0);
+    }
+  }
 });

@@ -210,15 +210,6 @@ export function CopyPage({
               </button>
             ),
           )}
-          <p>
-            {publicUrl
-              ? japanese
-                ? "公開ページの URL を渡します。"
-                : "Shares the public page URL."
-              : japanese
-                ? "開いたチャットに本文を貼り付けてください。"
-                : "Paste the copied page into the new chat."}
-          </p>
         </div>
         <Link href={connection} onClick={close}>
           {japanese ? "MCP の接続方法" : "Connect MCP"}

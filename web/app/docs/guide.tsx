@@ -6,7 +6,7 @@ import { Footer } from "../navigation";
 import { Directory } from "../packages/directory";
 import { ThemeSwitch } from "../theme-switch";
 import { type Language, languages, protocolVersion } from "./book";
-import { type Article, catalog, mcpHeading, relatedPages, sections, source } from "./catalog";
+import { type Article, catalog, mcpHeading, navigationFor, sections, source } from "./catalog";
 import { CodeBlock, Connection, CopyPage } from "./copy";
 import { contextFor, markdownPath } from "./reading";
 import { Search } from "./search";
@@ -50,52 +50,11 @@ function anchor(heading: string) {
   return heading.toLowerCase().replaceAll(" ", "-");
 }
 
-function navigationGroups(section: string, locale: Language) {
-  const { pages, protocol, get } = catalog(locale);
-  const japanese = locale === "ja";
-  const items = pages.filter((item) => item.section === section && item.status !== "draft");
-  const group = (label: string, links: Article[], project = false) => ({ label, links, project });
-  if (section === "examples") {
-    const projects = items.filter((item) => item.id.split("/").length === 2);
-    return [
-      group("Examples", [get("examples")]),
-      ...projects.map((project) =>
-        group(
-          project.title,
-          [project, ...items.filter((item) => item.id.startsWith(`${project.id}/`))],
-          true,
-        ),
-      ),
-    ];
-  }
-  if (section === "docs/reference") return [group("Reference", items), group("Protocol", protocol)];
-  if (section === "docs") {
-    const roots = ["docs/concepts", "docs/guides", "docs/deploy"];
-    const help = ["docs/troubleshooting", "docs/migration"];
-    const projectOrHelp = (item: Article) =>
-      item.id.startsWith("docs/project") || help.includes(item.id);
-    const learning = (item: Article) => roots.some((root) => item.id.startsWith(root));
-    return [
-      group(
-        japanese ? "入門" : "Getting started",
-        items.filter((item) => !projectOrHelp(item) && !learning(item)),
-      ),
-      group(japanese ? "学ぶ・運用する" : "Learn and operate", items.filter(learning)),
-      group(japanese ? "プロジェクトとヘルプ" : "Project and help", items.filter(projectOrHelp)),
-    ];
-  }
-  return [group("Packages", items)];
-}
-
 function Guide({ page, locale }: { page: Article; locale: Language }) {
-  const { get, pages, protocol } = catalog(locale);
+  const { get, pages } = catalog(locale);
   const japanese = locale === "ja";
   const isProtocol = page.status === "draft";
-  const index = protocol.indexOf(page);
-  const previous = protocol[index - 1];
-  const next = isProtocol ? protocol[index + 1] : undefined;
-  const groups = navigationGroups(page.section, locale);
-  const cards = relatedPages(page, locale);
+  const { groups, cards, previous, next } = navigationFor(page, locale);
   const related =
     page.id === "docs"
       ? japanese
@@ -105,10 +64,10 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
         ? japanese
           ? "プロジェクト"
           : "Projects"
-        : page.id === "examples/slack-bot"
+        : page.section === "examples"
           ? japanese
-            ? "各段階と関連資料"
-            : "Stages and resources"
+            ? "作例の手順"
+            : "Project stages"
           : japanese
             ? "関連ページ"
             : "Explore further";
@@ -250,6 +209,12 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
                     url.startsWith("./") ? new URL(url, source).href : defaultUrlTransform(url)
                   }
                   components={{
+                    a: ({ href, children }) =>
+                      href?.startsWith("/") && pages.some((item) => item.href === href) ? (
+                        <Link href={href}>{children}</Link>
+                      ) : (
+                        <a href={href}>{children}</a>
+                      ),
                     h1: ({ children }) => (
                       <div className="page-title">
                         <h1>{children}</h1>
@@ -285,23 +250,16 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
                   </>
                 )}
               </article>
-              <div className="guide-sources">
-                <a href={markdownPath(page)}>Markdown ↗</a>
-                <Link href={get("docs/ai").href}>{japanese ? "AI 向け資料" : "AI resources"}</Link>
-                <Link href={get("docs/project").href}>
-                  {japanese ? "プロジェクト情報" : "Project"}
-                </Link>
-              </div>
               {(previous || next) && (
                 <nav aria-label={japanese ? "前後の章" : "Pagination"} className="pagination">
                   {previous && (
-                    <Link href={previous.href}>
+                    <Link href={previous.href} rel="prev">
                       <span>← {japanese ? "前へ" : "Previous"}</span>
                       {previous.title}
                     </Link>
                   )}
                   {next && (
-                    <Link className="next" href={next.href}>
+                    <Link className="next" href={next.href} rel="next">
                       <span>{japanese ? "次へ" : "Next"} →</span>
                       {next.title}
                     </Link>
@@ -309,14 +267,16 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
                 </nav>
               )}
             </main>
-            <nav className="outline" aria-label={japanese ? "ページ内目次" : "On this page"}>
-              <p className="guide-label">{japanese ? "このページの内容" : "On this page"}</p>
-              {headings.map((heading) => (
-                <a key={heading} href={`#${anchor(heading)}`}>
-                  {heading}
-                </a>
-              ))}
-            </nav>
+            {headings.length > 0 && (
+              <nav className="outline" aria-label={japanese ? "ページ内目次" : "On this page"}>
+                <p className="guide-label">{japanese ? "このページの内容" : "On this page"}</p>
+                {headings.map((heading) => (
+                  <a key={heading} href={`#${anchor(heading)}`}>
+                    {heading}
+                  </a>
+                ))}
+              </nav>
+            )}
           </div>
         )}
       </div>

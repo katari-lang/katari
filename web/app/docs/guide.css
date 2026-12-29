@@ -72,7 +72,7 @@ body:has(> .guide) {
   align-items: start;
   gap: clamp(2rem, 5vw, 6rem);
   padding-top: 2rem;
-  padding-bottom: clamp(2.5rem, 4.6vw, 5rem);
+  padding-bottom: 2.5rem;
 }
 .guide-index,
 .outline {
@@ -350,18 +350,37 @@ body:has(> .guide) {
 .pagination {
   display: flex;
   border-top: 1px solid var(--surface);
-  margin-top: 3rem;
-  padding-top: 1.35rem;
+  margin-top: 2rem;
+  padding-top: 0.875rem;
   gap: 1rem;
   font-size: 0.94rem;
+  justify-content: space-between;
+  align-items: flex-start;
+  line-height: 1.55;
+}
+.pagination a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: block;
+  min-height: 3rem;
+  text-underline-offset: 0.22em;
 }
 .pagination span {
   display: block;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.35rem;
 }
 .pagination .next {
   margin-left: auto;
   text-align: right;
+}
+@media (max-width: 38rem) {
+  .pagination {
+    flex-wrap: wrap;
+    row-gap: 0.75rem;
+  }
+  .pagination span {
+    margin-bottom: 0.25rem;
+  }
 }
 .search-trigger,
 .search-input {
@@ -541,14 +560,11 @@ body:has(> .guide) {
   }
 }
 
-.guide-tools,
-.guide-sources {
+.guide-tools {
   display: flex;
   align-items: center;
   gap: 0.6rem 1rem;
   flex-wrap: wrap;
-}
-.guide-tools {
   justify-content: space-between;
 }
 .guide-copy {
@@ -614,11 +630,6 @@ body:has(> .guide) {
   padding-block: 0.25rem;
   border-block: 1px solid var(--line);
 }
-.copy-options .copy-providers p {
-  font-size: 0.79rem;
-  color: var(--muted);
-  padding: 0.15rem 0.72rem 0.5rem;
-}
 @media (pointer: coarse) {
   .copy-toggle {
     width: 2.6rem;
@@ -628,12 +639,6 @@ body:has(> .guide) {
     min-height: 2.75rem;
   }
 }
-.guide-sources {
-  margin-top: 2rem;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-.guide-sources a:hover,
 .guide-tools a:hover {
   text-decoration: underline;
 }
