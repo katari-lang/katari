@@ -1,0 +1,1004 @@
+[
+  {
+    "id": "docs",
+    "en": [
+      "Start here",
+      "Katari coordinates agents, tasks, services and resources. Choose a first project or explore how the pieces work together."
+    ],
+    "ja": [
+      "はじめに",
+      "Katari はエージェントやタスク、サービス、リソースを連携させる言語とプロトコルです。まずは小さなプロジェクトを動かすか、仕組みから見てみましょう。"
+    ],
+    "related": [
+      "docs/quickstart",
+      "docs/why-katari",
+      "docs/ai",
+      "examples",
+      "docs/concepts",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "docs/quickstart",
+    "en": [
+      "Quickstart",
+      "Try a small release monitor locally, change its input and check what happens."
+    ],
+    "ja": [
+      "クイックスタート",
+      "手元で小さなリリース監視を動かし、入力を変えて結果を確かめます。"
+    ],
+    "related": [
+      "docs/install",
+      "examples/release-watch/local",
+      "docs/ai",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "docs/why-katari",
+    "en": [
+      "What is Katari?",
+      "Decide when Katari fits your project, from a one-off script to work that changes over days."
+    ],
+    "ja": [
+      "Katari とは",
+      "短いスクリプトから何日も続く仕事まで、どんな場合に Katari が役立つかを考えます。"
+    ],
+    "related": [
+      "docs/reading-katari",
+      "docs/concepts",
+      "docs/quickstart",
+      "docs/protocol"
+    ]
+  },
+  {
+    "id": "docs/install",
+    "en": [
+      "Installation",
+      "Prepare a local environment and check which version you are running."
+    ],
+    "ja": [
+      "インストール",
+      "開発環境を準備し、手元のバージョンを確認します。"
+    ],
+    "related": [
+      "docs/quickstart",
+      "docs/cli",
+      "docs/troubleshooting"
+    ]
+  },
+  {
+    "id": "docs/ai",
+    "en": [
+      "Writing with AI",
+      "Give your coding assistant a versioned source, a starting point and a way to check its work."
+    ],
+    "ja": [
+      "AI と書く",
+      "対象の版、出発点、確認方法をコーディング支援ツールに渡します。"
+    ],
+    "related": [
+      "examples/slack-bot",
+      "docs/reference",
+      "docs/protocol",
+      "docs/reading-katari"
+    ]
+  },
+  {
+    "id": "docs/reading-katari",
+    "en": [
+      "Reading Katari",
+      "Trace inputs, dependencies and external actions in a short program."
+    ],
+    "ja": [
+      "コードの読み方",
+      "短いプログラムを読み、入力、依存関係、外部への操作を追います。"
+    ],
+    "related": [
+      "docs/concepts",
+      "docs/language",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "docs/concepts",
+    "en": [
+      "Concepts",
+      "Trace a running job. Which parts can start together, what changes and when does it stop?"
+    ],
+    "ja": [
+      "実行の仕組み",
+      "動作中の処理を追います。どこが並行に動き、何が変化し、いつ止まるのでしょうか。"
+    ],
+    "related": [
+      "docs/concepts/dependencies",
+      "docs/concepts/updates",
+      "docs/concepts/lifetimes",
+      "docs/concepts/permissions"
+    ]
+  },
+  {
+    "id": "docs/concepts/dependencies",
+    "en": [
+      "Dependencies",
+      "Follow two independent requests until their results are combined."
+    ],
+    "ja": [
+      "依存と並行実行",
+      "独立した二つの依頼を並行に進め、結果をまとめるまでを追います。"
+    ],
+    "related": [
+      "examples/release-watch/parallel",
+      "docs/protocol/instances"
+    ]
+  },
+  {
+    "id": "docs/concepts/updates",
+    "en": [
+      "Changing inputs",
+      "See what happens when instructions change while work is in progress."
+    ],
+    "ja": [
+      "入力の更新",
+      "進行中に指示が変わったとき、影響を受ける処理を追います。"
+    ],
+    "related": [
+      "examples/slack-bot/watch",
+      "docs/protocol/revisions"
+    ]
+  },
+  {
+    "id": "docs/concepts/lifetimes",
+    "en": [
+      "Lifetimes",
+      "Find out what stays active while a report waits for approval."
+    ],
+    "ja": [
+      "処理の寿命",
+      "承認待ちの日報を例に、何が動き続け、いつ終わるのかを確認します。"
+    ],
+    "related": [
+      "examples/slack-bot/standup",
+      "docs/protocol/lifetimes"
+    ]
+  },
+  {
+    "id": "docs/concepts/permissions",
+    "en": [
+      "Permissions",
+      "Check what a remote worker is allowed to do and for how long."
+    ],
+    "ja": [
+      "権限と委譲",
+      "別の実行先に何をいつまで任せられるかを確認します。"
+    ],
+    "related": [
+      "examples/preview-environments/remote",
+      "docs/protocol/grants"
+    ]
+  },
+  {
+    "id": "docs/guides",
+    "en": [
+      "Guides",
+      "Add a feature to an existing project, one task at a time."
+    ],
+    "ja": [
+      "目的別ガイド",
+      "手元のプロジェクトに必要な機能を一つずつ追加します。"
+    ],
+    "related": [
+      "docs/guides/watch",
+      "docs/guides/approval",
+      "docs/guides/integrations",
+      "docs/guides/packages"
+    ]
+  },
+  {
+    "id": "docs/guides/watch",
+    "en": [
+      "Watch for changes",
+      "Choose what to monitor and how to handle repeated events."
+    ],
+    "ja": [
+      "変更を監視する",
+      "監視の対象を決め、同じ通知が再び届いた場合を考えます。"
+    ],
+    "related": [
+      "examples/slack-bot/watch",
+      "examples/release-watch/parallel",
+      "docs/concepts/updates"
+    ]
+  },
+  {
+    "id": "docs/guides/approval",
+    "en": [
+      "Ask for approval",
+      "Let a person check a draft before it is sent."
+    ],
+    "ja": [
+      "人に承認を求める",
+      "送信する前に下書きを人が確認できるようにします。"
+    ],
+    "related": [
+      "examples/slack-bot/standup",
+      "examples/inbox-butler",
+      "docs/concepts/lifetimes"
+    ]
+  },
+  {
+    "id": "docs/guides/integrations",
+    "en": [
+      "Connect a service",
+      "Receive events, configure credentials and choose a delivery destination."
+    ],
+    "ja": [
+      "外部サービスとの接続",
+      "イベントの受け取り、認証情報の設定、送信先の選択を扱います。"
+    ],
+    "related": [
+      "packages",
+      "docs/sdk",
+      "docs/concepts/permissions"
+    ]
+  },
+  {
+    "id": "docs/guides/packages",
+    "en": [
+      "Use packages",
+      "Find a compatible package and review its requirements."
+    ],
+    "ja": [
+      "パッケージを使う",
+      "対応するパッケージを探し、必要な権限を確認します。"
+    ],
+    "related": [
+      "packages",
+      "packages/publishing"
+    ]
+  },
+  {
+    "id": "docs/deploy",
+    "en": [
+      "Deploy online",
+      "Move a local project online, check its logs and learn how to stop it."
+    ],
+    "ja": [
+      "オンラインで公開",
+      "手元のプロジェクトを公開し、動作とログを確認してから停止します。"
+    ],
+    "related": [
+      "docs/deploy/first",
+      "docs/deploy/operate",
+      "docs/configuration",
+      "docs/troubleshooting"
+    ]
+  },
+  {
+    "id": "docs/deploy/first",
+    "en": [
+      "First deployment",
+      "Choose a host, storage and credentials. Verify one request before leaving it running."
+    ],
+    "ja": [
+      "初回デプロイ",
+      "実行先、保存先、認証情報を選び、最初のリクエストが届くか確認します。"
+    ],
+    "related": [
+      "docs/deploy/operate",
+      "docs/runtime",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "docs/deploy/operate",
+    "en": [
+      "Operations",
+      "Inspect logs, roll back an update and clean up resources."
+    ],
+    "ja": [
+      "運用と停止",
+      "ログの確認、更新の切り戻し、リソースの片付けを扱います。"
+    ],
+    "related": [
+      "docs/troubleshooting",
+      "docs/configuration",
+      "docs/runtime"
+    ]
+  },
+  {
+    "id": "docs/troubleshooting",
+    "en": [
+      "Troubleshooting",
+      "Start with the first failing step and look up its diagnostic."
+    ],
+    "ja": [
+      "問題の切り分け",
+      "最初に失敗した操作を特定し、原因と確認方法を調べます。"
+    ],
+    "related": [
+      "docs/diagnostics",
+      "docs/cli",
+      "docs/migration"
+    ]
+  },
+  {
+    "id": "docs/migration",
+    "en": [
+      "Moving from v0.1",
+      "Compare versions before changing a running project."
+    ],
+    "ja": [
+      "v0.1 からの移行",
+      "稼働中のプロジェクトを更新する前に、版ごとの差を確認します。"
+    ],
+    "related": [
+      "docs/project",
+      "docs/reference"
+    ]
+  },
+  {
+    "id": "docs/project",
+    "en": [
+      "Project",
+      "Track development, releases and ways to contribute."
+    ],
+    "ja": [
+      "プロジェクト情報",
+      "開発状況、リリース情報、参加方法を案内します。"
+    ],
+    "related": [
+      "docs/project/roadmap",
+      "docs/project/releases",
+      "docs/project/contributing",
+      "docs/project/support"
+    ]
+  },
+  {
+    "id": "docs/project/roadmap",
+    "en": [
+      "Roadmap",
+      "Follow the work on the protocol, SDK, language and runtime."
+    ],
+    "ja": [
+      "ロードマップ",
+      "Protocol、SDK、言語、実行環境の開発状況を追います。"
+    ],
+    "related": [
+      "docs/protocol",
+      "docs/sdk"
+    ]
+  },
+  {
+    "id": "docs/project/releases",
+    "en": [
+      "Changelog",
+      "Review changes and migration notes by release."
+    ],
+    "ja": [
+      "変更履歴",
+      "各リリースの変更点と移行上の注意点を確認します。"
+    ],
+    "related": [
+      "docs/migration",
+      "docs/project"
+    ]
+  },
+  {
+    "id": "docs/project/contributing",
+    "en": [
+      "Contributing",
+      "Report a documentation issue or propose a new example."
+    ],
+    "ja": [
+      "開発に参加する",
+      "ドキュメントの修正や作例の提案から参加できます。"
+    ],
+    "related": [
+      "docs/project/support",
+      "examples"
+    ]
+  },
+  {
+    "id": "docs/project/support",
+    "en": [
+      "Support",
+      "Find help, report an issue or contact the maintainers."
+    ],
+    "ja": [
+      "サポート",
+      "質問先や不具合の報告先を探します。"
+    ],
+    "related": [
+      "docs/troubleshooting",
+      "docs/project"
+    ]
+  },
+  {
+    "id": "docs/reference",
+    "en": [
+      "Reference",
+      "Look up syntax, runtime behavior, commands and protocol operations."
+    ],
+    "ja": [
+      "リファレンス",
+      "言語の記法、実行時の振る舞い、コマンド、通信の仕様を調べます。"
+    ],
+    "related": [
+      "docs/language",
+      "docs/standard-library",
+      "docs/cli",
+      "docs/configuration",
+      "docs/runtime",
+      "docs/diagnostics",
+      "docs/sdk",
+      "docs/protocol",
+      "packages"
+    ]
+  },
+  {
+    "id": "docs/language",
+    "en": [
+      "Language",
+      "Look up the syntax and meaning of a Katari program."
+    ],
+    "ja": [
+      "言語仕様",
+      "Katari の構文とその意味を調べます。"
+    ],
+    "related": [
+      "docs/reading-katari",
+      "docs/concepts",
+      "docs/standard-library",
+      "docs/diagnostics"
+    ]
+  },
+  {
+    "id": "docs/standard-library",
+    "en": [
+      "Standard library",
+      "Browse built-in operations and their types."
+    ],
+    "ja": [
+      "標準ライブラリ",
+      "組み込みの処理と型を一覧します。"
+    ],
+    "related": [
+      "packages",
+      "docs/language"
+    ]
+  },
+  {
+    "id": "docs/cli",
+    "en": [
+      "CLI",
+      "Find commands, arguments and exit codes."
+    ],
+    "ja": [
+      "CLI",
+      "コマンド、引数、終了コードを調べます。"
+    ],
+    "related": [
+      "docs/configuration",
+      "docs/diagnostics"
+    ]
+  },
+  {
+    "id": "docs/configuration",
+    "en": [
+      "Configuration",
+      "Check project settings, environment variables and precedence."
+    ],
+    "ja": [
+      "設定",
+      "プロジェクト設定、環境変数、優先順位を確認します。"
+    ],
+    "related": [
+      "docs/deploy",
+      "docs/cli"
+    ]
+  },
+  {
+    "id": "docs/runtime",
+    "en": [
+      "Runtime",
+      "Check how work starts, persists and stops."
+    ],
+    "ja": [
+      "実行環境",
+      "起動、状態の保存、停止の振る舞いを調べます。"
+    ],
+    "related": [
+      "docs/concepts/lifetimes",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "docs/diagnostics",
+    "en": [
+      "Diagnostics",
+      "Find the cause of an error and how to verify a fix."
+    ],
+    "ja": [
+      "診断コード",
+      "エラーの原因と修正後の確認方法を調べます。"
+    ],
+    "related": [
+      "docs/troubleshooting",
+      "docs/cli"
+    ]
+  },
+  {
+    "id": "docs/sdk",
+    "en": [
+      "Protocol SDK",
+      "Connect an existing application to a Katari endpoint."
+    ],
+    "ja": [
+      "Protocol SDK",
+      "既存のアプリから Katari のエンドポイントと連携します。"
+    ],
+    "related": [
+      "docs/sdk/typescript",
+      "docs/protocol",
+      "docs/guides/integrations"
+    ]
+  },
+  {
+    "id": "docs/sdk/typescript",
+    "en": [
+      "TypeScript SDK",
+      "Explore the client and provider sides of a request."
+    ],
+    "ja": [
+      "TypeScript SDK",
+      "依頼を送る側と受け取る側の処理を調べます。"
+    ],
+    "related": [
+      "docs/protocol/instances",
+      "docs/protocol/events",
+      "docs/sdk"
+    ]
+  },
+  {
+    "id": "examples",
+    "en": [
+      "Examples",
+      "Pick a project. Start small, jump to a particular change or inspect the finished design."
+    ],
+    "ja": [
+      "作例一覧",
+      "小さく始める、途中の機能から試す、完成版を読む。目的に合ったプロジェクトを選びます。"
+    ],
+    "related": [
+      "examples/slack-bot",
+      "examples/release-watch",
+      "examples/inbox-butler",
+      "examples/discord-concierge",
+      "examples/preview-environments",
+      "examples/documents"
+    ]
+  },
+  {
+    "id": "examples/slack-bot",
+    "en": [
+      "Slack Bot",
+      "Build a bot that collects updates, drafts a daily report and asks before posting."
+    ],
+    "ja": [
+      "Slack Bot",
+      "チャンネルから近況を集め、日報を下書きし、確認を待って投稿する Bot を作ります。"
+    ],
+    "related": [
+      "examples/slack-bot/hello",
+      "examples/slack-bot/standup",
+      "examples/slack-bot/chat",
+      "examples/slack-bot/agents",
+      "examples/slack-bot/watch",
+      "docs/deploy",
+      "packages/slack",
+      "docs/ai"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/hello",
+    "en": [
+      "01 · Reply to a mention",
+      "Start with a fixed response in a test channel. No model is needed."
+    ],
+    "ja": [
+      "01 · メンションに返信",
+      "テスト用のチャンネルでメンションに決まった文を返します。モデルは使いません。"
+    ],
+    "related": [
+      "examples/slack-bot/chat",
+      "packages/slack",
+      "docs/install"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/chat",
+    "en": [
+      "02 · Follow a thread",
+      "Give each thread its own conversation. Choose either extension below."
+    ],
+    "ja": [
+      "02 · 会話を続ける",
+      "スレッドごとに会話を分けます。次は複数担当と監視のどちらからでも進めます。"
+    ],
+    "related": [
+      "examples/slack-bot/agents",
+      "examples/slack-bot/watch",
+      "packages/ai",
+      "examples/slack-bot/hello"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/agents",
+    "en": [
+      "03A · Split the work",
+      "Separate the agent collecting updates from the one writing the report."
+    ],
+    "ja": [
+      "03A · 担当を分ける",
+      "情報を集める担当と、日報を書く担当を分けます。"
+    ],
+    "related": [
+      "examples/slack-bot/standup",
+      "examples/slack-bot/watch",
+      "docs/concepts/dependencies",
+      "packages/ai"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/watch",
+    "en": [
+      "03B · Watch channels",
+      "Add a channel while the bot is running. Check that other conversations keep going."
+    ],
+    "ja": [
+      "03B · 監視対象を変える",
+      "稼働中に監視先を追加し、ほかの会話が続くことを確認します。"
+    ],
+    "related": [
+      "examples/slack-bot/standup",
+      "examples/slack-bot/agents",
+      "packages/slack",
+      "docs/concepts/updates"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/standup",
+    "en": [
+      "04 · Full standup bot",
+      "Combine both extensions. Draft on schedule and publish only after a person approves."
+    ],
+    "ja": [
+      "04 · 日報 Bot 完成版",
+      "監視と分担を組み合わせます。定刻に下書きを作り、人が承認してから投稿します。"
+    ],
+    "related": [
+      "docs/deploy",
+      "docs/guides/approval",
+      "packages/slack",
+      "examples/slack-bot"
+    ]
+  },
+  {
+    "id": "examples/release-watch",
+    "en": [
+      "Release Watch",
+      "Turn a local comparison into a monitor for multiple repositories. AI is optional."
+    ],
+    "ja": [
+      "リリース監視",
+      "手元のデータの差分検出から、複数のリポジトリの監視へ進みます。AI は任意です。"
+    ],
+    "related": [
+      "examples/release-watch/local",
+      "examples/release-watch/parallel",
+      "examples/release-watch/notify",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "examples/release-watch/local",
+    "en": [
+      "01 · Detect a release",
+      "Compare two local snapshots and display only new releases."
+    ],
+    "ja": [
+      "01 · 更新を見つける",
+      "手元の二つの記録を比較して、新しいリリースだけを表示します。"
+    ],
+    "related": [
+      "examples/release-watch/parallel",
+      "docs/quickstart"
+    ]
+  },
+  {
+    "id": "examples/release-watch/parallel",
+    "en": [
+      "02 · Monitor in parallel",
+      "Poll multiple repositories without making one wait for another."
+    ],
+    "ja": [
+      "02 · 並行に監視する",
+      "複数のリポジトリを互いの応答待ちにせず監視します。"
+    ],
+    "related": [
+      "examples/release-watch/notify",
+      "docs/concepts/dependencies"
+    ]
+  },
+  {
+    "id": "examples/release-watch/notify",
+    "en": [
+      "03 · Send notifications",
+      "Deliver a digest and check what happens if a notification is retried."
+    ],
+    "ja": [
+      "03 · 更新を通知する",
+      "更新をまとめて通知し、再送時の振る舞いを確認します。"
+    ],
+    "related": [
+      "packages/discord",
+      "docs/deploy",
+      "docs/guides/watch"
+    ]
+  },
+  {
+    "id": "examples/preview-environments",
+    "en": [
+      "Preview environments",
+      "Create an environment for each pull request and remove it when the request closes."
+    ],
+    "ja": [
+      "検証環境の管理",
+      "プルリクエストごとに検証環境を作り、閉じたら片付けます。"
+    ],
+    "related": [
+      "examples/preview-environments/local",
+      "examples/preview-environments/remote",
+      "docs/concepts/lifetimes"
+    ]
+  },
+  {
+    "id": "examples/preview-environments/local",
+    "en": [
+      "01 · Simulate changes",
+      "Replay pull request events locally before provisioning anything."
+    ],
+    "ja": [
+      "01 · 変更を再現する",
+      "実際の環境を作る前に、手元でプルリクエストの変更を再現します。"
+    ],
+    "related": [
+      "examples/preview-environments/remote",
+      "docs/guides/watch"
+    ]
+  },
+  {
+    "id": "examples/preview-environments/remote",
+    "en": [
+      "02 · Delegate a build",
+      "Delegate a build to a remote worker and check cleanup on failure."
+    ],
+    "ja": [
+      "02 · ビルドを任せる",
+      "別のマシンにビルドを任せ、失敗時の後片付けを確かめます。"
+    ],
+    "related": [
+      "docs/concepts/permissions",
+      "docs/sdk",
+      "docs/deploy/operate"
+    ]
+  },
+  {
+    "id": "examples/inbox-butler",
+    "en": [
+      "Inbox Butler",
+      "Triage incoming mail, draft replies and propose calendar events for review."
+    ],
+    "ja": [
+      "メール整理",
+      "メールを分類し、返信案と予定の候補を人に確認します。"
+    ],
+    "related": [
+      "packages/gmail",
+      "docs/protocol",
+      "docs/guides/approval"
+    ]
+  },
+  {
+    "id": "examples/discord-concierge",
+    "en": [
+      "Discord Concierge",
+      "Route questions to a specialist and escalate to a moderator when needed."
+    ],
+    "ja": [
+      "Discord 案内役",
+      "質問を担当者に振り分け、必要なときは管理者に引き継ぎます。"
+    ],
+    "related": [
+      "packages/discord",
+      "examples/slack-bot/agents",
+      "docs/concepts/permissions"
+    ]
+  },
+  {
+    "id": "examples/documents",
+    "en": [
+      "Document pipeline",
+      "Convert files in parallel and rerun just the failed steps."
+    ],
+    "ja": [
+      "資料処理",
+      "複数のファイルを並行して変換し、失敗した部分だけやり直します。"
+    ],
+    "related": [
+      "docs/concepts/dependencies",
+      "docs/troubleshooting"
+    ]
+  },
+  {
+    "id": "packages",
+    "en": [
+      "Packages",
+      "Find a component for your project and see where it is used."
+    ],
+    "ja": [
+      "パッケージ一覧",
+      "プロジェクトに必要な部品を探し、どの作例で使われているかを確認します。"
+    ],
+    "related": [
+      "packages/slack",
+      "packages/ai",
+      "packages/discord",
+      "packages/gmail",
+      "docs/guides/packages",
+      "packages/publishing"
+    ]
+  },
+  {
+    "id": "packages/slack",
+    "en": [
+      "Slack",
+      "Receive mentions, follow threads and send messages to a channel."
+    ],
+    "ja": [
+      "Slack",
+      "メンションを受け取り、スレッドを追い、チャンネルへ投稿します。"
+    ],
+    "related": [
+      "packages/slack/api",
+      "examples/slack-bot/watch",
+      "examples/slack-bot/hello",
+      "docs/guides/integrations"
+    ]
+  },
+  {
+    "id": "packages/slack/api",
+    "en": [
+      "Slack API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet."
+    ],
+    "ja": [
+      "Slack API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。"
+    ],
+    "related": [
+      "packages/slack",
+      "examples/slack-bot/watch"
+    ]
+  },
+  {
+    "id": "packages/ai",
+    "en": [
+      "AI",
+      "Connect a model to a conversation and coordinate several roles."
+    ],
+    "ja": [
+      "AI",
+      "モデルを会話につなぎ、複数の役割を連携させます。"
+    ],
+    "related": [
+      "packages/ai/api",
+      "examples/slack-bot/agents",
+      "examples/discord-concierge"
+    ]
+  },
+  {
+    "id": "packages/ai/api",
+    "en": [
+      "AI API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet."
+    ],
+    "ja": [
+      "AI API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。"
+    ],
+    "related": [
+      "packages/ai",
+      "examples/slack-bot/agents"
+    ]
+  },
+  {
+    "id": "packages/discord",
+    "en": [
+      "Discord",
+      "Receive community questions and send updates."
+    ],
+    "ja": [
+      "Discord",
+      "コミュニティの質問を受け取り、更新を通知します。"
+    ],
+    "related": [
+      "packages/discord/api",
+      "examples/discord-concierge",
+      "examples/release-watch/notify"
+    ]
+  },
+  {
+    "id": "packages/discord/api",
+    "en": [
+      "Discord API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet."
+    ],
+    "ja": [
+      "Discord API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。"
+    ],
+    "related": [
+      "packages/discord",
+      "examples/discord-concierge"
+    ]
+  },
+  {
+    "id": "packages/gmail",
+    "en": [
+      "Gmail",
+      "Organize incoming messages and prepare replies."
+    ],
+    "ja": [
+      "Gmail",
+      "受信したメールを整理し、返信案を用意します。"
+    ],
+    "related": [
+      "packages/gmail/api",
+      "examples/inbox-butler",
+      "docs/guides/approval"
+    ]
+  },
+  {
+    "id": "packages/gmail/api",
+    "en": [
+      "Gmail API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet."
+    ],
+    "ja": [
+      "Gmail API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。"
+    ],
+    "related": [
+      "packages/gmail",
+      "examples/inbox-butler"
+    ]
+  },
+  {
+    "id": "packages/publishing",
+    "en": [
+      "Publish a package",
+      "Plan a release, document permissions and explain compatibility."
+    ],
+    "ja": [
+      "パッケージを公開する",
+      "公開に必要な資料と権限、互換性の説明を準備します。"
+    ],
+    "related": [
+      "docs/guides/packages",
+      "docs/project/contributing"
+    ]
+  }
+]

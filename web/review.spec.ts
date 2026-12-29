@@ -892,16 +892,17 @@ test("Documents navigation, localized search and theme", async ({ page }) => {
   await expect(footer).toBeVisible();
   await expect(page.getByRole("combobox")).toHaveCount(0);
   const header = page.getByRole("banner");
-  await expect(header.getByRole("link", { name: "Packages" })).toHaveAttribute(
-    "href",
-    "https://katari-lang.dev/packages",
-  );
+  await expect(header.getByRole("link", { name: "Packages" })).toHaveAttribute("href", "/packages");
   const trigger = header.getByRole("button", { name: "Search docs" });
   await trigger.click();
   await expect(page.getByRole("searchbox", { name: "Search docs" })).toBeFocused();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(trigger).toBeFocused();
-  await header.getByRole("link", { name: "Protocol" }).click();
+  await header.getByRole("link", { name: "Reference" }).click();
+  await page
+    .locator("article")
+    .getByRole("link", { name: /Katari Protocol/ })
+    .click();
   await expect(page).toHaveURL("/docs/protocol");
   await expect(page.locator("h1")).toHaveText("Katari Protocol");
   await page.getByRole("navigation", { name: "Chapters" }).getByText("Revisions").click();
@@ -922,7 +923,11 @@ test("Documents navigation, localized search and theme", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/docs/protocol/ja/grants");
   await expect(page.getByRole("dialog")).toBeHidden();
-  await header.getByRole("link", { name: "Protocol" }).click();
+  await header.getByRole("link", { name: "Reference" }).click();
+  await page
+    .locator("article")
+    .getByRole("link", { name: /Katari Protocol/ })
+    .click();
   await expect(page).toHaveURL("/docs/protocol/ja");
   await page.setViewportSize({ width: 320, height: 640 });
   const logo = await header.locator(".mark").boundingBox();
@@ -943,7 +948,7 @@ test("Documents navigation, localized search and theme", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.getByText("目次", { exact: true }).click();
   const chapters = page.getByRole("navigation", { name: "章一覧" });
-  await expect(chapters.getByRole("link")).toHaveCount(6);
+  await expect(chapters.locator('a[href^="/docs/protocol/"]')).toHaveCount(6);
   await page.screenshot({ path: "review/phone-chapters-ja.png" });
   await chapters.getByText("Sink とイベント").click();
   await expect(page).toHaveURL("/docs/protocol/ja/events");
@@ -985,13 +990,19 @@ test("copy the Markdown page or just the code", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-write", "clipboard-read"]);
   await page.goto("/docs/protocol/revisions");
   const header = page.getByRole("banner");
-  await expect(header.locator("nav a")).toHaveText(["Documents", "Protocol", "Packages"]);
+  await expect(header.locator("nav a")).toHaveText(["Docs", "Examples", "Reference", "Packages"]);
   await expect(header.locator("kbd")).toHaveText(/^(Ctrl \+ K|⌘ K)$/);
   const copyPage = page.getByRole("button", { name: "Copy page as Markdown" });
   await copyPage.click();
   await expect(copyPage.getByRole("status")).toHaveText("Copied");
   const markdown = await readFile("../spec/protocol-revisions.md", "utf8");
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(markdown);
+  const article = await page.evaluate(() => navigator.clipboard.readText());
+  expect(article).toContain("Katari v0.2");
+  expect(article).toContain(page.url());
+  expect(article).toContain(markdown.split("\n")[0]);
+  expect(article).toBe(
+    await (await page.request.get("/markdown/v0.2/docs/protocol/revisions.md")).text(),
+  );
   const block = page.locator(".code-block");
   const copyCode = block.getByRole("button", { name: "Copy code" });
   await expect(copyCode).toHaveCSS("opacity", "0");
@@ -1048,4 +1059,167 @@ test("short documents keep the footer at the bottom and the heading near the hea
   expect(main.y - header.height).toBeLessThanOrEqual(32);
   await page.setViewportSize({ width: 280, height: 720 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(280);
+});
+
+test("project cards, AI context and package APIs share a localized path", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/docs/ja");
+  async function openCard(href: string) {
+    await page.locator(`.doc-card[href="${href}"]`).click();
+    await expect(page).toHaveURL(href);
+  }
+  await openCard("/examples/ja");
+  await openCard("/examples/ja/slack-bot");
+  await openCard("/examples/ja/slack-bot/chat");
+  await openCard("/examples/ja/slack-bot/watch");
+  await page.getByRole("button", { name: "ページをMarkdownでコピー" }).click();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain(page.url());
+  expect(text).toContain("構成見本");
+  expect(text).toContain("/markdown/v0.2/packages/ja/slack.md");
+  await openCard("/packages/ja/slack");
+  await openCard("/packages/ja/slack/api");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/packages/slack/api");
+});
+
+test("AI readers use the same versioned pages and distinguish previews from drafts", async ({
+  request,
+}) => {
+  const index = await (await request.get("/llms.txt?lang=ja")).text();
+  expect(index).toContain("/markdown/v0.2/docs/protocol/ja/events.md");
+  const path = "/examples/ja/slack-bot/watch";
+  const article = await (await request.get(`/markdown/v0.2${path}.md`)).text();
+  expect(article).toContain("構成見本");
+  expect(await (await request.get("/llms-full.txt?lang=ja")).text()).toContain(article);
+  expect((await request.get("/markdown/v0.2/nonexistent.md")).status()).toBe(404);
+  const call = async (method: string, params: object = {}) => {
+    const response = await request.post("/mcp", {
+      data: { jsonrpc: "2.0", id: 1, method, params },
+    });
+    expect(response.ok()).toBe(true);
+    return response.json();
+  };
+  expect((await call("initialize", { protocolVersion: "2025-06-18" })).result.protocolVersion).toBe(
+    "2025-06-18",
+  );
+  expect((await call("tools/list")).result.tools).toHaveLength(4);
+  const search = await call("tools/call", {
+    name: "search_docs",
+    arguments: { language: "ja", query: "監視対象" },
+  });
+  expect(search.result.content[0].text).toContain(path);
+  const read = await call("tools/call", { name: "read_page", arguments: { path } });
+  expect(read.result.content[0].text).toBe(article);
+  const invalid = await call("tools/call", {
+    name: "read_page",
+    arguments: { path: "https://example.com" },
+  });
+  expect(invalid.error.code).toBe(-32602);
+  expect(
+    (await request.post("/mcp", { headers: { origin: "https://example.com" }, data: {} })).status(),
+  ).toBe(403);
+});
+test("a section keeps its chapters when following a deep link", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 740 });
+  for (const [start, destination] of [
+    ["/docs/ja", "/docs/ja/project/support"],
+    ["/examples", "/examples/slack-bot/watch"],
+    ["/docs/ja/reference", "/docs/protocol/ja/events"],
+  ] as const) {
+    await page.goto(start);
+    const links = page.locator(".desktop-index .chapter-list a");
+    const paths = () =>
+      links.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+    const before = await paths();
+    const target = page.locator(`.desktop-index a[href="${destination}"]`);
+    await page.evaluate(() => document.fonts.ready);
+    await target.scrollIntoViewIfNeeded();
+    const beforeClick = await target.boundingBox();
+    await target.click();
+    await expect(page).toHaveURL(destination);
+    await expect(target).toHaveAttribute("aria-current", "page");
+    await expect(target).toBeInViewport();
+    expect(await paths()).toEqual(before);
+    expect(await target.boundingBox()).toEqual(beforeClick);
+  }
+});
+
+test("registry separates publishers, searches and survives failed updates", async ({ page }) => {
+  await page.route("**/api/registry", (route) =>
+    route.fulfill({
+      json: {
+        compiler: "0.1.7",
+        name: "snapshot-2026-12-28-a8278014",
+        entries: [
+          { id: "slack", version: "1.0.0", repository: "https://github.com/katari-lang/slack" },
+          {
+            id: "report",
+            version: "1.2.0",
+            repository: "https://github.com/katari-lang-tools/report",
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/packages/ja");
+  await expect(page.locator(".guide-index, .outline")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "公式" }).getByRole("link")).toHaveCount(1);
+  await expect(page.getByRole("region", { name: "公式" }).getByRole("link")).toContainText("slack");
+  await expect(page.getByRole("region", { name: "コミュニティ" }).getByRole("link")).toContainText(
+    "report",
+  );
+  await page.getByRole("searchbox").fill("REPORT");
+  await expect(page.locator(".package-entry")).toHaveCount(1);
+  await expect(page.locator(".package-entry")).toContainText("report");
+  await page.route("**/api/registry", (route) => route.fulfill({ status: 503 }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/packages");
+  await expect(page.locator(".directory-source")).toContainText("Showing saved snapshot");
+  await expect(page.locator(".package-entry").first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Community" })).toContainText("No packages");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({ path: "review/phone-packages.png" });
+  await page.locator('.directory-preview a[href="/packages/slack"]').click();
+  await expect(page).toHaveURL("/packages/slack");
+});
+
+test("copy options share Markdown locally and link to MCP setup", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.goto("/docs/ja/install");
+  const toggle = page.getByRole("button", { name: "コピーと共有のオプション" });
+  await toggle.click();
+  await expect(page.getByRole("link", { name: "Markdown を表示" })).toHaveAttribute(
+    "href",
+    "/markdown/v0.2/docs/ja/install.md",
+  );
+  await page.keyboard.press("Escape");
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await page.evaluate(() => {
+    Object.defineProperty(window, "open", {
+      value: () => ({
+        location: {
+          replace: (address: string) => {
+            document.body.dataset.destination = address;
+          },
+        },
+      }),
+    });
+  });
+  for (const [provider, address] of [
+    ["ChatGPT", "https://chatgpt.com/"],
+    ["Claude", "https://claude.ai/new"],
+  ] as const) {
+    await toggle.click();
+    await page.getByRole("button", { name: `コピーして ${provider} を開く` }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-destination", address);
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(page.url());
+  }
+  await toggle.click();
+  await page.getByRole("link", { name: "MCP の接続方法" }).click();
+  await expect(page.locator("h2[id='mcp-で調べる']")).toBeInViewport();
 });

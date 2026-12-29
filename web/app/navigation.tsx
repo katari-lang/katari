@@ -8,7 +8,7 @@ const repository = "https://github.com/katari-lang/katari";
 
 export function GetStarted() {
   return (
-    <ButtonLink primary href={`${gettingStarted}/quickstart`} icon="arrow">
+    <ButtonLink primary href="/docs/quickstart" icon="arrow">
       Get Started
     </ButtonLink>
   );
