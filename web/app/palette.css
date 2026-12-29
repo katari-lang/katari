@@ -12,10 +12,11 @@
   --dark-surface: #37373b;
   --surface: light-dark(var(--light-surface), var(--dark-surface));
   --line: light-dark(#bcb5b3, #48484d);
-  --light-control-border: #8e8582;
-  --dark-control-border: #76767d;
-  --control-border: light-dark(var(--light-control-border), var(--dark-control-border));
-  --rule: light-dark(#9e9490, #707077);
+  --field-border: light-dark(#8e8582, #76767d);
+  --light-rule: #9e9490;
+  --dark-rule: #707077;
+  --rule: light-dark(var(--light-rule), var(--dark-rule));
+  --control-border: var(--rule);
   --ink: light-dark(#212125, #f3efef);
   --text: light-dark(#37373b, #dad5d4);
   --muted: light-dark(#4d4d52, #c3bdbb);
@@ -47,6 +48,6 @@
 }
 
 footer .theme-switch {
-  --control-border: light-dark(var(--dark-control-border), var(--light-control-border));
+  --control-border: light-dark(var(--dark-rule), var(--light-rule));
   --hover-fill: light-dark(var(--dark-wash), var(--light-wash));
 }

@@ -7,6 +7,34 @@ const outlines = {
   diamond: "M0 -33L33 0L0 33L-33 0Z",
 };
 
+const hatchAngle = 35;
+const hatchSpacing = 7;
+const waiting = { x: 208, y: 212, width: 272, height: 24 };
+
+function WaitingStrokes() {
+  const radians = (hatchAngle * Math.PI) / 180;
+  const step = hatchSpacing / Math.cos(radians);
+  const run = waiting.height * Math.tan(radians);
+  // Keep the same pattern origin as the graph's other strokes.
+  const first = (1 - waiting.y * Math.sin(radians)) / Math.cos(radians);
+  const start = first + Math.ceil((waiting.x - first) / step) * step;
+  const count = Math.ceil((waiting.x + waiting.width + run - start) / step);
+  return (
+    <g className="waiting" clipPath="url(#waiting)" stroke="currentColor" strokeWidth="2">
+      {Array.from({ length: count }, (_, index) => start + index * step).map((position) => (
+        <line
+          key={position}
+          x1={position}
+          y1={waiting.y}
+          x2={position - run}
+          y2={waiting.y + waiting.height}
+          pathLength="1"
+        />
+      ))}
+    </g>
+  );
+}
+
 function SymbolDrawing({ shape }: { shape: keyof typeof outlines }) {
   const outline = outlines[shape];
   return (
@@ -14,10 +42,12 @@ function SymbolDrawing({ shape }: { shape: keyof typeof outlines }) {
       <path pathLength="1" className="guides" d="M-52 0H52M0 -52V52" />
       <path pathLength="1" className="symbol-outline" d={outline} />
       <g clipPath={`url(#hatch-${shape})`}>
-        <g transform="rotate(35)" stroke="currentColor" strokeWidth="2">
-          {Array.from({ length: 9 }, (_, index) => (index - 4) * 7 + 1).map((position) => (
-            <path key={position} d={`M${position} -36v72`} pathLength="1" />
-          ))}
+        <g transform={`rotate(${hatchAngle})`} stroke="currentColor" strokeWidth="2">
+          {Array.from({ length: 9 }, (_, index) => (index - 4) * hatchSpacing + 1).map(
+            (position) => (
+              <path key={position} d={`M${position} -36v72`} pathLength="1" />
+            ),
+          )}
         </g>
       </g>
       <circle className="pen" r="2.5" style={{ offsetPath: `path('${outline}')` }} />
@@ -47,15 +77,9 @@ export function InboxGraph() {
     <div className="stage">
       <svg aria-hidden="true" className="graph" viewBox="0 0 560 400">
         <defs>
-          <pattern
-            id="waiting"
-            width="7"
-            height="7"
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(35)"
-          >
-            <rect width="2" height="7" />
-          </pattern>
+          <clipPath id="waiting">
+            <rect {...waiting} />
+          </clipPath>
           {Object.entries(outlines).map(([shape, outline]) => (
             <clipPath id={`hatch-${shape}`} key={shape}>
               <path d={outline} />
@@ -83,8 +107,8 @@ export function InboxGraph() {
             <path pathLength="1" className="lines" d="M40 58H537m-10 -9 10 9-10 9" />
             <rect x="160" y="108" width="26" height="24" />
             <rect x="160" y="212" width="48" height="24" />
-            <rect x="208" y="212" width="272" height="24" fill="url(#waiting)" />
-            <rect x="480" y="212" width="42" height="24" />
+            <WaitingStrokes />
+            <rect x={waiting.x + waiting.width} y={waiting.y} width="42" height={waiting.height} />
             <rect x="160" y="316" width="147" height="24" />
           </g>
         </g>

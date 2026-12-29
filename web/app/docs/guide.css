@@ -91,7 +91,7 @@ body:has(> .guide) {
   height: 2.375rem;
   margin-bottom: 0.65rem;
   padding-inline: 0.875rem;
-  border: 1px solid var(--control-border);
+  border: 1px solid var(--field-border);
   border-radius: 0;
   color: var(--ink);
   font: inherit;
@@ -128,7 +128,7 @@ body:has(> .guide) {
     width: anchor-size(width);
     margin-block: 0.25rem;
     padding: 0;
-    border: 1px solid var(--control-border);
+    border: 1px solid var(--field-border);
     border-radius: 0;
     background: var(--paper);
     color: var(--ink);

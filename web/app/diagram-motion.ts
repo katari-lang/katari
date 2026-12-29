@@ -13,6 +13,14 @@ function stroke(line: Element, delay: number, duration: number, erase = false) {
   );
 }
 
+function drawHatching(lines: NodeListOf<Element>, start: number, interval: number) {
+  const duration = 115;
+  lines.forEach((line, index) => {
+    stroke(line, start + interval * index, duration);
+  });
+  return start + interval * (lines.length - 1) + duration;
+}
+
 function drawSymbol(symbol: Element, start: number) {
   const outline = symbol.querySelector(".symbol-outline");
   const guides = symbol.querySelector(".guides");
@@ -27,9 +35,7 @@ function drawSymbol(symbol: Element, start: number) {
       { offsetDistance: ["0%", "100%"], opacity: [0, 1, 1, 0] },
       { delay, duration: 320, easing: penSpeed },
     );
-  symbol.querySelectorAll(":scope > g path").forEach((line, index) => {
-    stroke(line, delay + 235 + 38 * index, 115);
-  });
+  drawHatching(symbol.querySelectorAll(":scope > g path"), delay + 235, 38);
 }
 
 function lines(scene: string | undefined) {
@@ -97,11 +103,16 @@ export function drawChapter(
       ?.animate({ opacity: [0, 1] }, { duration: 720, delay: 600, fill: "backwards" });
   }
   if (scene === "persistent") {
+    const start = 360;
+    const waiting = graph.querySelector(".durations .waiting");
+    if (!waiting) return;
+    const end = drawHatching(waiting.querySelectorAll("line"), start + 140, 26);
     for (const bar of graph.querySelectorAll<SVGRectElement>(".durations rect")) {
-      const delay = 360 + (bar.x.baseVal.value - 160) * 2;
+      const delay = bar.previousElementSibling === waiting ? end : start;
+      const width = bar.width.baseVal.value;
       bar.animate(
-        { transform: ["scaleX(0)", "scaleX(1)"] },
-        { delay, duration: Math.max(140, bar.width.baseVal.value * 2), fill: "backwards" },
+        { width: ["0px", `${width}px`] },
+        { delay, duration: Math.max(140, width * 2), fill: "backwards" },
       );
     }
   }
