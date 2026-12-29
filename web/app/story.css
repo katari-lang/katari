@@ -185,6 +185,10 @@
   place-items: center;
   z-index: 1;
 }
+/* The desktop diagram sits beside the chapters, so the page paper can show through. */
+.stage::before {
+  display: none;
+}
 .graph {
   width: 93%;
   height: 93%;
@@ -204,6 +208,11 @@
   }
   .stage {
     padding: 1rem var(--edge);
+    background-color: var(--paper);
+  }
+  .stage::before {
+    display: block;
+    background-position-y: var(--paper-offset, 0px);
   }
   .chapters {
     grid-area: 2 / 1 / -1 / 2;

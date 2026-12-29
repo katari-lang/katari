@@ -14,16 +14,22 @@ export function Story({ children, chapterCount }: { children: ReactNode; chapter
     const first = chapters.at(0);
     const last = chapters.at(-1);
     const graph = element.querySelector(".graph");
-    if (!first || !last || !graph) return;
+    const stage = element.querySelector<HTMLElement>(".stage");
+    if (!first || !last || !graph || !stage) return;
 
     const followReadingPosition = () => {
+      // The phone diagram covers passing text. Its paper stays at the document's coordinates.
+      const top = Number.parseFloat(getComputedStyle(first).scrollMarginTop);
+      if (top > 0) {
+        const bounds = stage.getBoundingClientRect();
+        if (bounds.bottom > 0 && bounds.top < window.innerHeight)
+          stage.style.setProperty("--paper-offset", `${-(window.scrollY + bounds.top)}px`);
+      }
       if (
         !element.dataset.scene &&
         element.getBoundingClientRect().top > document.documentElement.clientHeight * 0.7
       )
         return;
-      // On phones the sticky diagram occupies the top of the reading area.
-      const top = Number.parseFloat(getComputedStyle(first).scrollMarginTop);
       const middle = (top + document.documentElement.clientHeight) / 2;
       const active =
         chapters.find((chapter) => chapter.getBoundingClientRect().bottom > middle) ?? last;

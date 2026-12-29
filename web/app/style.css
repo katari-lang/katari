@@ -52,17 +52,8 @@
   font-family: "Lexend Mega", sans-serif;
   --transition-duration: 180ms;
   scroll-behavior: smooth;
-}
-
-:root,
-.stage {
+  position: relative;
   background-color: var(--paper);
-}
-
-/* Keep every sheet aligned with the viewport, including the sticky diagram and footer. */
-.stage,
-footer {
-  clip-path: inset(0);
 }
 
 :root::before,
@@ -71,19 +62,19 @@ footer::before,
 .primary::before,
 .copy-button [role="status"]:not(:empty)::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background-image: url("/assets/paper.webp");
-  background-repeat: no-repeat;
+  background-repeat: repeat-y;
   background-size: max(1024px, 100vw, 100lvh) auto;
   opacity: var(--paper-opacity);
 }
 
 :root::before,
 .stage::before {
-  background-color: inherit;
+  background-color: var(--paper);
   background-blend-mode: overlay;
 }
 
@@ -95,13 +86,6 @@ footer::before,
 .copy-button [role="status"]:not(:empty)::before {
   opacity: var(--inverse-paper-opacity);
   mix-blend-mode: overlay;
-}
-
-/* Backdrop filters contain fixed descendants. Anchor the image itself to the viewport. */
-.primary::before,
-.copy-button [role="status"]:not(:empty)::before {
-  position: absolute;
-  background-attachment: fixed;
 }
 
 .primary::before {
@@ -497,6 +481,8 @@ summary,
 }
 
 footer {
+  position: relative;
+  isolation: isolate;
   background-color: var(--ink);
   color: var(--on-fill);
   font-family: var(--body-font);
