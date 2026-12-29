@@ -52,11 +52,15 @@
   font-family: "Lexend Mega", sans-serif;
   --transition-duration: 180ms;
   scroll-behavior: smooth;
-  position: relative;
   background-color: var(--paper);
 }
 
-:root::before,
+/* Firefox can retain the previous root pseudo-element height across page transitions. */
+body {
+  position: relative;
+}
+
+body::before,
 .stage::before,
 footer::before,
 .primary::before,
@@ -72,7 +76,7 @@ footer::before,
   opacity: var(--paper-opacity);
 }
 
-:root::before,
+body::before,
 .stage::before {
   background-color: var(--paper);
   background-blend-mode: overlay;

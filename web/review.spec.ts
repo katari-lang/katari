@@ -1290,3 +1290,30 @@ test("portals and standalone pages follow the sidebar across groups", async ({ p
     }
   }
 });
+
+test("the footer stays at the document edge after navigating to shorter articles", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 486, height: 900 });
+  await page.goto("/docs");
+  await page.evaluate(() => document.fonts.ready);
+  const footer = page.getByRole("contentinfo");
+  for (const path of [
+    "/docs/why-katari",
+    "/docs/quickstart",
+    "/docs/why-katari",
+    "/docs/reading-katari",
+  ]) {
+    await page.locator(`main a[href="${path}"]`).first().click();
+    await expect(page).toHaveURL(path);
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }),
+    );
+    const gap = await footer.evaluate(
+      (element) =>
+        document.documentElement.scrollHeight -
+        (element.getBoundingClientRect().bottom + window.scrollY),
+    );
+    expect(Math.abs(gap), path).toBeLessThan(1);
+  }
+});
