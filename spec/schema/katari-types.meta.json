@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "tag:katari-lang.dev,2026:schema:types",
+  "$dynamicAnchor": "meta",
+  "$vocabulary": {
+    "https://json-schema.org/draft/2020-12/vocab/core": true,
+    "https://json-schema.org/draft/2020-12/vocab/applicator": true,
+    "https://json-schema.org/draft/2020-12/vocab/unevaluated": true,
+    "https://json-schema.org/draft/2020-12/vocab/validation": true,
+    "https://json-schema.org/draft/2020-12/vocab/meta-data": true,
+    "https://json-schema.org/draft/2020-12/vocab/format-annotation": true,
+    "https://json-schema.org/draft/2020-12/vocab/content": true,
+    "tag:katari-lang.dev,2026:vocabulary:values": true
+  },
+  "description": "Katari の型引数用メタスキーマ。Ref と Bytes の検証は復号後の値に適用する。",
+  "$ref": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "katariBytes": {
+      "const": true
+    },
+    "katariRef": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "pattern": "^(?:component|sink|(?!rpc\\.)[a-z][a-z0-9-]*(?:\\.[a-z][A-Za-z0-9-]*)+)$",
+          "description": "リソースの種別。この仕様と標準の種別（component、sink）は小文字で始まる短い名前、それ以外は逆ドメイン形式とする。/ を含まない。"
+        },
+        "targs": {
+          "type": "array",
+          "items": {
+            "$dynamicRef": "#meta"
+          },
+          "description": "種別の型引数。検証しない。意味は種別が定め、中身の型は issuer が検査する。sink ではイベントの型を一つ与える。"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

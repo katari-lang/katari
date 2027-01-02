@@ -1,0 +1,1783 @@
+[
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1"
+    },
+    "valid": true
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1",
+      "jwk": {}
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "EdDSA",
+      "typ": "katari+jwt",
+      "kid": "did:web:example.com#key-1"
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenHeader",
+    "instance": {
+      "alg": "Ed25519",
+      "typ": "katari+jwt",
+      "kid": "#key-1"
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+      "iat": 1,
+      "exp": 61,
+      "kv": 1
+    },
+    "valid": true
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:web:b.example",
+      "iat": 1,
+      "exp": 61,
+      "kv": 2
+    },
+    "valid": false
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:stale"
+    },
+    "valid": true
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:revoked"
+    },
+    "valid": false
+  },
+  {
+    "definition": "value",
+    "instance": {
+      "sink": {
+        "$ref": {
+          "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+        }
+      },
+      "n": [
+        1,
+        {
+          "$lit": {
+            "$x": 1
+          }
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "sink": {
+        "$ref": {
+          "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$x": 1
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "a": [
+        1,
+        "x",
+        null,
+        {
+          "b": true
+        }
+      ]
+    },
+    "valid": true
+  },
+  {
+    "definition": "resourceUri",
+    "instance": "katari://did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001",
+    "valid": false
+  },
+  {
+    "definition": "kind",
+    "instance": "component",
+    "valid": true
+  },
+  {
+    "definition": "kind",
+    "instance": "com.example.queue",
+    "valid": true
+  },
+  {
+    "definition": "kind",
+    "instance": "Sink",
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "instance/dispose",
+      "params": {
+        "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "instance/dispose",
+      "params": {}
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "method": "instance/dispose",
+      "params": {
+        "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "instance/init",
+      "params": {
+        "component": "katari:did:web:b.example/component/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0002/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+        "targs": [],
+        "args": {
+          "out": {
+            "$ref": {
+              "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+            }
+          }
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "event": {
+          "text": "hi"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "event": {
+          "out": {
+            "$ref": {
+              "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+            }
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "blob/fetch",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "offset": 0
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "revised",
+        "rev": 2
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "revised"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "result": null
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "error": {
+        "code": 1103,
+        "message": "Grant has been revoked",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "result": null,
+      "error": {
+        "code": 1,
+        "message": "x",
+        "data": {
+          "type": "t"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/derive",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "holder": "did:web:c.example",
+        "grantId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/derive",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "holder": "did:web:c.example"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": ""
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zg=="
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zm8="
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zm9v"
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "+/8="
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zg"
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zh=="
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zm9="
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "Zm9v\n"
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": "-_8="
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$bytes": 5
+    },
+    "valid": false
+  },
+  {
+    "definition": "bytes",
+    "instance": {
+      "$bytes": "AA==",
+      "x": 42
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$lit": {
+        "$bytes": "literal"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": [
+      {
+        "$bytes": "AA=="
+      },
+      {
+        "$ref": {
+          "grant": "katari:did:web:a/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:a/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+        }
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "katariBytes",
+    "instance": {
+      "katariBytes": true
+    },
+    "valid": true
+  },
+  {
+    "definition": "katariBytes",
+    "instance": {
+      "katariBytes": false
+    },
+    "valid": false
+  },
+  {
+    "definition": "kind",
+    "instance": "blob",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/blob/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "event": {
+          "file": {
+            "$bytes": "AQID"
+          }
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "instance/init",
+      "params": {
+        "component": "katari:did:web:b.example/component/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0002/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+        "targs": [],
+        "args": {
+          "file": {
+            "$bytes": "AQID"
+          }
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "instance/revise",
+      "params": {
+        "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+        "rev": 1,
+        "args": [
+          {
+            "$bytes": "AA=="
+          }
+        ],
+        "targs": []
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "holder": "did:web:c.example",
+      "label": "arg-7"
+    },
+    "valid": false
+  },
+  {
+    "definition": "grantId",
+    "instance": "",
+    "valid": false
+  },
+  {
+    "definition": "grantId",
+    "instance": "i1/arg-7",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/instance/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003/argument/arg-7",
+    "valid": false
+  },
+  {
+    "definition": "requestUri",
+    "instance": "katari:did:web:example.com/rpc/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+    "valid": true
+  },
+  {
+    "definition": "requestUri",
+    "instance": "katari:did:web:example.com/rpc/not-an-id",
+    "valid": false
+  },
+  {
+    "definition": "instanceUri",
+    "instance": "katari:did:web:example.com/instance/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+    "valid": true
+  },
+  {
+    "definition": "resourceUri",
+    "instance": "katari:did:web:example.com/instance/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+    "valid": false
+  },
+  {
+    "definition": "requestId",
+    "instance": "0191E7A0-7C3A-7B1E-8D2F-3A4B5C6D7E8F",
+    "valid": false
+  },
+  {
+    "definition": "instanceId",
+    "instance": "a/b",
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "name": "katari:did:web:example.com/rpc/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f"
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$ref": {
+        "grant": "katari:did:web:example.com/rpc/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "emitParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "event": 123,
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f"
+    },
+    "valid": false
+  },
+  {
+    "definition": "emitParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "event": 123,
+      "eventId": "order-42"
+    },
+    "valid": false
+  },
+  {
+    "definition": "emitParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "event": {
+        "eventId": "order-42",
+        "amount": 123
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "method": "sink/emit",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+        "event": {
+          "eventId": "order-42",
+          "amount": 123
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/41",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007/extra",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007?x",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:one.example:path/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:two.example:team/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+    "valid": true
+  },
+  {
+    "definition": "grantId",
+    "instance": 7,
+    "valid": false
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "holder": "did:web:c.example",
+      "argumentId": "7"
+    },
+    "valid": false
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "holder": "did:web:c.example",
+      "grantId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007",
+      "grantor": "did:web:d.example"
+    },
+    "valid": false
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "holder": "did:web:c.example",
+      "grantId": "7/5"
+    },
+    "valid": false
+  },
+  {
+    "definition": "deriveResult",
+    "instance": {
+      "refs": [
+        {
+          "$ref": {
+            "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+          }
+        }
+      ]
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/revoke",
+      "params": {
+        "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "knownErrors",
+    "instance": {
+      "code": 1104,
+      "message": "Grant ID already assigned",
+      "data": {
+        "type": "tag:katari-lang.dev,2026:error:grant-id-reused"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "knownErrors",
+    "instance": {
+      "code": 1104,
+      "message": "Grant ID already assigned",
+      "data": {
+        "type": "tag:katari-lang.dev,2026:error:id-reused"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "grantId",
+    "instance": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001",
+    "valid": true
+  },
+  {
+    "definition": "grantId",
+    "instance": "timer",
+    "valid": false
+  },
+  {
+    "definition": "grantId",
+    "instance": "0191e7a0-7c3a-4b1e-8d2f-3a4b5c6d0001",
+    "valid": false
+  },
+  {
+    "definition": "instanceId",
+    "instance": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001",
+    "valid": true
+  },
+  {
+    "definition": "instanceId",
+    "instance": "timer",
+    "valid": false
+  },
+  {
+    "definition": "instanceId",
+    "instance": "0191e7a0-7c3a-4b1e-8d2f-3a4b5c6d0001",
+    "valid": false
+  },
+  {
+    "definition": "requestId",
+    "instance": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001",
+    "valid": true
+  },
+  {
+    "definition": "requestId",
+    "instance": "timer",
+    "valid": false
+  },
+  {
+    "definition": "requestId",
+    "instance": "0191e7a0-7c3a-4b1e-8d2f-3a4b5c6d0001",
+    "valid": false
+  },
+  {
+    "definition": "grantUri",
+    "instance": "katari:did:web:example.com/sink/abc/grant/did:web:example.com/1",
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0006",
+      "method": "rpc.example/send",
+      "params": {}
+    },
+    "valid": false
+  },
+  {
+    "definition": "kind",
+    "instance": "rpc.example",
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32700,
+        "message": "invalid",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:parse-error"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32600,
+        "message": "invalid",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:invalid"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32602,
+        "message": "invalid",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:invalid"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": 1103,
+        "message": "invalid",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:invalid"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      true,
+      false,
+      {
+        "type": "integer"
+      },
+      {
+        "katariBytes": true
+      }
+    ],
+    "valid": true
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      {
+        "type": "bad"
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      {
+        "katariRef": {}
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      {
+        "katariBytes": false
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      {
+        "properties": {
+          "bad": {
+            "katariBytes": false
+          }
+        }
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "typeArguments",
+    "instance": [
+      {
+        "katariRef": {
+          "kind": "sink",
+          "targs": [
+            {
+              "type": "oops"
+            }
+          ]
+        }
+      }
+    ],
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "completed"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "completed",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "failed",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "unknown"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "unknown",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "not-started"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "outcome": "not-started",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reviseParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "rev": 0,
+      "targs": [],
+      "args": null
+    },
+    "valid": false
+  },
+  {
+    "definition": "reviseParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "rev": 1,
+      "targs": [],
+      "args": null
+    },
+    "valid": true
+  },
+  {
+    "definition": "reviseParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "rev": 9007199254740992,
+      "targs": [],
+      "args": null
+    },
+    "valid": false
+  },
+  {
+    "definition": "reviseParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "rev": 1,
+      "args": null
+    },
+    "valid": false
+  },
+  {
+    "definition": "value",
+    "instance": {
+      "$map": {
+        "$ref": {
+          "$ref": {
+            "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+          }
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$map": {
+        "$ref": {
+          "$ref": {
+            "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:b.example/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "data",
+    "instance": {
+      "$map": {
+        "$ref": {
+          "$bytes": "AA=="
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "data",
+    "instance": 9007199254740992,
+    "valid": false
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "items": []
+    },
+    "valid": false
+  },
+  {
+    "definition": "request",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "method": "grant/derive",
+      "params": {
+        "items": [
+          {
+            "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+            "holder": "did:web:c.example",
+            "grantId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+          }
+        ]
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "deriveParams",
+    "instance": {
+      "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004",
+      "holder": "did:web:c.example",
+      "grantId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0007"
+    },
+    "valid": true
+  },
+  {
+    "definition": "deriveResult",
+    "instance": null,
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d7e8f",
+      "result": null
+    },
+    "valid": true
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+      "iat": 1,
+      "exp": 61,
+      "kv": 2
+    },
+    "valid": false
+  },
+  {
+    "definition": "tokenClaims",
+    "instance": {
+      "iss": "did:web:example.com",
+      "aud": "did:web:b.example",
+      "iat": 1,
+      "exp": 61,
+      "kv": 1
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:panic"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "code": 1203,
+          "message": "panic",
+          "data": {
+            "type": "tag:katari-lang.dev,2026:error:panic"
+          }
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "not a uri"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "title": "missing type"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": 12,
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ],
+          "nested": [
+            {
+              "$ref": {
+                "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "panic",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ],
+          "status": 500
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "tag:katari-lang.dev,2026:error:panic"
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "code": 1203,
+          "message": "panic",
+          "data": {
+            "type": "tag:katari-lang.dev,2026:error:panic"
+          }
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "not a uri"
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "title": "missing type"
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": 12,
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ],
+          "nested": [
+            {
+              "$ref": {
+                "grant": "katari:did:web:example.com/sink/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0001/grant/did:web:example.com/0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0004"
+              }
+            }
+          ]
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "reportParams",
+    "instance": {
+      "instanceId": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "event": {
+        "kind": "disposed",
+        "error": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ],
+          "status": 500
+        },
+        "outcome": "failed"
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 1101,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "receivedResponse",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 1101,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 1103,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 2000,
+        "message": "説明",
+        "data": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 2001,
+        "message": "説明",
+        "data": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 2001,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:clock-ahead"
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 2000,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:revoked"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 2000,
+        "message": "説明",
+        "data": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": false,
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 1203,
+        "message": "説明",
+        "data": {
+          "type": "tag:katari-lang.dev,2026:error:panic"
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "response",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 4500,
+        "message": "説明",
+        "data": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": false
+  },
+  {
+    "definition": "receivedResponse",
+    "instance": {
+      "jsonrpc": "2.0",
+      "id": "0191e7a0-7c3a-7b1e-8d2f-3a4b5c6d0003",
+      "error": {
+        "code": 4500,
+        "message": "説明",
+        "data": {
+          "type": "tag:example.org,2026:error:bad-input",
+          "title": "Invalid source",
+          "detail": "Unexpected argument",
+          "trace": [
+            {
+              "module": "source.ktr",
+              "line": 42,
+              "column": 7
+            }
+          ]
+        }
+      }
+    },
+    "valid": true
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:stale",
+      "status": 401,
+      "detail": "Expired token"
+    },
+    "valid": true
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:stale",
+      "status": 200
+    },
+    "valid": false
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:content-too-large",
+      "status": 413
+    },
+    "valid": true
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:unsupported-media-type",
+      "status": 415
+    },
+    "valid": true
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:stale",
+      "status": 503
+    },
+    "valid": false
+  },
+  {
+    "definition": "httpProblem",
+    "instance": {
+      "type": "tag:katari-lang.dev,2026:error:unavailable",
+      "status": 503
+    },
+    "valid": true
+  }
+]

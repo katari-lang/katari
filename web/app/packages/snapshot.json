@@ -1,0 +1,71 @@
+{
+  "name": "snapshot-2026-12-28-a8278014",
+  "compiler": "0.1.7",
+  "entries": [
+    {
+      "id": "ai",
+      "version": "0.7.1",
+      "repository": "https://github.com/katari-lang/katari-package-ai"
+    },
+    {
+      "id": "discord",
+      "version": "0.10.0",
+      "repository": "https://github.com/katari-lang/katari-package-discord"
+    },
+    {
+      "id": "e2b",
+      "version": "0.4.2",
+      "repository": "https://github.com/katari-lang/katari-package-e2b"
+    },
+    {
+      "id": "fleet",
+      "version": "0.2.0",
+      "repository": "https://github.com/katari-lang/katari-package-fleet"
+    },
+    {
+      "id": "gmail",
+      "version": "0.6.0",
+      "repository": "https://github.com/katari-lang/katari-package-gmail"
+    },
+    {
+      "id": "google_calendar",
+      "version": "0.6.0",
+      "repository": "https://github.com/katari-lang/katari-package-google_calendar"
+    },
+    {
+      "id": "google_common",
+      "version": "0.3.0",
+      "repository": "https://github.com/katari-lang/katari-package-google_common"
+    },
+    {
+      "id": "imagegen",
+      "version": "0.4.0",
+      "repository": "https://github.com/katari-lang/katari-package-imagegen"
+    },
+    {
+      "id": "memory",
+      "version": "0.6.0",
+      "repository": "https://github.com/katari-lang/katari-package-memory"
+    },
+    {
+      "id": "persona",
+      "version": "0.2.0",
+      "repository": "https://github.com/katari-lang/katari-package-persona"
+    },
+    {
+      "id": "slack",
+      "version": "0.8.0",
+      "repository": "https://github.com/katari-lang/katari-package-slack"
+    },
+    {
+      "id": "tavily",
+      "version": "0.4.0",
+      "repository": "https://github.com/katari-lang/katari-package-tavily"
+    },
+    {
+      "id": "web",
+      "version": "0.3.0",
+      "repository": "https://github.com/katari-lang/katari-package-web"
+    }
+  ]
+}

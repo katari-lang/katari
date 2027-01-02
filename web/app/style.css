@@ -1,0 +1,732 @@
+@font-face {
+  font-family: "Lexend";
+  src: url("/assets/lexend.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("/assets/dm-sans.woff2") format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Tera";
+  src: url("/assets/lexend-tera.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Zetta";
+  src: url("/assets/lexend-zetta.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Peta";
+  src: url("/assets/lexend-peta.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lexend Mega";
+  src: url("/assets/lexend-mega.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --body-font: "DM Sans", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  --overlay: var(--paper);
+  --panel-opacity: 100%;
+  --blur: none;
+  --hover-fill: var(--wash);
+  --edge: clamp(1.125rem, 3.25vw, 6rem);
+  --breadth: 112rem;
+  color: var(--ink);
+  font-family: "Lexend Mega", sans-serif;
+  --transition-duration: 180ms;
+  scroll-behavior: smooth;
+  background-color: var(--paper);
+}
+
+/* Firefox can retain the previous root pseudo-element height across page transitions. */
+body {
+  position: relative;
+}
+
+body::before,
+.stage::before,
+footer::before,
+.primary::before,
+.copy-button [role="status"]:not(:empty)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/assets/paper.webp");
+  background-repeat: repeat-y;
+  background-size: max(1024px, 100vw, 100lvh) auto;
+  opacity: var(--paper-opacity);
+}
+
+body::before,
+.stage::before {
+  background-color: var(--paper);
+  background-blend-mode: overlay;
+}
+
+footer::before {
+  filter: contrast(2.1);
+}
+
+footer::before,
+.copy-button [role="status"]:not(:empty)::before {
+  opacity: var(--inverse-paper-opacity);
+  mix-blend-mode: overlay;
+}
+
+.primary::before {
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root {
+      --overlay: color-mix(in srgb, var(--paper) 48%, transparent);
+      --panel-opacity: 85%;
+      --blur: blur(18px);
+    }
+  }
+}
+dialog::backdrop {
+  background: var(--overlay);
+  backdrop-filter: var(--blur);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+svg {
+  fill: currentColor;
+  display: block;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+::selection {
+  color: var(--on-fill);
+  background: var(--ink);
+}
+
+.symbols {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.frame {
+  width: min(var(--breadth), 100% - 2 * var(--edge));
+  margin-inline: auto;
+}
+
+.cover {
+  position: relative;
+  isolation: isolate;
+  --edge: clamp(0.625rem, 1.45vw, 2.5rem);
+  --top: max(var(--edge), env(safe-area-inset-top, 0px));
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  padding-block: var(--top) var(--edge);
+  --row-gap: clamp(0.55rem, 0.9vw, 1.5rem);
+  gap: calc(2 * var(--row-gap));
+}
+.cover-top {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(2rem, 6svh, 6rem);
+}
+.shoji {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shoji use {
+    /* One dash spans the frame perimeter. The shorter lattice strokes follow it. */
+    stroke-dasharray: 454;
+    animation: draw-panel 580ms ease-in-out backwards;
+  }
+  .shoji[data-offscreen] use {
+    animation: none;
+    opacity: 0;
+  }
+  .shoji[data-paused] use {
+    animation-play-state: paused;
+  }
+  @keyframes draw-panel {
+    from {
+      stroke-dashoffset: 454;
+      fill-opacity: 0;
+    }
+    65% {
+      fill-opacity: 0;
+    }
+    to {
+      stroke-dashoffset: 0;
+      fill-opacity: 1;
+    }
+  }
+}
+@media (orientation: portrait), (max-width: 35rem), (max-height: 500px) {
+  .shoji {
+    display: none;
+  }
+}
+.motion-control {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(0.6 * var(--tagline-size) - 1.375rem);
+  right: 0;
+  cursor: pointer;
+  padding: 0.8rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--quiet);
+  border: 0;
+}
+@supports (text-box: trim-end cap alphabetic) {
+  .motion-control {
+    bottom: calc(0.35 * var(--tagline-size) - 1.375rem);
+  }
+}
+@media (hover: hover) {
+  .cover-top:not(:hover, :focus-within) .motion-control:not([data-paused]) {
+    opacity: 0;
+  }
+}
+.announcement {
+  display: flex;
+  align-items: center;
+  margin-inline: var(--edge);
+  align-self: flex-start;
+  min-height: 2.75rem;
+  font:
+    700 clamp(1rem, 1.65vw, 3rem) / 1.35 "Lexend Tera",
+    var(--body-font);
+  letter-spacing: -0.085em;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--transition-duration);
+}
+
+.masthead {
+  margin-inline: var(--edge);
+}
+
+.identity {
+  position: relative;
+  --mark-size: 17.15cqw;
+  --tagline-size: clamp(2.65cqw, 5cqw - 0.9rem, 3.15cqw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+}
+
+.brand {
+  grid-area: 1 / 1;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: var(--mark-size) minmax(0, 1fr);
+  align-items: start;
+}
+
+.mark {
+  width: 100%;
+}
+
+.wordmark {
+  font-family: "Lexend Zetta", sans-serif;
+  font-size: 15.602cqw;
+  text-rendering: geometricPrecision;
+  font-weight: 900;
+  line-height: 0.655;
+  letter-spacing: -0.099em;
+}
+
+.wordmark::first-letter {
+  letter-spacing: -0.045em;
+}
+
+.tagline {
+  grid-area: 1 / 1;
+  place-self: end start;
+  white-space: nowrap;
+  margin-left: calc(var(--mark-size) + 2.625cqw);
+  font-family: "Lexend Peta", sans-serif;
+  font-size: var(--tagline-size);
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: -0.075em;
+  word-spacing: 0.07em;
+  text-indent: -0.12em;
+  text-box: trim-end cap alphabetic;
+}
+
+.tagline-intro {
+  display: block;
+  margin-bottom: 0.18em;
+  font:
+    400 clamp(1.35cqw, 0.75rem, 2.1cqw) / 1 "Lexend Mega",
+    var(--body-font);
+  letter-spacing: -0.035em;
+  word-spacing: normal;
+  text-indent: 0;
+}
+
+.tagline .slot,
+.slot span {
+  display: inline-block;
+  position: relative;
+  vertical-align: bottom;
+  text-indent: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tagline .slot {
+    /* Leave room for descenders without moving the baseline. */
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+    overflow-y: clip;
+  }
+  .tagline [data-outgoing] {
+    --travel: calc(100% + 0.14em);
+    animation: slide-word 460ms cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  /* Only the current word participates in selection and the accessibility tree. */
+  .tagline [data-outgoing]::before {
+    content: attr(data-outgoing) / "";
+    position: absolute;
+    bottom: var(--travel);
+    left: 0;
+    user-select: none;
+  }
+}
+@keyframes slide-word {
+  from {
+    transform: translateY(var(--travel));
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-inline: var(--edge);
+  margin-top: max(1.5rem, 2.25cqw);
+}
+
+.button,
+.card,
+.theme-switch span {
+  border: 1px solid var(--control-border);
+}
+
+.guide-logo {
+  transition: opacity var(--transition-duration);
+
+  @media (hover: hover) {
+    &:hover {
+      opacity: 0.75;
+    }
+  }
+}
+
+.panel {
+  background-color: color-mix(
+    in srgb,
+    var(--panel-fill, var(--paper)) var(--panel-opacity),
+    transparent
+  );
+  backdrop-filter: var(--blur);
+}
+
+.panel:is(a, button, select),
+.theme-switch span,
+option,
+summary,
+.search-results a {
+  transition: background-color var(--transition-duration);
+}
+
+@media (hover: hover) {
+  .panel:is(a, button, select):hover {
+    --panel-fill: var(--hover-fill);
+  }
+  .theme-switch:hover span {
+    background-color: color-mix(in srgb, var(--hover-fill) var(--panel-opacity), transparent);
+  }
+  option:hover,
+  summary:hover,
+  :where(.search-results) a:hover {
+    background-color: var(--hover-fill);
+  }
+}
+
+.button {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2.15em;
+  padding: 0.5em 1.35em;
+  min-height: max(2.5rem, 2.9em);
+  font-size: clamp(0.825rem, 1vw, 1.125rem);
+  font-weight: 540;
+  line-height: 1.1;
+  letter-spacing: -0.08em;
+}
+
+.button svg {
+  width: 1.15em;
+  height: 1.15em;
+}
+.primary {
+  position: relative;
+  isolation: isolate;
+  /* Compensate for the light paper showing through the accent. */
+  --panel-fill: light-dark(color-mix(in srgb, var(--accent) 80%, black), var(--accent));
+  --hover-fill: var(--accent-hover);
+  border: 0;
+  color: var(--on-fill);
+}
+.primary svg {
+  transition: transform var(--transition-duration);
+}
+
+.cards {
+  margin-inline: var(--edge);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--row-gap);
+  container-type: inline-size;
+}
+
+.card {
+  --arrow-size: clamp(0.8125rem, 6cqw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  container-type: inline-size;
+  overflow: clip;
+}
+
+.card strong,
+.chapter h2 {
+  font-family: "Lexend Tera", sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.11em;
+}
+
+.card strong {
+  font-size: 11.7cqw;
+  font-weight: 800;
+  margin: -0.153em 0 0 -0.18em;
+}
+
+.card span {
+  font-size: clamp(0.85rem, 4.5cqw, 1.25rem);
+  line-height: 1.5;
+  font-weight: 300;
+  letter-spacing: -0.075em;
+  margin: 4cqw calc(var(--arrow-size) + 6cqw) 4cqw 5cqw;
+  text-wrap: balance;
+}
+
+.down {
+  color: var(--quiet);
+  transition:
+    transform var(--transition-duration),
+    color var(--transition-duration);
+  position: absolute;
+  bottom: 4.5cqw;
+  right: 3cqw;
+  width: var(--arrow-size);
+}
+
+footer {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--ink);
+  color: var(--on-fill);
+  font-family: var(--body-font);
+  font-size: clamp(0.875rem, 1.15vw, 1.125rem);
+  padding-block: clamp(2.5rem, 6vw, 7rem) 1.5rem;
+}
+.footer-links {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 2rem;
+}
+.signature .mark {
+  width: clamp(3.75rem, 6.5vw, 7.5rem);
+  margin-bottom: 1.25rem;
+}
+footer h2,
+.signature p {
+  font:
+    750 1em "Lexend Tera",
+    sans-serif;
+  letter-spacing: -0.09em;
+  margin: 0 0 0.85em;
+}
+footer a {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5rem;
+  width: fit-content;
+}
+footer a:focus-visible {
+  outline-color: currentColor;
+}
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(2.5rem, 6vw, 7rem);
+  font-size: 0.9em;
+}
+.footer-controls {
+  display: flex;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.theme-switch svg {
+  width: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+}
+.theme-switch span {
+  padding: 3px;
+  width: 36px;
+}
+.theme-switch span::before {
+  content: "";
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  transition: transform var(--transition-duration);
+}
+.theme-switch[aria-checked="true"] span::before {
+  transform: translateX(16px);
+}
+.theme-switch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.colophon a svg {
+  width: 1.1em;
+  height: 1.1em;
+  transform: rotate(-90deg);
+}
+
+@media (hover: hover) {
+  .announcement:hover {
+    text-decoration-color: currentColor;
+  }
+  .primary:hover svg {
+    transform: translateX(0.18em);
+  }
+  .card:hover .down {
+    color: var(--ink);
+    transform: translateY(0.18em);
+  }
+  footer a:hover {
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 59rem) {
+  .cover-top {
+    gap: clamp(1.5rem, 15svh - 4rem, 4rem);
+  }
+  .actions {
+    gap: 0.625rem;
+  }
+  .button {
+    gap: 1.55em;
+    padding-inline: 1.1em;
+    font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (orientation: landscape) {
+    .card {
+      --arrow-size: clamp(0.875rem, 4.5cqw, 1.125rem);
+    }
+  }
+  .card span {
+    font-size: clamp(0.8rem, 4.5cqw, 1.125rem);
+  }
+}
+
+@media (max-width: 48rem) {
+  .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1rem;
+  }
+  footer h2,
+  .signature p {
+    font-size: 0.88em;
+  }
+}
+
+@media (max-width: 35rem) {
+  .cover {
+    --top: max(1rem, env(safe-area-inset-top, 0px));
+  }
+  .wordmark {
+    font-size: 15.612cqw;
+  }
+}
+
+@media (max-width: 35rem), (orientation: portrait) {
+  .cover-top {
+    gap: 1rem;
+  }
+
+  @media (orientation: landscape) {
+    .motion-control {
+      width: min(10cqw, 2.75rem);
+      padding-inline: min(3cqw, 0.8rem);
+    }
+    .card span {
+      font-size: clamp(0.75rem, 7cqw, 0.875rem);
+      line-height: 1.4;
+    }
+  }
+
+  @media (orientation: portrait) {
+    .cover {
+      --masthead-width: 50%;
+      --row-gap: clamp(6px, 1svh, 10px);
+      padding-inline: var(--edge) var(--masthead-width);
+    }
+    .cover-top {
+      justify-content: flex-end;
+      gap: calc(2 * var(--row-gap));
+    }
+
+    .announcement {
+      margin: 0;
+      font-family: "Lexend", var(--body-font);
+      font-size: clamp(0.75rem, 4vw, 1.5rem);
+      letter-spacing: -0.02em;
+    }
+    .masthead {
+      position: absolute;
+      inset: var(--top) 0 0 var(--masthead-width);
+      margin: 0 var(--edge) var(--edge) 0;
+      /* Keep the rotated logo inside its column on unusually tall screens. */
+      max-height: 280vw;
+      container-type: size;
+      overflow: clip;
+
+      @media (max-width: 35rem) {
+        margin: 0;
+      }
+    }
+    .identity {
+      position: absolute;
+      top: 0;
+      left: 100%;
+      width: 100cqh;
+      transform-origin: top left;
+      transform: rotate(90deg);
+    }
+    .brand .mark {
+      transform: rotate(-90deg);
+    }
+    .motion-control svg {
+      transform: rotate(-90deg);
+    }
+    .actions,
+    .cards {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--row-gap);
+      margin: 0;
+    }
+    .actions .button {
+      gap: 0.35rem;
+      padding-inline: 0.95em;
+    }
+    .card span {
+      font-size: clamp(0.875rem, 2.1vw, 1.25rem);
+      line-height: 1.3;
+      margin-block: 3.5cqw;
+
+      @media (max-width: 35rem) {
+        font-size: clamp(0.75rem, 6.65cqw, 0.875rem);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-control {
+    display: none;
+  }
+  :root {
+    --transition-duration: 0ms;
+    scroll-behavior: auto;
+  }
+}

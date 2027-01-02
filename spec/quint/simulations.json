@@ -1,0 +1,315 @@
+[
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 40,
+    "samples": 300000
+  },
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcShortRetention",
+    "invariant": "processedAtMostOnce",
+    "holds": false,
+    "steps": 40,
+    "samples": 4000000
+  },
+  {
+    "file": "rpcModel.qnt",
+    "main": "rpcWithoutRefresh",
+    "invariant": "notProcessedAfterDelivery",
+    "holds": false,
+    "steps": 40,
+    "samples": 4000000
+  },
+  {
+    "file": "grantModel.qnt",
+    "main": "grantSound",
+    "invariant": "registrationSafe",
+    "holds": true,
+    "steps": 12,
+    "samples": 2000
+  },
+  {
+    "file": "grantModel.qnt",
+    "main": "grantWithoutGrantor",
+    "invariant": "registrationSafe",
+    "holds": false,
+    "steps": 12,
+    "samples": 2000
+  },
+  {
+    "file": "grantModel.qnt",
+    "main": "grantWithoutBinding",
+    "invariant": "registrationSafe",
+    "holds": false,
+    "steps": 12,
+    "samples": 2000
+  },
+  {
+    "file": "grantModel.qnt",
+    "main": "grantWithoutRevocations",
+    "invariant": "registrationSafe",
+    "holds": false,
+    "steps": 12,
+    "samples": 2000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000,
+    "step": "calmStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000,
+    "step": "reviseOnlyStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolForced",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 200,
+    "samples": 30000
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSettling",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "calmSettlingStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSettling",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "settlingStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolWithoutWaiting",
+    "invariant": "pendingUsesAreLive",
+    "holds": false,
+    "steps": 200,
+    "samples": 100000,
+    "step": "reviseOnlyStep"
+  },
+  {
+    "file": "protocolModel.qnt",
+    "main": "protocolSettlingWithoutStableGrantIds",
+    "invariant": "quietMeansNoLeak",
+    "holds": false,
+    "steps": 400,
+    "samples": 30000,
+    "init": "settlingInit",
+    "step": "settlingStep"
+  },
+  {
+    "file": "transferModel.qnt",
+    "main": "transferSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 30,
+    "samples": 10000
+  },
+  {
+    "file": "transferModel.qnt",
+    "main": "transferWithoutLength",
+    "invariant": "noPartialValue",
+    "holds": false,
+    "steps": 30,
+    "samples": 10000
+  },
+  {
+    "file": "transferModel.qnt",
+    "main": "transferWithoutRecord",
+    "invariant": "atMostOnce",
+    "holds": false,
+    "steps": 30,
+    "samples": 10000
+  },
+  {
+    "file": "lifetimeModel.qnt",
+    "main": "lifetimeSound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 25,
+    "samples": 10000
+  },
+  {
+    "file": "lifetimeModel.qnt",
+    "main": "lifetimeWithoutFloor",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 25,
+    "samples": 10000
+  },
+  {
+    "file": "lifetimeModel.qnt",
+    "main": "lifetimeWithoutGrantMarker",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 25,
+    "samples": 10000
+  },
+  {
+    "file": "lifetimeModel.qnt",
+    "main": "lifetimeWithoutInstanceMarker",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 25,
+    "samples": 10000
+  },
+  {
+    "file": "lifetimeModel.qnt",
+    "main": "lifetimeWithoutAge",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 25,
+    "samples": 10000
+  },
+  {
+    "file": "reportModel.qnt",
+    "main": "reportSound",
+    "invariant": "safe",
+    "holds": true,
+    "steps": 10,
+    "samples": 800
+  },
+  {
+    "file": "reportModel.qnt",
+    "main": "reportWithoutOutcome",
+    "invariant": "safe",
+    "holds": false,
+    "steps": 10,
+    "samples": 800
+  },
+  {
+    "file": "reportModel.qnt",
+    "main": "reportWithoutVersion",
+    "invariant": "safe",
+    "holds": false,
+    "steps": 10,
+    "samples": 800
+  },
+  {
+    "file": "reportModel.qnt",
+    "main": "reportWithoutDeduplication",
+    "invariant": "safe",
+    "holds": false,
+    "steps": 10,
+    "samples": 800
+  },
+  {
+    "file": "deliveryModel.qnt",
+    "main": "deliverySound",
+    "invariant": "safety",
+    "holds": true,
+    "steps": 12,
+    "samples": 1000
+  },
+  {
+    "file": "deliveryModel.qnt",
+    "main": "deliveryWithoutBlocked",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 12,
+    "samples": 1000
+  },
+  {
+    "file": "deliveryModel.qnt",
+    "main": "deliveryWithoutLimits",
+    "invariant": "safety",
+    "holds": false,
+    "steps": 12,
+    "samples": 1000
+  },
+  {
+    "file": "preparationModel.qnt",
+    "main": "preparationSound",
+    "invariant": "safe",
+    "holds": true,
+    "steps": 12,
+    "samples": 1200
+  },
+  {
+    "file": "preparationModel.qnt",
+    "main": "preparationWithoutCancellation",
+    "invariant": "safe",
+    "holds": false,
+    "steps": 12,
+    "samples": 1200
+  },
+  {
+    "file": "preparationModel.qnt",
+    "main": "preparationWithoutSequence",
+    "invariant": "safe",
+    "holds": false,
+    "steps": 12,
+    "samples": 1200
+  },
+  {
+    "file": "failureModel.qnt",
+    "main": "failureSound",
+    "invariant": "checked",
+    "holds": true,
+    "steps": 1,
+    "samples": 400
+  },
+  {
+    "file": "failureModel.qnt",
+    "main": "failureWithoutDeclaration",
+    "invariant": "checked",
+    "holds": false,
+    "steps": 1,
+    "samples": 400
+  },
+  {
+    "file": "failureModel.qnt",
+    "main": "failureWithoutLateFailure",
+    "invariant": "checked",
+    "holds": false,
+    "steps": 1,
+    "samples": 400
+  },
+  {
+    "file": "failureModel.qnt",
+    "main": "failureWithParentPanic",
+    "invariant": "checked",
+    "holds": false,
+    "steps": 1,
+    "samples": 400
+  },
+  {
+    "file": "failureModel.qnt",
+    "main": "failureWithoutUncertainty",
+    "invariant": "checked",
+    "holds": false,
+    "steps": 1,
+    "samples": 400
+  }
+]

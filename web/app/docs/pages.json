@@ -1,0 +1,986 @@
+[
+  {
+    "id": "docs",
+    "en": [
+      "Start here",
+      "Katari coordinates agents, tasks, services and resources. Choose a first project or explore how the pieces work together."
+    ],
+    "ja": [
+      "はじめに",
+      "Katari はエージェントやタスク、サービス、リソースを連携させる言語とプロトコルです。まずは小さなプロジェクトを動かすか、仕組みから見てみましょう。"
+    ],
+    "cards": [
+      "docs/quickstart",
+      "docs/why-katari",
+      "docs/ai",
+      "examples",
+      "docs/concepts",
+      "docs/guides"
+    ]
+  },
+  {
+    "id": "docs/quickstart",
+    "en": [
+      "Quickstart",
+      "Try a small release monitor locally, change its input and check what happens.",
+      "After [installation](/docs/install), compare two releases locally. Try the exercise on your own or [with a coding assistant](/docs/ai)."
+    ],
+    "ja": [
+      "クイックスタート",
+      "手元で小さなリリース監視を動かし、入力を変えて結果を確かめます。",
+      "[インストール](/docs/ja/install)が済んだら、手元で2つのリリースを比較します。[AI と一緒に進める](/docs/ja/ai)こともできます。"
+    ],
+    "readNext": [
+      "examples/release-watch",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "docs/why-katari",
+    "en": [
+      "What is Katari?",
+      "Decide when Katari fits your project, from a one-off script to work that changes over days.",
+      "Start with the [quickstart](/docs/quickstart) or [read a short program](/docs/reading-katari). For communication between endpoints, see the [protocol](/docs/protocol)."
+    ],
+    "ja": [
+      "Katari とは",
+      "短いスクリプトから何日も続く仕事まで、どんな場合に Katari が役立つかを考えます。",
+      "[クイックスタート](/docs/ja/quickstart)で試すか、[短いプログラムを読む](/docs/ja/reading-katari)ところから始めましょう。実行先どうしの通信は [Protocol](/docs/protocol/ja) で扱います。"
+    ],
+    "readNext": [
+      "docs/concepts",
+      "examples"
+    ]
+  },
+  {
+    "id": "docs/install",
+    "en": [
+      "Installation",
+      "Prepare a local environment and check which version you are running.",
+      "Use the [CLI reference](/docs/cli) to check a command or [troubleshoot installation](/docs/troubleshooting) if a step fails."
+    ],
+    "ja": [
+      "インストール",
+      "開発環境を準備し、手元のバージョンを確認します。",
+      "コマンドの使い方は [CLI](/docs/ja/cli) で確認できます。途中で失敗したら[問題の切り分け](/docs/ja/troubleshooting)を参照してください。"
+    ],
+    "readNext": [
+      "docs/quickstart",
+      "docs/migration"
+    ]
+  },
+  {
+    "id": "docs/ai",
+    "en": [
+      "Writing with AI",
+      "Give your coding assistant a versioned source, a starting point and a way to check its work.",
+      "Try the [Slack Bot example](/examples/slack-bot) and [read the generated code](/docs/reading-katari). Check unfamiliar terms in the [reference](/docs/reference) and communication rules in the [protocol](/docs/protocol)."
+    ],
+    "ja": [
+      "AI と書く",
+      "対象の版、出発点、確認方法をコーディング支援ツールに渡します。",
+      "[Slack Bot の作例](/examples/ja/slack-bot)で[生成されたコードの読み方](/docs/ja/reading-katari)を試せます。用語は[リファレンス](/docs/ja/reference)、通信の規則は [Protocol](/docs/protocol/ja) で確認できます。"
+    ]
+  },
+  {
+    "id": "docs/reading-katari",
+    "en": [
+      "Reading Katari",
+      "Trace inputs, dependencies and external actions in a short program.",
+      "Read through the [release monitor](/examples/release-watch). Use the language reference for syntax and [concepts](/docs/concepts) for execution order."
+    ],
+    "ja": [
+      "コードの読み方",
+      "短いプログラムを読み、入力、依存関係、外部への操作を追います。",
+      "[リリース監視](/examples/ja/release-watch)を例に、記法を言語仕様で、処理の順序を[実行の仕組み](/docs/ja/concepts)で確認します。"
+    ],
+    "readNext": [
+      "docs/language",
+      "examples"
+    ]
+  },
+  {
+    "id": "docs/concepts",
+    "en": [
+      "Concepts",
+      "Trace a running job. Which parts can start together, what changes and when does it stop?"
+    ],
+    "ja": [
+      "実行の仕組み",
+      "動作中の処理を追います。どこが並行に動き、何が変化し、いつ止まるのでしょうか。"
+    ]
+  },
+  {
+    "id": "docs/concepts/dependencies",
+    "en": [
+      "Dependencies",
+      "Follow two independent requests until their results are combined.",
+      "See [parallel release checks](/examples/release-watch/parallel) in practice and follow each [protocol instance](/docs/protocol/instances)."
+    ],
+    "ja": [
+      "依存と並行実行",
+      "独立した二つの依頼を並行に進め、結果をまとめるまでを追います。",
+      "[複数のリポジトリを監視する作例](/examples/ja/release-watch/parallel)で、それぞれの[インスタンス](/docs/protocol/ja/instances)の動きを追います。"
+    ]
+  },
+  {
+    "id": "docs/concepts/updates",
+    "en": [
+      "Changing inputs",
+      "See what happens when instructions change while work is in progress.",
+      "See how [changing the channels a bot watches](/examples/slack-bot/watch) affects the [revision](/docs/protocol/revisions) of an active request."
+    ],
+    "ja": [
+      "入力の更新",
+      "進行中に指示が変わったとき、影響を受ける処理を追います。",
+      "[Bot の監視先を変える作例](/examples/ja/slack-bot/watch)で、進行中の依頼に[変更が伝わる仕組み](/docs/protocol/ja/revisions)を確認します。"
+    ]
+  },
+  {
+    "id": "docs/concepts/lifetimes",
+    "en": [
+      "Lifetimes",
+      "Find out what stays active while a report waits for approval.",
+      "Follow the [daily report bot](/examples/slack-bot/standup) and compare its behavior with the [lifetime rules](/docs/protocol/lifetimes)."
+    ],
+    "ja": [
+      "処理の寿命",
+      "承認待ちの日報を例に、何が動き続け、いつ終わるのかを確認します。",
+      "[日報 Bot](/examples/ja/slack-bot/standup) の動作を [Protocol の寿命の規則](/docs/protocol/ja/lifetimes)と照らし合わせます。"
+    ]
+  },
+  {
+    "id": "docs/concepts/permissions",
+    "en": [
+      "Permissions",
+      "Check what a remote worker is allowed to do and for how long.",
+      "Review the [grants](/docs/protocol/grants) needed to [delegate a build](/examples/preview-environments/remote)."
+    ],
+    "ja": [
+      "権限と委譲",
+      "別の実行先に何をいつまで任せられるかを確認します。",
+      "[ビルドを任せる作例](/examples/ja/preview-environments/remote)で、必要な[権限の委譲](/docs/protocol/ja/grants)を確認します。"
+    ],
+    "readNext": [
+      "examples/preview-environments",
+      "docs/protocol"
+    ]
+  },
+  {
+    "id": "docs/guides",
+    "en": [
+      "Guides",
+      "Add a feature to an existing project, one task at a time."
+    ],
+    "ja": [
+      "目的別ガイド",
+      "手元のプロジェクトに必要な機能を一つずつ追加します。"
+    ],
+    "cards": [
+      "docs/guides/watch",
+      "docs/guides/approval",
+      "docs/guides/integrations",
+      "docs/guides/packages"
+    ]
+  },
+  {
+    "id": "docs/guides/watch",
+    "en": [
+      "Watch for changes",
+      "Choose what to monitor and how to handle repeated events.",
+      "Compare [watching channels](/examples/slack-bot/watch) with [monitoring repositories in parallel](/examples/release-watch/parallel). In both cases, consider what happens when [inputs change](/docs/concepts/updates)."
+    ],
+    "ja": [
+      "変更を監視する",
+      "監視の対象を決め、同じ通知が再び届いた場合を考えます。",
+      "[チャンネルの監視](/examples/ja/slack-bot/watch)と[リポジトリの並行監視](/examples/ja/release-watch/parallel)を比べ、[入力が変わったとき](/docs/ja/concepts/updates)の動作を考えます。"
+    ],
+    "readNext": [
+      "examples/release-watch",
+      "examples/slack-bot"
+    ]
+  },
+  {
+    "id": "docs/guides/approval",
+    "en": [
+      "Ask for approval",
+      "Let a person check a draft before it is sent.",
+      "Compare approval in a [daily report bot](/examples/slack-bot/standup) and an inbox assistant. Check the [lifetime](/docs/concepts/lifetimes) of each draft."
+    ],
+    "ja": [
+      "人に承認を求める",
+      "送信する前に下書きを人が確認できるようにします。",
+      "[日報 Bot](/examples/ja/slack-bot/standup) とメール整理を例に、承認を待つ間の[処理の寿命](/docs/ja/concepts/lifetimes)を考えます。"
+    ],
+    "readNext": [
+      "examples/inbox-butler",
+      "examples/slack-bot"
+    ]
+  },
+  {
+    "id": "docs/guides/integrations",
+    "en": [
+      "Connect a service",
+      "Receive events, configure credentials and choose a delivery destination.",
+      "Choose a [package](/packages) or use the [SDK](/docs/sdk) for a custom integration. Review [permissions](/docs/concepts/permissions) before connecting."
+    ],
+    "ja": [
+      "外部サービスとの接続",
+      "イベントの受け取り、認証情報の設定、送信先の選択を扱います。",
+      "[パッケージ](/packages/ja)を選ぶか、独自の連携には [SDK](/docs/ja/sdk) を使います。接続前に[必要な権限](/docs/ja/concepts/permissions)を確認します。"
+    ],
+    "readNext": [
+      "examples/discord-concierge",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "docs/guides/packages",
+    "en": [
+      "Use packages",
+      "Find a compatible package and review its requirements.",
+      "Browse the registry or learn how to [publish a package](/packages/publishing) of your own."
+    ],
+    "ja": [
+      "パッケージを使う",
+      "対応するパッケージを探し、必要な権限を確認します。",
+      "一覧からパッケージを探せます。自作のものは[公開手順](/packages/ja/publishing)を参照してください。"
+    ],
+    "readNext": [
+      "packages",
+      "docs/sdk"
+    ]
+  },
+  {
+    "id": "docs/deploy",
+    "en": [
+      "Deploy online",
+      "Move a local project online, check its logs and learn how to stop it.",
+      "Review your [configuration](/docs/configuration) before starting. If a request fails, see [troubleshooting](/docs/troubleshooting)."
+    ],
+    "ja": [
+      "オンラインで公開",
+      "手元のプロジェクトを公開し、動作とログを確認してから停止します。",
+      "公開前に[設定](/docs/ja/configuration)を確認します。リクエストが届かないときは[問題の切り分け](/docs/ja/troubleshooting)を参照してください。"
+    ]
+  },
+  {
+    "id": "docs/deploy/first",
+    "en": [
+      "First deployment",
+      "Choose a host, storage and credentials. Verify one request before leaving it running.",
+      "Use the [release monitor](/examples/release-watch) to check the [runtime](/docs/runtime) on your host."
+    ],
+    "ja": [
+      "初回デプロイ",
+      "実行先、保存先、認証情報を選び、最初のリクエストが届くか確認します。",
+      "[リリース監視](/examples/ja/release-watch)を例に、公開先の[実行環境](/docs/ja/runtime)を確認します。"
+    ]
+  },
+  {
+    "id": "docs/deploy/operate",
+    "en": [
+      "Operations",
+      "Inspect logs, roll back an update and clean up resources.",
+      "Compare the [configuration](/docs/configuration) with the active [runtime](/docs/runtime) to troubleshoot a deployment."
+    ],
+    "ja": [
+      "運用と停止",
+      "ログの確認、更新の切り戻し、リソースの片付けを扱います。",
+      "問題を切り分けるときは、[設定](/docs/ja/configuration)と[実行環境](/docs/ja/runtime)を照らし合わせます。"
+    ],
+    "readNext": [
+      "docs/troubleshooting",
+      "docs/diagnostics"
+    ]
+  },
+  {
+    "id": "docs/troubleshooting",
+    "en": [
+      "Troubleshooting",
+      "Start with the first failing step and look up its diagnostic.",
+      "Check the [CLI invocation](/docs/cli) and look up its diagnostic code. For an upgrade, review the [migration notes](/docs/migration)."
+    ],
+    "ja": [
+      "問題の切り分け",
+      "最初に失敗した操作を特定し、原因と確認方法を調べます。",
+      "[CLI の使い方](/docs/ja/cli)と診断コードを確認します。更新直後であれば[移行時の注意点](/docs/ja/migration)も参照してください。"
+    ],
+    "readNext": [
+      "docs/diagnostics",
+      "docs/project/support"
+    ]
+  },
+  {
+    "id": "docs/migration",
+    "en": [
+      "Moving from v0.1",
+      "Compare versions before changing a running project.",
+      "Check the [project updates](/docs/project) and compare the affected features in the [reference](/docs/reference)."
+    ],
+    "ja": [
+      "v0.1 からの移行",
+      "稼働中のプロジェクトを更新する前に、版ごとの差を確認します。",
+      "[プロジェクトの変更点](/docs/ja/project)を確認し、影響を受ける機能を[リファレンス](/docs/ja/reference)で調べます。"
+    ],
+    "readNext": [
+      "docs/project/releases",
+      "docs/install"
+    ]
+  },
+  {
+    "id": "docs/project",
+    "en": [
+      "Project",
+      "Track development, releases and ways to contribute."
+    ],
+    "ja": [
+      "プロジェクト情報",
+      "開発状況、リリース情報、参加方法を案内します。"
+    ],
+    "cards": [
+      "docs/project/roadmap",
+      "docs/project/releases",
+      "docs/project/contributing",
+      "docs/project/support"
+    ]
+  },
+  {
+    "id": "docs/project/roadmap",
+    "en": [
+      "Roadmap",
+      "Follow the work on the protocol, SDK, language and runtime.",
+      "Follow the protocol draft and [SDK](/docs/sdk) as the design evolves."
+    ],
+    "ja": [
+      "ロードマップ",
+      "Protocol、SDK、言語、実行環境の開発状況を追います。",
+      "Protocol 草案と [SDK](/docs/ja/sdk) で設計の進捗を確認できます。"
+    ],
+    "readNext": [
+      "docs/protocol",
+      "docs/project/contributing"
+    ]
+  },
+  {
+    "id": "docs/project/releases",
+    "en": [
+      "Changelog",
+      "Review changes and migration notes by release.",
+      "Read the migration notes before upgrading, or browse other [project updates](/docs/project)."
+    ],
+    "ja": [
+      "変更履歴",
+      "各リリースの変更点と移行上の注意点を確認します。",
+      "更新の前に移行時の注意点を確認してください。ほかのお知らせは[プロジェクト情報](/docs/ja/project)にあります。"
+    ],
+    "readNext": [
+      "docs/migration",
+      "docs/reference"
+    ]
+  },
+  {
+    "id": "docs/project/contributing",
+    "en": [
+      "Contributing",
+      "Report a documentation issue or propose a new example.",
+      "Pick an example to improve or [ask for help](/docs/project/support) choosing a first contribution."
+    ],
+    "ja": [
+      "開発に参加する",
+      "ドキュメントの修正や作例の提案から参加できます。",
+      "作例の改善から始められます。最初の題材に迷ったら[サポート](/docs/ja/project/support)で相談してください。"
+    ],
+    "readNext": [
+      "examples",
+      "docs/sdk"
+    ]
+  },
+  {
+    "id": "docs/project/support",
+    "en": [
+      "Support",
+      "Find help, report an issue or contact the maintainers.",
+      "Try troubleshooting first and check the [project page](/docs/project) for the latest updates."
+    ],
+    "ja": [
+      "サポート",
+      "質問先や不具合の報告先を探します。",
+      "まず問題を切り分け、最新の[プロジェクト情報](/docs/ja/project)を確認してください。"
+    ],
+    "readNext": [
+      "docs/troubleshooting",
+      "docs/diagnostics"
+    ]
+  },
+  {
+    "id": "docs/reference",
+    "en": [
+      "Reference",
+      "Look up syntax, runtime behavior, commands and protocol operations."
+    ],
+    "ja": [
+      "リファレンス",
+      "言語の記法、実行時の振る舞い、コマンド、通信の仕様を調べます。"
+    ],
+    "cards": [
+      "docs/language",
+      "docs/standard-library",
+      "docs/cli",
+      "docs/configuration",
+      "docs/runtime",
+      "docs/diagnostics",
+      "docs/sdk",
+      "docs/protocol",
+      "packages"
+    ],
+    "section": "docs/reference"
+  },
+  {
+    "id": "docs/language",
+    "en": [
+      "Language",
+      "Look up the syntax and meaning of a Katari program.",
+      "Look up built-ins in the [standard library](/docs/standard-library) and errors in [diagnostics](/docs/diagnostics)."
+    ],
+    "ja": [
+      "言語仕様",
+      "Katari の構文とその意味を調べます。",
+      "組み込みの処理は[標準ライブラリ](/docs/ja/standard-library)、エラーは[診断コード](/docs/ja/diagnostics)で調べられます。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/reading-katari",
+      "docs/concepts"
+    ]
+  },
+  {
+    "id": "docs/standard-library",
+    "en": [
+      "Standard library",
+      "Browse built-in operations and their types.",
+      "See the [language reference](/docs/language) for syntax or browse packages for external integrations."
+    ],
+    "ja": [
+      "標準ライブラリ",
+      "組み込みの処理と型を一覧します。",
+      "記法は[言語仕様](/docs/ja/language)、外部サービスとの連携はパッケージ一覧で調べられます。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "packages",
+      "docs/guides/packages"
+    ]
+  },
+  {
+    "id": "docs/cli",
+    "en": [
+      "CLI",
+      "Find commands, arguments and exit codes.",
+      "Check the [project settings](/docs/configuration) used by a command or look up a diagnostic."
+    ],
+    "ja": [
+      "CLI",
+      "コマンド、引数、終了コードを調べます。",
+      "コマンドが参照する[設定](/docs/ja/configuration)や、失敗時の診断コードを確認できます。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/quickstart",
+      "docs/diagnostics"
+    ]
+  },
+  {
+    "id": "docs/configuration",
+    "en": [
+      "Configuration",
+      "Check project settings, environment variables and precedence.",
+      "Check which settings the [CLI](/docs/cli) uses during deployment."
+    ],
+    "ja": [
+      "設定",
+      "プロジェクト設定、環境変数、優先順位を確認します。",
+      "公開時に [CLI](/docs/ja/cli) が参照する設定を確認します。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/deploy",
+      "docs/troubleshooting"
+    ]
+  },
+  {
+    "id": "docs/runtime",
+    "en": [
+      "Runtime",
+      "Check how work starts, persists and stops.",
+      "Review [task lifetimes](/docs/concepts/lifetimes) before deploying a project."
+    ],
+    "ja": [
+      "実行環境",
+      "起動、状態の保存、停止の振る舞いを調べます。",
+      "公開する前に[処理の寿命](/docs/ja/concepts/lifetimes)を確認します。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/concepts",
+      "docs/deploy"
+    ]
+  },
+  {
+    "id": "docs/diagnostics",
+    "en": [
+      "Diagnostics",
+      "Find the cause of an error and how to verify a fix.",
+      "Check the [CLI arguments](/docs/cli) and follow the troubleshooting guide."
+    ],
+    "ja": [
+      "診断コード",
+      "エラーの原因と修正後の確認方法を調べます。",
+      "[CLI の引数](/docs/ja/cli)を確認して、問題の切り分けに進みます。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/troubleshooting",
+      "docs/project/support"
+    ]
+  },
+  {
+    "id": "docs/sdk",
+    "en": [
+      "Protocol SDK",
+      "Connect an existing application to a Katari endpoint.",
+      "Use the [TypeScript SDK](/docs/sdk/typescript) for an [integration](/docs/guides/integrations) and consult the [protocol](/docs/protocol) for message details."
+    ],
+    "ja": [
+      "Protocol SDK",
+      "既存のアプリから Katari のエンドポイントと連携します。",
+      "[外部サービスとの接続](/docs/ja/guides/integrations)には [TypeScript SDK](/docs/ja/sdk/typescript) を使えます。メッセージの詳細は [Protocol](/docs/protocol/ja) で確認できます。"
+    ],
+    "section": "docs/reference"
+  },
+  {
+    "id": "docs/sdk/typescript",
+    "en": [
+      "TypeScript SDK",
+      "Explore the client and provider sides of a request.",
+      "Follow [instances](/docs/protocol/instances) and [events](/docs/protocol/events) through the [Protocol SDK](/docs/sdk)."
+    ],
+    "ja": [
+      "TypeScript SDK",
+      "依頼を送る側と受け取る側の処理を調べます。",
+      "[Protocol SDK](/docs/ja/sdk) を通して[インスタンス](/docs/protocol/ja/instances)と[イベント](/docs/protocol/ja/events)の流れを追います。"
+    ],
+    "section": "docs/reference",
+    "readNext": [
+      "docs/protocol",
+      "docs/guides/integrations"
+    ]
+  },
+  {
+    "id": "examples",
+    "en": [
+      "Examples",
+      "Pick a project and follow it from the first step to a working design."
+    ],
+    "ja": [
+      "作例一覧",
+      "プロジェクトを選び、小さな機能から完成まで順に進めます。"
+    ],
+    "cards": [
+      "examples/slack-bot",
+      "examples/release-watch",
+      "examples/preview-environments",
+      "examples/inbox-butler",
+      "examples/discord-concierge",
+      "examples/documents"
+    ]
+  },
+  {
+    "id": "examples/slack-bot",
+    "en": [
+      "Slack Bot",
+      "Build a bot that collects updates, drafts a daily report and asks before posting.",
+      "Use the [Slack package](/packages/slack) to connect your bot. You can [work with AI](/docs/ai) as you build it and [deploy it](/docs/deploy) when ready."
+    ],
+    "ja": [
+      "Slack Bot",
+      "チャンネルから近況を集め、日報を下書きし、確認を待って投稿する Bot を作ります。",
+      "Bot の接続には [Slack パッケージ](/packages/ja/slack)を使います。[AI と一緒に進める方法](/docs/ja/ai)や完成後の[公開手順](/docs/ja/deploy)も確認できます。"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/hello",
+    "en": [
+      "01 · Reply to a mention",
+      "Start with a fixed response in a test channel. No model is needed.",
+      "Follow the [installation guide](/docs/install) to set up Katari, then connect the [Slack package](/packages/slack) to your test channel."
+    ],
+    "ja": [
+      "01 · メンションに返信",
+      "テスト用のチャンネルでメンションに決まった文を返します。モデルは使いません。",
+      "[インストール手順](/docs/ja/install)に沿って Katari を準備し、[Slack パッケージ](/packages/ja/slack)をテスト用のチャンネルに接続します。"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/chat",
+    "en": [
+      "02 · Follow a thread",
+      "Keep each conversation in its own Slack thread.",
+      "For model-generated replies, see the [AI package](/packages/ai)."
+    ],
+    "ja": [
+      "02 · 会話を続ける",
+      "スレッドごとに会話を分けます。",
+      "モデルに返信を作らせる場合は [AI パッケージ](/packages/ja/ai)を参照してください。"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/agents",
+    "en": [
+      "03 · Split the work",
+      "Separate the agent collecting updates from the one writing the report.",
+      "Check the [dependencies](/docs/concepts/dependencies) between the two roles in the [AI package](/packages/ai) example."
+    ],
+    "ja": [
+      "03 · 担当を分ける",
+      "情報を集める担当と、日報を書く担当を分けます。",
+      "[AI パッケージ](/packages/ja/ai)を使う二つの担当の[依存関係](/docs/ja/concepts/dependencies)を確認します。"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/watch",
+    "en": [
+      "04 · Watch channels",
+      "Add a channel while the bot is running. Check that other conversations keep going.",
+      "Follow [input changes](/docs/concepts/updates) as the [Slack package](/packages/slack) receives events."
+    ],
+    "ja": [
+      "04 · 監視対象を変える",
+      "稼働中に監視先を追加し、ほかの会話が続くことを確認します。",
+      "[Slack パッケージ](/packages/ja/slack)がイベントを受け取る間の[入力の更新](/docs/ja/concepts/updates)を追います。"
+    ]
+  },
+  {
+    "id": "examples/slack-bot/standup",
+    "en": [
+      "05 · Full standup bot",
+      "Draft a daily report on schedule and publish it only after a person approves.",
+      "Check the [approval step](/docs/guides/approval) before posting to [Slack](/packages/slack). Revisit the [project overview](/examples/slack-bot) to review the bot’s responsibilities."
+    ],
+    "ja": [
+      "05 · 日報 Bot 完成版",
+      "定刻に日報の下書きを作り、人が承認してから投稿します。",
+      "[Slack](/packages/ja/slack) への投稿前に[承認の流れ](/docs/ja/guides/approval)を確認します。[プロジェクトの概要](/examples/ja/slack-bot)で Bot の役割を振り返れます。"
+    ],
+    "readNext": [
+      "docs/deploy",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "examples/release-watch",
+    "en": [
+      "Release Watch",
+      "Turn a local comparison into a monitor for multiple repositories. AI is optional.",
+      "After testing notifications locally, [deploy the monitor](/docs/deploy)."
+    ],
+    "ja": [
+      "リリース監視",
+      "手元のデータの差分検出から、複数のリポジトリの監視へ進みます。AI は任意です。",
+      "手元で通知を確認したら、[監視処理を公開](/docs/ja/deploy)できます。"
+    ]
+  },
+  {
+    "id": "examples/release-watch/local",
+    "en": [
+      "01 · Detect a release",
+      "Compare two local snapshots and display only new releases.",
+      "Prepare the local project in the [quickstart](/docs/quickstart)."
+    ],
+    "ja": [
+      "01 · 更新を見つける",
+      "手元の二つの記録を比較して、新しいリリースだけを表示します。",
+      "手元のプロジェクトは[クイックスタート](/docs/ja/quickstart)で準備できます。"
+    ]
+  },
+  {
+    "id": "examples/release-watch/parallel",
+    "en": [
+      "02 · Monitor in parallel",
+      "Poll multiple repositories without making one wait for another.",
+      "Review [dependencies](/docs/concepts/dependencies) to see which checks can run together."
+    ],
+    "ja": [
+      "02 · 並行に監視する",
+      "複数のリポジトリを互いの応答待ちにせず監視します。",
+      "[依存関係](/docs/ja/concepts/dependencies)を調べて、どの確認を並行して進められるか考えます。"
+    ]
+  },
+  {
+    "id": "examples/release-watch/notify",
+    "en": [
+      "03 · Send notifications",
+      "Deliver a digest and check what happens if a notification is retried.",
+      "Send notifications to [Discord](/packages/discord). Review [how to watch for changes](/docs/guides/watch) before deploying the monitor."
+    ],
+    "ja": [
+      "03 · 更新を通知する",
+      "更新をまとめて通知し、再送時の振る舞いを確認します。",
+      "通知先には [Discord](/packages/ja/discord) を使います。[変更を監視する仕組み](/docs/ja/guides/watch)を確認してから公開に進みます。"
+    ],
+    "readNext": [
+      "docs/deploy",
+      "examples/preview-environments"
+    ]
+  },
+  {
+    "id": "examples/preview-environments",
+    "en": [
+      "Preview environments",
+      "Create an environment for each pull request and remove it when the request closes.",
+      "Review the [lifetime](/docs/concepts/lifetimes) of a build and its environment."
+    ],
+    "ja": [
+      "検証環境の管理",
+      "プルリクエストごとに検証環境を作り、閉じたら片付けます。",
+      "ビルドと環境それぞれの[寿命](/docs/ja/concepts/lifetimes)を確認します。"
+    ]
+  },
+  {
+    "id": "examples/preview-environments/local",
+    "en": [
+      "01 · Simulate changes",
+      "Replay pull request events locally before provisioning anything.",
+      "See [how to watch for changes](/docs/guides/watch) when a pull request is updated."
+    ],
+    "ja": [
+      "01 · 変更を再現する",
+      "実際の環境を作る前に、手元でプルリクエストの変更を再現します。",
+      "プルリクエストが更新されたときの[変更の監視方法](/docs/ja/guides/watch)を確認します。"
+    ]
+  },
+  {
+    "id": "examples/preview-environments/remote",
+    "en": [
+      "02 · Delegate a build",
+      "Delegate a build to a remote worker and check cleanup on failure.",
+      "Check the [permissions](/docs/concepts/permissions) passed through the SDK and how to [stop the environment](/docs/deploy/operate)."
+    ],
+    "ja": [
+      "02 · ビルドを任せる",
+      "別のマシンにビルドを任せ、失敗時の後片付けを確かめます。",
+      "SDK を通して渡す[権限](/docs/ja/concepts/permissions)と、[環境の停止方法](/docs/ja/deploy/operate)を確認します。"
+    ],
+    "readNext": [
+      "docs/deploy",
+      "docs/sdk"
+    ]
+  },
+  {
+    "id": "examples/inbox-butler",
+    "en": [
+      "Inbox Butler",
+      "Triage incoming mail, draft replies and propose calendar events for review.",
+      "Read mail with [Gmail](/packages/gmail) and ask for approval before sending. See the [protocol](/docs/protocol) for the exchange between endpoints."
+    ],
+    "ja": [
+      "メール整理",
+      "メールを分類し、返信案と予定の候補を人に確認します。",
+      "[Gmail](/packages/ja/gmail) からメールを読み取り、送信前に承認を求めます。実行先どうしの通信は [Protocol](/docs/protocol/ja) で扱います。"
+    ],
+    "readNext": [
+      "docs/guides/approval",
+      "examples/slack-bot"
+    ]
+  },
+  {
+    "id": "examples/discord-concierge",
+    "en": [
+      "Discord Concierge",
+      "Route questions to a specialist and escalate to a moderator when needed.",
+      "Use [Discord](/packages/discord) to receive questions. Adapt the [Slack Bot role split](/examples/slack-bot/agents) and review each role’s [permissions](/docs/concepts/permissions)."
+    ],
+    "ja": [
+      "Discord 案内役",
+      "質問を担当者に振り分け、必要なときは管理者に引き継ぎます。",
+      "[Discord](/packages/ja/discord) で質問を受け付けます。[Slack Bot の分担方法](/examples/ja/slack-bot/agents)を応用して、各担当の[権限](/docs/ja/concepts/permissions)を見直します。"
+    ],
+    "readNext": [
+      "examples/slack-bot",
+      "docs/guides/integrations"
+    ]
+  },
+  {
+    "id": "examples/documents",
+    "en": [
+      "Document pipeline",
+      "Convert files in parallel and rerun just the failed steps.",
+      "Trace [dependencies](/docs/concepts/dependencies) to [isolate a failed conversion](/docs/troubleshooting)."
+    ],
+    "ja": [
+      "資料処理",
+      "複数のファイルを並行して変換し、失敗した部分だけやり直します。",
+      "[依存関係](/docs/ja/concepts/dependencies)をたどって、[変換失敗の原因を切り分けます](/docs/ja/troubleshooting)。"
+    ],
+    "readNext": [
+      "docs/concepts",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "packages",
+    "en": [
+      "Packages",
+      "Find a component for your project and see where it is used."
+    ],
+    "ja": [
+      "パッケージ一覧",
+      "プロジェクトに必要な部品を探し、どの作例で使われているかを確認します。"
+    ],
+    "cards": [
+      "packages/slack",
+      "packages/ai",
+      "packages/discord",
+      "packages/gmail",
+      "docs/guides/packages",
+      "packages/publishing"
+    ]
+  },
+  {
+    "id": "packages/slack",
+    "en": [
+      "Slack",
+      "Receive mentions, follow threads and send messages to a channel.",
+      "[Connect Slack](/docs/guides/integrations) and try [replying to a mention](/examples/slack-bot/hello) or [watching a channel](/examples/slack-bot/watch)."
+    ],
+    "ja": [
+      "Slack",
+      "メンションを受け取り、スレッドを追い、チャンネルへ投稿します。",
+      "[Slack を接続](/docs/ja/guides/integrations)したら、[メンションへの返信](/examples/ja/slack-bot/hello)や[チャンネルの監視](/examples/ja/slack-bot/watch)を試せます。"
+    ]
+  },
+  {
+    "id": "packages/slack/api",
+    "en": [
+      "Slack API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet.",
+      "See the [channel monitor](/examples/slack-bot/watch) example."
+    ],
+    "ja": [
+      "Slack API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。",
+      "[チャンネル監視](/examples/ja/slack-bot/watch)の作例で使い方を確認できます。"
+    ],
+    "readNext": [
+      "examples/slack-bot",
+      "docs/guides/integrations"
+    ]
+  },
+  {
+    "id": "packages/ai",
+    "en": [
+      "AI",
+      "Connect a model to a conversation and coordinate several roles.",
+      "See how the [Slack Bot splits work](/examples/slack-bot/agents) and how the [Discord Concierge](/examples/discord-concierge) routes a question."
+    ],
+    "ja": [
+      "AI",
+      "モデルを会話につなぎ、複数の役割を連携させます。",
+      "[Slack Bot の分担](/examples/ja/slack-bot/agents)と [Discord 案内役](/examples/ja/discord-concierge)の質問の振り分けを比べます。"
+    ]
+  },
+  {
+    "id": "packages/ai/api",
+    "en": [
+      "AI API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet.",
+      "See the [multi-agent bot](/examples/slack-bot/agents) example."
+    ],
+    "ja": [
+      "AI API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。",
+      "[担当を分けた Bot](/examples/ja/slack-bot/agents)の作例で使い方を確認できます。"
+    ],
+    "readNext": [
+      "examples/slack-bot",
+      "examples/discord-concierge"
+    ]
+  },
+  {
+    "id": "packages/discord",
+    "en": [
+      "Discord",
+      "Receive community questions and send updates.",
+      "Route questions with the [Discord Concierge](/examples/discord-concierge) or [post a release digest](/examples/release-watch/notify)."
+    ],
+    "ja": [
+      "Discord",
+      "コミュニティの質問を受け取り、更新を通知します。",
+      "[Discord 案内役](/examples/ja/discord-concierge)で質問を振り分けたり、[リリース情報を通知](/examples/ja/release-watch/notify)したりできます。"
+    ]
+  },
+  {
+    "id": "packages/discord/api",
+    "en": [
+      "Discord API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet.",
+      "See the Discord Concierge example."
+    ],
+    "ja": [
+      "Discord API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。",
+      "Discord 案内役の作例で使い方を確認できます。"
+    ],
+    "readNext": [
+      "examples/discord-concierge",
+      "examples/release-watch"
+    ]
+  },
+  {
+    "id": "packages/gmail",
+    "en": [
+      "Gmail",
+      "Organize incoming messages and prepare replies.",
+      "See how the [inbox assistant](/examples/inbox-butler) [asks for approval](/docs/guides/approval) before sending mail."
+    ],
+    "ja": [
+      "Gmail",
+      "受信したメールを整理し、返信案を用意します。",
+      "[メール整理の作例](/examples/ja/inbox-butler)で送信前に[承認を求める方法](/docs/ja/guides/approval)を確認できます。"
+    ]
+  },
+  {
+    "id": "packages/gmail/api",
+    "en": [
+      "Gmail API",
+      "Planned reference for public declarations, inputs, outputs and errors. No API is published here yet.",
+      "See the inbox assistant example."
+    ],
+    "ja": [
+      "Gmail API",
+      "公開する宣言、入力、出力、エラーの掲載予定地です。API は未掲載です。",
+      "メール整理の作例で使い方を確認できます。"
+    ],
+    "readNext": [
+      "examples/inbox-butler",
+      "docs/guides/approval"
+    ]
+  },
+  {
+    "id": "packages/publishing",
+    "en": [
+      "Publish a package",
+      "Plan a release, document permissions and explain compatibility.",
+      "Check [how a package is used](/docs/guides/packages) and read the contribution guide."
+    ],
+    "ja": [
+      "パッケージを公開する",
+      "公開に必要な資料と権限、互換性の説明を準備します。",
+      "[パッケージを使う手順](/docs/ja/guides/packages)と開発への参加方法を確認します。"
+    ],
+    "readNext": [
+      "packages",
+      "docs/project/contributing"
+    ]
+  }
+]

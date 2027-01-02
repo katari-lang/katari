@@ -1,0 +1,40 @@
+name: Protocol checks
+
+on:
+  push:
+    branches: [v0.2]
+    paths: &protocol
+      - "spec/**"
+      - ".node-version"
+      - "biome.json"
+      - "package.json"
+      - "tsconfig.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/spec.yml"
+  pull_request:
+    paths: *protocol
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - run: pnpm install --frozen-lockfile --filter katari
+      - run: pnpm run lint spec package.json tsconfig.json biome.json
+      - run: pnpm run spec:test
+      - run: pnpm run spec:simulate failure
+      - run: pnpm run spec:verify
