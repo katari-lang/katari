@@ -1073,7 +1073,12 @@ test("project cards, AI context and package APIs share a localized path", async 
   }
   await openCard("/examples/ja");
   await openCard("/examples/ja/slack-bot");
-  await openCard("/examples/ja/slack-bot/chat");
+  const next = page.locator('a[rel="next"]');
+  await expect(page.locator(".doc-card")).toHaveCount(0);
+  await next.click();
+  await expect(page).toHaveURL("/examples/ja/slack-bot/hello");
+  await next.click();
+  await expect(page).toHaveURL("/examples/ja/slack-bot/chat");
   await expect(page.locator(".doc-card")).toHaveCount(0);
   await page.locator('a[rel="next"]').click();
   await expect(page).toHaveURL("/examples/ja/slack-bot/agents");
@@ -1256,27 +1261,62 @@ test("example steps have one reading order and supporting links in the text", as
     await expect(previous).toHaveAttribute("href", from);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
-  await expect(next).toHaveAttribute("href", "/examples/release-watch");
-  await next.click();
+  await expect(next).toHaveCount(0);
+  await expect(main.getByRole("heading", { name: "Where to go next" })).toBeVisible();
+  await expect(main.locator('.doc-card[href="/docs/deploy"]')).toBeVisible();
+  await main.locator('.doc-card[href="/examples/release-watch"]').click();
   await expect(page).toHaveURL("/examples/release-watch");
-  await expect(previous).toHaveAttribute("href", "/examples/slack-bot/standup");
-  await previous.click();
-  await expect(page).toHaveURL("/examples/slack-bot/standup");
+  await expect(previous).toHaveCount(0);
+  await expect(next).toHaveAttribute("href", "/examples/release-watch/local");
 });
 
-test("portals and standalone pages follow the sidebar across groups", async ({ page }) => {
+test("reading suggestions are independent of the sidebar order", async ({ page }) => {
+  await page.goto("/docs/ja/why-katari");
+  const cards = page.locator(".doc-card");
+  await expect(page.locator('.pagination [rel="next"]')).toHaveAttribute(
+    "href",
+    "/docs/ja/install",
+  );
+  await expect(cards.locator("strong")).toHaveText(["実行の仕組み", "作例一覧"]);
+  await cards.first().click();
+  await expect(page).toHaveURL("/docs/ja/concepts");
+  await expect(cards).toHaveCount(0);
+  await expect(page.locator('.pagination [rel="next"]')).toHaveAttribute(
+    "href",
+    "/docs/ja/concepts/dependencies",
+  );
+  await page.goto("/examples/ja/inbox-butler");
+  await expect(page.locator(".pagination")).toHaveCount(0);
+  await expect(cards).toHaveCount(2);
+  const markdown = await (
+    await page.request.get("/markdown/v0.2/examples/ja/inbox-butler.md")
+  ).text();
+  expect(markdown).toContain("## 次に読む");
+  expect(markdown).toContain("/examples/ja/slack-bot)");
+  expect(markdown).not.toMatch(/^(前へ|次へ) ·/m);
+});
+
+test("pagination stays inside the current sidebar group", async ({ page }) => {
   for (const path of [
     "/docs",
     "/docs/reading-katari",
     "/docs/concepts",
+    "/docs/concepts/permissions",
+    "/docs/deploy/operate",
+    "/docs/troubleshooting",
+    "/examples",
+    "/examples/slack-bot",
+    "/examples/slack-bot/standup",
     "/examples/ja/inbox-butler",
     "/docs/ja/reference",
+    "/docs/ja/sdk/typescript",
     "/docs/protocol",
+    "/docs/protocol/lifetimes",
     "/packages/ja/publishing",
   ]) {
     await page.goto(path);
     const paths = await page
-      .locator(".desktop-index .chapter-list a")
+      .locator('.desktop-index .chapter-list > div:has([aria-current="page"]) a')
       .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
     const index = paths.indexOf(path);
     expect(index).toBeGreaterThanOrEqual(0);

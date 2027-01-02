@@ -54,26 +54,10 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
   const { get, pages } = catalog(locale);
   const japanese = locale === "ja";
   const isProtocol = page.status === "draft";
-  const { groups, cards, previous, next } = navigationFor(page, locale);
-  const related =
-    page.id === "docs"
-      ? japanese
-        ? "ここから始める"
-        : "Choose a path"
-      : page.id === "examples"
-        ? japanese
-          ? "プロジェクト"
-          : "Projects"
-        : page.section === "examples"
-          ? japanese
-            ? "作例の手順"
-            : "Project stages"
-          : japanese
-            ? "関連ページ"
-            : "Explore further";
+  const { groups, cards, cardHeading, previous, next } = navigationFor(page, locale);
   const [intro, update] = page.id === "docs" ? page.markdown.split("## v0.2") : [page.markdown];
   const headings = Array.from((intro ?? "").matchAll(/^## (.+)$/gm), (match) => match[1] ?? "");
-  if (cards.length) headings.push(related);
+  if (cards.length) headings.push(cardHeading);
   if (update) headings.push("v0.2");
   const contents = (
     <nav aria-label={japanese ? "章一覧" : "Chapters"} className="chapter-list">
@@ -229,7 +213,7 @@ function Guide({ page, locale }: { page: Article; locale: Language }) {
                 {page.id === "docs/ai" && <Connection locale={locale} />}
                 {cards.length > 0 && (
                   <>
-                    <h2 id={anchor(related)}>{related}</h2>
+                    <h2 id={anchor(cardHeading)}>{cardHeading}</h2>
                     <div className="doc-cards">
                       {cards.map((item) => (
                         <Link key={item.href} className="doc-card panel" href={item.href}>

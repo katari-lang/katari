@@ -4,9 +4,11 @@
 
 ## ページと AI 向け資料
 
-[ページ一覧](app/docs/pages.json) の `id` は英語版のパス、`en` と `ja` はタイトル、説明、任意の Markdown 本文です。`cards` は入口ページのカードのリンク先を表示順に指定します。前後のリンクは、各セクションの目次と同じ順に並びます。[カタログ](app/docs/catalog.ts) が各言語の本文と Protocol の原稿を合わせて、カード、検索、Markdown、MCP に渡します。構成見本は `preview`、Protocol 草案は `draft`、利用案内は `guide` として区別します。
+[ページ一覧](app/docs/pages.json) の `id` は英語版のパス、`en` と `ja` はタイトル、説明、任意の Markdown 本文です。前後のリンクはサイドバーのグループ内を上から順にたどります。入口には `cards` で各連載の最初のページを、最終ページと単独記事には `readNext` で次に勧めるページを表示順に指定します。途中の記事では両方とも省きます。
 
-- [Docs](http://127.0.0.1:4321/docs/ja) から「作例一覧」→「Slack Bot」→「会話を続ける」→「担当を分ける」→「監視対象を変える」→「Slack」と移動すると、作例の前後移動と関連パッケージを確認できます。
+[カタログ](app/docs/catalog.ts) が各言語の本文と Protocol の原稿を合わせて、カード、検索、Markdown、MCP に渡します。構成見本は `preview`、Protocol 草案は `draft`、利用案内は `guide` として区別します。
+
+- [Docs](http://127.0.0.1:4321/docs/ja) から「作例一覧」→「Slack Bot」→「メンションに返信」→「会話を続ける」→「担当を分ける」→「監視対象を変える」→「Slack」と移動すると、作例の前後移動と関連パッケージを確認できます。
 - [AI と書く](http://127.0.0.1:4321/docs/ja/ai) には、索引 `/llms.txt`、全文 `/llms-full.txt`、目録 `/llms.json` へのリンクがあります。各 URL は英語が既定で、日本語版は `?lang=ja` を付けます。記事の Markdown は目録の `markdown` にある版別 URL で取得できます。
 - 読み取り専用の `POST /mcp` で `onboarding`、`search_docs`、`read_page`、`list_packages` を利用できます。作例の「コピー」と同じ資料を取得するには、`read_page` の `path` に `/examples/ja/slack-bot/watch` などを指定します。
 

@@ -11,19 +11,6 @@ export const sections = [
   ["packages", "Packages"],
 ] as const;
 
-function sectionFor(id: string) {
-  if (id.startsWith("examples")) return "examples";
-  if (id.startsWith("packages")) return "packages";
-  if (
-    id.startsWith("docs/protocol") ||
-    definitions.find((item) => item.id === "docs/reference")?.cards?.includes(id) ||
-    id.startsWith("docs/sdk") ||
-    id === "docs/reference"
-  )
-    return "docs/reference";
-  return "docs";
-}
-
 export const mcpHeading = { ja: "MCP で調べる", en: "Connect with MCP" };
 
 function body(id: string, locale: Language) {
@@ -96,10 +83,11 @@ function createCatalog(locale: Language) {
     const status = id === "docs" || id === "docs/ai" ? "guide" : "preview";
     return {
       id,
-      section: sectionFor(id),
+      section: item.section ?? id.split("/")[0] ?? id,
       title,
       description,
-      cards: item.cards ?? [],
+      cards: item.cards ?? item.readNext ?? [],
+      isPortal: !!item.cards,
       href: path(locale),
       path,
       markdown,
@@ -117,7 +105,8 @@ function createCatalog(locale: Language) {
           : "How endpoints request work, update instructions and end a task."
         : (chapter.markdown.split("\n\n")[1]?.replaceAll("**", "").slice(0, 100) ?? ""),
     status: "draft",
-    cards: [],
+    cards: index === guide.chapters.length - 1 ? ["docs/sdk", "docs/guides/integrations"] : [],
+    isPortal: false,
     markdown:
       index === 0
         ? chapter.markdown +
@@ -182,11 +171,24 @@ function navigationGroups(section: string, locale: Language) {
 
 export function navigationFor(page: Article, locale: Language) {
   const groups = navigationGroups(page.section, locale);
-  const order = groups.flatMap((group) => group.links);
+  const order = groups.find((group) => group.links.includes(page))?.links;
+  if (!order) throw Error(`Missing sidebar entry for ${page.id}`);
   const index = order.indexOf(page);
-  if (index < 0) throw Error(`Missing sidebar entry for ${page.id}`);
+  const japanese = locale === "ja";
+  const cardHeading = !page.isPortal
+    ? japanese
+      ? "次に読む"
+      : "Where to go next"
+    : page.id === "examples"
+      ? japanese
+        ? "プロジェクト"
+        : "Projects"
+      : japanese
+        ? "ここから始める"
+        : "Choose a path";
   return {
     groups,
+    cardHeading,
     cards: page.cards.map(catalog(locale).get),
     previous: order[index - 1],
     next: page.id === "packages" ? undefined : order[index + 1],
@@ -202,13 +204,13 @@ export function relatedPages(page: Article, locale: Language) {
 }
 
 export function withLinks(page: Article, locale: Language) {
-  const { cards, previous, next } = navigationFor(page, locale);
+  const { cards, cardHeading, previous, next } = navigationFor(page, locale);
   const japanese = locale === "ja";
   const link = (item: Article) => `[${item.title}](${item.href})`;
   return [
     page.markdown,
     cards.length
-      ? `## ${japanese ? "関連ページ" : "Related pages"}\n\n${cards.map((target) => `- ${link(target)}`).join("\n")}`
+      ? `## ${cardHeading}\n\n${cards.map((target) => `- ${link(target)}`).join("\n")}`
       : "",
     previous ? `${japanese ? "前へ" : "Previous"} · ${link(previous)}` : "",
     next ? `${japanese ? "次へ" : "Next"} · ${link(next)}` : "",
